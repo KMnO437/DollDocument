@@ -45,15 +45,8 @@ function createHeadPanel() {
    const field = element('input');
    field.type = 'search';
    field.placeholder = placeholder;
-   const group = labelled(label, field);
-   if (id === 'rooted' && key === 'front') {
-    const hint = element('span', '植发头出厂状态多为齐刘海，附图为经过搭理效果，仅供参考。', 'filter-hint rooted-front-hint');
-    hint.id = 'rooted-front-hint';
-    field.setAttribute('aria-label', label);
-    field.setAttribute('aria-describedby', hint.id);
-    group.append(hint);
-   }
-   form.append(group);
+   if (id === 'rooted' && key === 'front') field.setAttribute('aria-describedby', 'rooted-front-hint');
+   form.append(labelled(label, field));
    return [key, field];
   });
   const dimension = dimensionPicker(render, {fixedMetric: 'head', title: '头围（cm）'});
@@ -62,7 +55,15 @@ function createHeadPanel() {
    form.reset();
    render();
   });
-  form.append(reset);
+  if (id === 'rooted') {
+   const hint = element('p', '植发头出厂状态多为齐刘海，附图为经过搭理效果，仅供参考。', 'filter-hint rooted-front-hint');
+   hint.id = 'rooted-front-hint';
+   const footer = element('div', null, 'head-filter-footer');
+   footer.append(reset, hint);
+   form.append(footer);
+  } else {
+   form.append(reset);
+  }
   const count = element('p', '', 'sheet-count');
   count.setAttribute('aria-live', 'polite');
   const grid = element('div', null, 'head-grid');
