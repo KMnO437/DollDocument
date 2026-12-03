@@ -20,7 +20,7 @@ function headFilterOptions(rows, kind) {
   property:'size', label:'大小',
   values:[...new Set(rows.flatMap(row => headAttribute(row, 'size')))]
  }];
- if (kind === 'rooted') filters.push({property:'blankHead', label:'是否有空白头', values:['是','否']});
+ if (kind === 'rooted') filters.push({property:'blankHead', label:'是否有空白植发头', values:['是','否']});
  return filters;
 }
 
@@ -51,7 +51,7 @@ function headFacts(row, kind) {
   {label:'前发', value:row.front.join('、')},
   {label:'后发', value:row.back.join('、')},
   {label:'规格', value:[row.size, row.head == null ? '' : row.head + ' cm' + (row.headReference ? '（系列参考）' : '')].filter(Boolean).join(' · ')},
-  {label:'空白头', value:kind === 'rooted' ? headAttribute(row, 'blankHead')[0] || '待确认' : ''}
+  {label:'空白植发头', value:kind === 'rooted' ? headAttribute(row, 'blankHead')[0] || '待确认' : ''}
  ].filter(fact => fact.value);
 }
 
