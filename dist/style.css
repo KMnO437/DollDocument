@@ -54,6 +54,7 @@ button:disabled {cursor: default; opacity: .55}
 .head-tabs {display:flex;gap:8px;margin:0 0 14px}
 .head-tabs button[aria-pressed="true"] {background:#315a44;color:#fff;border-color:#315a44}
 .head-filters button {align-self:end;min-height:43px}
+.rooted-front-hint {display:block;margin-top:4px;font-weight:400;line-height:1.45}
 .fixed-metric .dimension-row {grid-template-columns: .85fr 1fr 1fr}
 .fixed-metric .dimension-row.exact-mode {grid-template-columns: .85fr 2fr}
 .head-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
