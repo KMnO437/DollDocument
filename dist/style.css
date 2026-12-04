@@ -74,6 +74,4 @@ button:disabled {cursor: default; opacity: .55}
 #zoom img {object-fit:contain;max-height:70vh;width:min(80vw,520px);height:auto}
 @media(max-width:429px) {.head-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
 
-.head-toolbar {display:flex;align-items:start;justify-content:space-between;gap:8px}
-.head-editor-link {white-space:nowrap;text-decoration:none;color:#315a44;font-size:.9rem}
 .head-source {display:inline-block;margin-top:8px;font-size:.9rem;color:#315a44}

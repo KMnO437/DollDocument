@@ -39,8 +39,6 @@ server {
         default_type application/octet-stream;
     }
     location /media/ { return 404; }
-    location = /head-intake { return 308 /admin/catalog/part/; }
-    location = /head-intake.html { return 308 /admin/catalog/part/; }
     location /catalog/ { try_files $uri =404; }
     location /assets/ { try_files $uri =404; }
     location = /index.html { expires -1; }

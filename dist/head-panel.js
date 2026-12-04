@@ -10,13 +10,7 @@ function createHeadPanel() {
   for (const [key, button] of switches) button.setAttribute('aria-pressed', String(key === id));
   for (const [key, view] of contents) view.hidden = key !== id;
  }
- const editor = element('a', '录入植发头', 'choose head-editor-link');
- editor.href = '/head-intake';
- editor.hidden = true;
- const toolbar = element('div', null, 'head-toolbar');
- toolbar.append(groups, editor);
- panel.append(toolbar);
- getHeadEditor().then(result => { editor.hidden = !result.canEdit; }).catch(() => {});
+ panel.append(groups);
  for (const {id, label} of headKinds) {
   const switcher = button(label, () => selectGroup(id));
   switches.set(id, switcher);
@@ -35,8 +29,7 @@ function createHeadPanel() {
   search.type = 'search';
   search.placeholder = '例如短发、雪见或标签未定义';
   form.append(labelled('检索', search));
-  let currentRows = catalog.rows;
-  const choices = headFilterOptions(currentRows, id).map(({label, property, values}) => {
+  const choices = headFilterOptions(catalog.rows, id).map(({label, property, values}) => {
    const select = selectOptions(label, [['','不限'], ...values.map(value => [value, value])]);
    form.append(labelled(label, select));
    return [property, select];
@@ -74,7 +67,7 @@ function createHeadPanel() {
    const filters = choices.map(([key, select]) => [key, select.value]);
    const textQueries = Object.fromEntries(textInputs.map(([key, input]) => [key, input.value]));
    const {active, valid} = dimension.read();
-   const rows = valid ? currentRows.filter(row =>
+   const rows = valid ? catalog.rows.filter(row =>
     headRowsMatch(row, terms) && headFiltersMatch(row, filters, textQueries)
     && matchesDimensions({metrics: {head: row.head}}, active)) : [];
    count.textContent = rows.length + ' 款';
@@ -85,18 +78,6 @@ function createHeadPanel() {
 
   form.oninput = render;
   render();
-  if (id === 'rooted') {
-   getSavedHeads().then(saved => {
-    currentRows = mergeRootedHeads(saved);
-    const updatedOptions = new Map(headFilterOptions(currentRows, id).map(({property,values}) => [property, values]));
-    for (const [property, select] of choices) {
-     const selected = select.value;
-     select.replaceChildren(new Option('不限',''), ...updatedOptions.get(property).map(value => new Option(value,value)));
-     select.value = updatedOptions.get(property).includes(selected) ? selected : '';
-    }
-    render();
-   }).catch(() => {});
-  }
  }
  selectGroup('rooted');
  return panel;
@@ -105,7 +86,7 @@ function createHeadPanel() {
 function headCard(row, kind) {
  const title = headTitle(row);
  const article = element('article', null, 'head-card');
- const photoUrl = headImageUrl(row);
+ const photoUrl = row.image ? 'head-images/' + row.image : '';
  if (photoUrl) {
   const image = element('img');
   image.src = photoUrl;

@@ -5,7 +5,7 @@ Vue 3 / TypeScript / Vite 前端与 Django / DRF 后端。同域发布，SQLite 
 - `frontend/`：Vue 源码，原图迁到 `public/catalog/`，构建到 `frontend/dist/`。
 - `backend/`：Django Admin、API、SQLite migrations 和固定 UUID 的种子数据。
 - `deploy/`：Linux systemd 与现有 Nginx 反代示例。
-- 根目录 `dist/` 是**旧站档案**，不是生成目录；`worker/`、`drizzle/` 及两份 Excel 提取脚本为迁移参考，不用于部署。旧托管配置和打包入口已移除。
+- 根目录 `dist/` 是**不联网的旧站档案**，不是生成目录；两份 Excel 提取脚本仅作迁移参考。旧 Worker、D1/R2 接入、录入页及托管配置已移除，可由 Git 历史追溯。
 
 ## 本地启动（空库）
 
