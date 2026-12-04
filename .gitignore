@@ -1,2 +1,7 @@
 /dist/server/
 __pycache__/
+/.venv/
+/.local/
+/frontend/node_modules/
+/frontend/dist/
+*.tsbuildinfo
