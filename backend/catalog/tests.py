@@ -1,17 +1,15 @@
 from io import BytesIO, StringIO
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from PIL import Image
 from rest_framework.test import APIClient
 
-from .models import LegacyMapping, Part
+from .models import LegacyMapping, Part, PartImage
 
 
 class CatalogImportTests(TestCase):
@@ -22,6 +20,12 @@ class CatalogImportTests(TestCase):
         self.assertIn('218 created, 0 unchanged', output.getvalue())
         self.assertIn('0 created, 218 unchanged', output.getvalue())
         self.assertEqual(Part.objects.count(), 218)
+        self.assertEqual(PartImage.objects.count(), 12)
+        img = PartImage.objects.get(part__legacy_mappings__key='rooted-2')
+        response = self.client.get(f'/api/v1/catalog/{img.part_id}/image/')
+        self.assertEqual(response.content, bytes(img.data))
+        self.assertEqual(response['Content-Type'], 'image/png')
+        self.assertEqual(self.client.get(f'/api/v1/catalog/{uuid4()}/image/').status_code, 404)
         alias = LegacyMapping.objects.get(pk='series-body')
         self.assertEqual(alias.part_id, LegacyMapping.objects.get(pk='body-2').part_id)
         Part.objects.filter(pk=alias.part_id).update(name='管理员编辑')
@@ -102,21 +106,27 @@ class WebTests(TestCase):
         self.assertFalse(Part.objects.filter(series='禁止').exists())
 
     def test_admin_upload_content_and_size(self):
-        with TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
-            admin = self.sign_in('admin')
-            url = '/admin/catalog/part/add/'
-            fields = {'kind':'rooted','series':'上传企划','name':'新款','details':'{"color":["蓝色"]}'}
-            for contents in [b'<html>not an image</html>', b'x' * (5*1024*1024 + 1)]:
-                result = admin.post(url, {**fields, 'photo':SimpleUploadedFile('fake.jpg', contents)})
-                self.assertEqual(result.status_code, 200)
-                self.assertFalse(Part.objects.filter(name='新款').exists())
-            image = BytesIO()
-            Image.new('RGBA', (48, 40)).save(image, format='PNG')
-            response = admin.post(url, {**fields, 'photo':SimpleUploadedFile('untrusted.png', image.getvalue())})
-            self.assertEqual(response.status_code, 302, response.content[:200])
-            part = Part.objects.get(name='新款')
-            self.assertRegex(part.photo.name, r'^parts/[0-9a-f]{32}.jpg$')
-            with Image.open(Path(media) / part.photo.name) as output:
-                self.assertEqual(output.format, 'JPEG')
-                self.assertEqual(output.getpixel((0, 0)), (255, 255, 255))
-            self.assertEqual(self.client.get(f'/api/v1/catalog/{part.id}/').json()['image_url'], part.photo.url)
+        admin = self.sign_in('admin')
+        url = '/admin/catalog/part/add/'
+        fields = {'kind':'rooted','series':'上传企划','name':'新款','details':'{"color":["蓝色"]}'}
+        for contents in [b'<html>not an image</html>', b'x' * (5*1024*1024 + 1)]:
+            result = admin.post(url, {**fields, 'photo':SimpleUploadedFile('fake.jpg', contents)})
+            self.assertEqual(result.status_code, 200)
+            self.assertFalse(Part.objects.filter(name='新款').exists())
+        image = BytesIO()
+        Image.new('RGBA', (48, 40)).save(image, format='PNG')
+        response = admin.post(url, {**fields, 'photo':SimpleUploadedFile('untrusted.png', image.getvalue())})
+        self.assertEqual(response.status_code, 302, response.content[:200])
+        part = Part.objects.get(name='新款')
+        stored = PartImage.objects.get(part=part)
+        with Image.open(BytesIO(stored.data)) as output:
+            self.assertEqual(output.format, 'JPEG')
+            self.assertEqual(output.getpixel((0, 0)), (255, 255, 255))
+        detail = f'/api/v1/catalog/{part.id}/'
+        image_url = self.client.get(detail).json()['image_url']
+        response = self.client.get(image_url)
+        self.assertEqual(response.content, bytes(stored.data))
+        self.assertEqual(response['Content-Type'], 'image/jpeg')
+        self.assertEqual(admin.post(f'/admin/catalog/part/{part.id}/change/', {**fields, 'clear_photo':'on'}).status_code, 302)
+        self.assertIsNone(self.client.get(detail).json()['image_url'])
+        self.assertEqual(self.client.get(image_url).status_code, 404)

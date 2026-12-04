@@ -4,12 +4,12 @@ from collections import defaultdict
 from pathlib import Path
 from uuid import UUID
 
-from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from catalog.models import LegacyMapping, Part
+from catalog.legacy_images import seed_image
+from catalog.models import LegacyMapping, Part, PartImage
 
 SEED = Path(__file__).resolve().parents[2] / 'seed/catalog.json'
 
@@ -36,7 +36,6 @@ class Command(BaseCommand):
         for part in parts.values():
             titles[title(part)].append(part.id)
         ids, keys, errors, pending = set(), set(), [], []
-        public = settings.BASE_DIR.parent / 'frontend/public/catalog'
         for row in rows:
             key = row.get('legacy_key')
             try:
@@ -51,11 +50,9 @@ class Command(BaseCommand):
                     raise ValueError(f'duplicate legacy key: {row_keys}')
                 ids.add(part_id)
                 keys.update(row_keys)
-                fields = {name: row[name] for name in ('kind', 'series', 'name', 'details', 'asset')}
+                fields = {name: row[name] for name in ('kind', 'series', 'name', 'details')}
                 candidate = Part(id=part_id, **fields)
                 candidate.full_clean(validate_unique=False)
-                if candidate.asset and not (public / candidate.asset).is_file():
-                    raise ValueError(f'missing repository image: {candidate.asset}')
                 if any(k in mappings and mappings[k] != part_id for k in row_keys):
                     raise ValueError(f'legacy key already points elsewhere: {row_keys}')
                 same_title = [other for other in titles[title(candidate)] if other != part_id]
@@ -71,13 +68,15 @@ class Command(BaseCommand):
                     if any(getattr(existing, field) != value for field, value in fields.items()):
                         raise ValueError('stored catalog differs from seed; kept unchanged')
                 else:
-                    pending.append((candidate, row_keys))
+                    image = seed_image(row['asset']) if row['asset'] else None
+                    pending.append((candidate, row_keys, image))
             except (KeyError, TypeError, ValueError, ValidationError) as exc:
                 errors.append(f'{key}: {exc}')
         if errors:
             for error in errors:
                 self.stderr.write(error)
             raise CommandError(f'{len(errors)} issue(s); no rows imported.')
-        Part.objects.bulk_create([part for part, _ in pending])
-        LegacyMapping.objects.bulk_create([LegacyMapping(key=k, part=part) for part, items in pending for k in items])
+        Part.objects.bulk_create([part for part, _, _ in pending])
+        LegacyMapping.objects.bulk_create([LegacyMapping(key=k, part=part) for part, items, _ in pending for k in items])
+        PartImage.objects.bulk_create([PartImage(part=part, **image) for part, _, image in pending if image])
         self.stdout.write(self.style.SUCCESS(f'{len(pending)} created, {len(rows) - len(pending)} unchanged.'))

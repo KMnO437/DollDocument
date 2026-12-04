@@ -10,7 +10,7 @@ with TemporaryDirectory(prefix='dolldocument-e2e-') as directory:
     root = Path(directory)
     os.environ.update(DJANGO_SETTINGS_MODULE='dollsite.settings', DOLL_DEBUG='1',
                       DOLL_ALLOWED_HOSTS='127.0.0.1', DOLL_DB_PATH=str(root / 'db.sqlite3'),
-                      DOLL_MEDIA_ROOT=str(root / 'media'), DOLL_STATIC_ROOT=str(root / 'static'))
+                      DOLL_STATIC_ROOT=str(root / 'static'))
     import django
     django.setup()
     from django.contrib.auth import get_user_model

@@ -1,5 +1,0 @@
-const dolls = [{"series": "标签未定义", "name": "Aki", "type": "印妆", "eye": "金色", "note": "吊卡", "hair": "未记录", "img": "image1.png"}, {"series": "标签未定义", "name": "Layla", "type": "印妆", "eye": "黑色", "note": "隐藏", "hair": "未记录", "img": "image2.png"}, {"series": "标签未定义", "name": "结衣", "type": "印妆", "eye": "粉色", "note": "", "hair": "未记录", "img": "image3.png"}, {"series": "标签未定义", "name": "彩夏", "type": "印妆", "eye": "粉色", "note": "", "hair": "未记录", "img": "image4.jpeg"}, {"series": "标签未定义", "name": "春", "type": "印妆", "eye": "粉色", "note": "", "hair": "未记录", "img": "image5.jpeg"}, {"series": "标签未定义", "name": "琉璃", "type": "印妆", "eye": "棕色", "note": "", "hair": "未记录", "img": "image6.jpeg"}, {"series": "标签未定义", "name": "雪见", "type": "印妆", "eye": "蓝色", "note": "", "hair": "未记录", "img": "image7.jpeg"}, {"series": "标签未定义", "name": "幸子", "type": "印妆", "eye": "棕色", "note": "", "hair": "未记录", "img": "image8.jpeg"}];
-const specialSkins = [
-  {id: 'sachiko-body', name: '幸子', skin: '烧肌'},
-  {id: 'layla-body', name: 'Layla', skin: '超白肌', note: '隐藏'}
-];

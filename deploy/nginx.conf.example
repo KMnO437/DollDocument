@@ -33,13 +33,7 @@ server {
     location ^~ /admin/ { proxy_pass http://127.0.0.1:8041; }
     location = /admin { return 308 /admin/; }
     location ^~ /static/ { alias /var/lib/dolldocument/static/; autoindex off; }
-    location ~ "^/media/parts/([0-9a-f]{32}[.]jpg)$" {
-        alias /var/lib/dolldocument/media/parts/$1;
-        types { image/jpeg jpg; }
-        default_type application/octet-stream;
-    }
     location /media/ { return 404; }
-    location /catalog/ { try_files $uri =404; }
     location /assets/ { try_files $uri =404; }
     location = /index.html { expires -1; }
     location / { try_files $uri $uri/ /index.html; }

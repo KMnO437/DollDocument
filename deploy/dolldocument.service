@@ -14,7 +14,7 @@ PrivateTmp=true
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/lib/dolldocument/db /var/lib/dolldocument/media
+ReadWritePaths=/var/lib/dolldocument/db
 UMask=0027
 
 [Install]

@@ -1,14 +1,18 @@
 from django.contrib.auth import authenticate, login, logout
+from django.db.models import Exists, OuterRef
+from django.http import HttpResponse
 from django.middleware.csrf import get_token
+from django.shortcuts import get_object_or_404
+from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from rest_framework import serializers, status, viewsets
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from .models import BODY_KINDS, HEAD_KINDS, Kind, Part, Plan
+from .models import BODY_KINDS, HEAD_KINDS, Kind, Part, PartImage, Plan
 
 
 UUID_PATH = r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'
@@ -23,7 +27,7 @@ class PartSerializer(serializers.ModelSerializer):
         fields = ('id', 'kind', 'series', 'name', 'details', 'image_url', 'legacy_keys')
 
     def get_image_url(self, part):
-        return part.photo.url if part.photo else f'/catalog/{part.asset}' if part.asset else None
+        return reverse('catalog-image', args=[part.pk]) if part.has_image else None
 
     def get_legacy_keys(self, part):
         return sorted(mapping.key for mapping in part.legacy_mappings.all())
@@ -33,8 +37,16 @@ class CatalogViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = PartSerializer
     permission_classes = [AllowAny]
     authentication_classes = []
-    queryset = Part.objects.prefetch_related('legacy_mappings')
+    queryset = Part.objects.prefetch_related('legacy_mappings').annotate(
+        has_image=Exists(PartImage.objects.filter(part_id=OuterRef('pk')))
+    )
     lookup_value_regex = UUID_PATH
+
+    @action(detail=True, methods=['get'])
+    def image(self, request, pk=None):
+        image = get_object_or_404(PartImage, part_id=pk)
+        return HttpResponse(bytes(image.data), content_type=image.content_type,
+                            headers={'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff'})
 
     def get_queryset(self):
         queryset = super().get_queryset()

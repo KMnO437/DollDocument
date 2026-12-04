@@ -1,5 +1,4 @@
 import uuid
-from pathlib import PurePosixPath
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -22,6 +21,7 @@ METRICS = frozenset('height heightWithHead neck neckWidth shoulder arm armWithHa
 
 
 def image_path(instance, filename):
+    # Referenced by historical migration 0001 only.
     return f'parts/{uuid.uuid4().hex}.jpg'
 
 
@@ -33,9 +33,6 @@ class Part(models.Model):
     details = models.JSONField('详情', default=dict, blank=True, help_text=(
         'JSON 对象。素体：metrics（cm）、size、note 等；头部：color/front/back 数组、head（cm）、'
         'size、blankHead 等；面妆：type（印妆/开眼）、eye、note 等。字段见 docs/api.md。'))
-    asset = models.CharField('仓库图片', max_length=250, blank=True, editable=False)
-    photo = models.ImageField('上传图片', upload_to=image_path, blank=True,
-                              help_text='JPEG、PNG、WebP，最多 5 MiB / 1200 万像素；统一转为 JPEG。')
 
     class Meta:
         ordering = ('kind', 'series', 'name', 'id')
@@ -46,12 +43,6 @@ class Part(models.Model):
         return f'{self.get_kind_display()} · {self.series}' + (f' · {self.name}' if self.name else '')
 
     def clean(self):
-        if self.asset:
-            path = PurePosixPath(self.asset)
-            if path.is_absolute() or '..' in path.parts or not all(
-                c.isascii() and (c.isalnum() or c in '/-_.') for c in self.asset
-            ):
-                raise ValidationError('仓库图片路径无效。')
         try:
             self.validate_details()
         except ValidationError as exc:
@@ -107,6 +98,14 @@ class Part(models.Model):
             return all(number(float(piece)) for piece in value.split('/'))
         except ValueError:
             return False
+
+
+class PartImage(models.Model):
+    part = models.OneToOneField(Part, on_delete=models.CASCADE, primary_key=True)
+    data = models.BinaryField()
+    content_type = models.CharField(max_length=20, choices=[
+        ('image/jpeg', 'JPEG'), ('image/png', 'PNG'), ('image/webp', 'WebP'),
+    ])
 
 
 class LegacyMapping(models.Model):

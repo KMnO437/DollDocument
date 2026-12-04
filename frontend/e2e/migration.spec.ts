@@ -1,5 +1,4 @@
 import {expect,test,type Page} from '@playwright/test'
-import {resolve} from 'node:path'
 
 const pass = 'browser-test-only'
 async function login(page:Page,user:string) {
@@ -73,7 +72,10 @@ test('browse catalog, compare, migrate a draft, save and read/edit/delete in a n
   await other.close()
 })
 
-test('upload via Django Admin and render the public media image',async({page})=>{
+test('upload via Django Admin and render image bytes from SQLite',async({page})=>{
+  const heads = await (await page.request.get('/api/v1/catalog/?kind=rooted')).json()
+  const original = await page.request.get(heads.find((row: {image_url: string | null}) => row.image_url).image_url)
+  expect(original.ok()).toBeTruthy()
   await page.goto('/admin/catalog/part/add/')
   await page.locator('#id_username').fill('test-admin')
   await page.locator('#id_password').fill(pass)
@@ -82,11 +84,11 @@ test('upload via Django Admin and render the public media image',async({page})=>
   await page.locator('#id_series').fill('浏览器上传企划')
   await page.locator('#id_name').fill('上传验收款')
   await page.locator('#id_details').fill('{"color":["紫色"]}')
-  await page.locator('#id_photo').setInputFiles(resolve('public/catalog/head-images/rooted-2.png'))
+  await page.locator('#id_photo').setInputFiles({name:'source.png', mimeType:'image/png', buffer:await original.body()})
   await page.locator('[name=_save]').click()
   await expect(page).toHaveURL(/\/admin\/catalog\/part\/$/)
   await page.goto('/#heads')
   const image=page.getByRole('img',{name:'查看上传验收款原图'})
-  await expect(image).toHaveAttribute('src',/^\/media\/parts\/[a-f0-9]{32}\.jpg$/)
+  await expect(image).toHaveAttribute('src',/^\/api\/v1\/catalog\/[a-f0-9-]{36}\/image\/$/)
   await expect.poll(()=>image.evaluate(node=> (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
 })

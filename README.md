@@ -1,11 +1,11 @@
 # DollDocument · 人偶档案
 
-Vue 3 / TypeScript / Vite 前端与 Django / DRF 后端。同域发布，SQLite 是图鉴和已保存搭配的唯一运行时数据源。游客草稿仅留在当前浏览器；登录后可以显式保存多个私有方案。没有 App、公开分享或离线同步。
+Vue 3 / TypeScript / Vite 前端与 Django / DRF 后端。同域发布，SQLite 是图鉴、图片二进制内容和已保存搭配的唯一运行时数据源。游客草稿仅留在当前浏览器；登录后可以显式保存多个私有方案。没有 App、公开分享或离线同步。
 
-- `frontend/`：Vue 源码，原图迁到 `public/catalog/`，构建到 `frontend/dist/`。
-- `backend/`：Django Admin、API、SQLite migrations 和固定 UUID 的种子数据。
+- `frontend/`：Vue 源码，构建到 `frontend/dist/`；不包含图鉴图片。
+- `backend/`：Django Admin、API、SQLite migrations 和固定 UUID 的目录种子。
 - `deploy/`：Linux systemd 与现有 Nginx 反代示例。
-- 根目录 `dist/` 是**不联网的旧站档案**，不是生成目录；两份 Excel 提取脚本仅作迁移参考。旧 Worker、D1/R2 接入、录入页及托管配置已移除，可由 Git 历史追溯。
+- 旧站、重复图片和旧导入工具已从当前工作树移除，历史版本仍可追溯。
 
 ## 本地启动（空库）
 
@@ -23,7 +23,7 @@ python backend/manage.py createsuperuser
 python backend/manage.py runserver 127.0.0.1:8000
 ```
 
-Windows PowerShell 下使用 `py -m venv .venv`、`.venv/Scripts/python.exe` 和 `$env:DOLL_DEBUG='1'`（无需激活 venv），npm 如被脚本策略拦截可用 `npm.cmd`。默认开发状态位于 `.local/db/db.sqlite3` 和 `.local/media/`；不要启用 DEBUG 对外服务。
+Windows PowerShell 下使用 `py -m venv .venv`、`.venv/Scripts/python.exe` 和 `$env:DOLL_DEBUG='1'`（无需激活 venv），npm 如被脚本策略拦截可用 `npm.cmd`。默认开发状态（含全部图片）位于 `.local/db/db.sqlite3`；不要启用 DEBUG 对外服务。首次播种会从固定 Git 历史读取 12 张原图并写入 SQLite；浅克隆或无 Git 发布包按[部署说明](docs/deploy.md#首次导入的图片来源)准备独立种子图片。正常服务运行不需要 Git 或任何图片目录。
 
 在另一个终端：
 
@@ -33,7 +33,7 @@ npm ci
 npm run dev
 ```
 
-访问 <http://127.0.0.1:5173/>；管理入口为 <http://127.0.0.1:5173/admin/>。Vite 代理保留浏览器 Host，Django 据此校验 CSRF。请统一使用同一个主机名（如 `127.0.0.1`，不要在同一个登录流程中混用 `localhost`）。管理员可在 Admin → 用户创建普通账号，设密码但不授予 staff/图鉴权限。Admin → 图鉴部件可编辑目录、上传 JPEG/PNG/WebP；服务端检查文件内容、大小、尺寸并重新编码，文件名由服务端生成。图鉴详情格式见 API 文档。
+访问 <http://127.0.0.1:5173/>；管理入口为 <http://127.0.0.1:5173/admin/>。Vite 代理保留浏览器 Host，Django 据此校验 CSRF。请统一使用同一个主机名（如 `127.0.0.1`，不要在同一个登录流程中混用 `localhost`）。管理员可在 Admin → 用户创建普通账号，设密码但不授予 staff/图鉴权限。Admin → 图鉴部件可编辑目录、上传 JPEG/PNG/WebP；服务端检查文件内容、大小、尺寸并重新编码，字节直接写入 SQLite。图鉴详情格式见 API 文档。
 
 ## 验证与发布
 
@@ -47,6 +47,6 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-浏览器测试启动临时 SQLite 和媒体目录，使用 15173/18080 端口，不读写开发或线上数据库。可用 `DOLL_TEST_PYTHON` 指定 Python 可执行文件绝对路径；`DOLL_TEST_CHROMIUM` 可指定已安装的 Chromium 可执行文件。
+浏览器测试启动临时 SQLite，使用 15173/18080 端口，不读写开发或线上数据库。可用 `DOLL_TEST_PYTHON` 指定 Python 可执行文件绝对路径；`DOLL_TEST_CHROMIUM` 可指定已安装的 Chromium 可执行文件。
 
 详细说明：[API 契约](docs/api.md) · [Linux 部署、备份与回滚](docs/deploy.md) · [旧数据和草稿迁移 / 切换验收](docs/migration.md)。

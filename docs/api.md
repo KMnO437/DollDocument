@@ -1,11 +1,12 @@
 # DollDocument HTTP API v1
 
-同域 HTTPS，前缀 `/api/v1/`，保留末尾斜线。请求和响应为 JSON；上传和图鉴写入只在 Django Admin，不属于 API。列表现阶段直接返回数组，未分页，尺寸条件在客户端计算。移动端可以复用资源和约束；本阶段没有移动端登录协议、跨域开放、JWT 或 App。
+同域 HTTPS，前缀 `/api/v1/`，保留末尾斜线。除图片下载外，使用 JSON；上传和图鉴写入只在 Django Admin，不属于 API。列表现阶段直接返回数组，未分页，尺寸条件在客户端计算。移动端可以复用资源和约束；本阶段没有移动端登录协议、跨域开放、JWT 或 App。
 
 | 方法 | 路径（相对前缀） | 行为 |
 | --- | --- | --- |
 | GET | `catalog/` | 公开图鉴；可选 `?kind=body` 等单一分类 |
 | GET | `catalog/{uuid}/` | 单个图鉴条目；不存在为 404 |
+| GET | `catalog/{uuid}/image/` | 公开图片字节，使用实际图片 MIME 类型；不存在为 404 |
 | GET | `me/` | 当前会话；游客也可取 CSRF 令牌 |
 | POST | `login/` | `{"username":"…","password":"…"}`；成功返回新会话和新令牌，凭据错误返回 400 |
 | POST | `logout/` | 退出并返回访客会话信息 |
@@ -20,7 +21,7 @@
 
 ## 图鉴资源
 
-字段：`id`（不透明 UUID）、`kind`（`body | special | skin | rooted | sculpted | face`）、`series`（企划）、`name`（款名，可空字符串）、`details`（按分类，字段可缺省）、`image_url`（同源路径/null）、`legacy_keys`（只用于迁移，不是主键；原版面妆名称也可能在这里作为旧草稿别名）。照片如果有管理员上传版则优先使用它，否则使用仓库静态原图。
+字段：`id`（不透明 UUID）、`kind`（`body | special | skin | rooted | sculpted | face`）、`series`（企划）、`name`（款名，可空字符串）、`details`（按分类，字段可缺省）、`image_url`（同源路径/null）、`legacy_keys`（只用于迁移，不是主键；原版面妆名称也可能在这里作为旧草稿别名）。`image_url` 指向公开图片接口；原图和管理员上传均由 SQLite 的图片表提供，不引用构建目录、文件系统或外部图床。
 
 | 分组 | details 字段 |
 | --- | --- |
