@@ -71,6 +71,7 @@ class WebTests(TestCase):
         detail = url + response.json()['id'] + '/'
         self.assertEqual(alice.post(url, {'name':'另一方案'}, format='json').status_code, 201)
         self.assertEqual(alice.patch(detail, {'body':self.head.id}, format='json').status_code, 400)
+        self.assertEqual(alice.patch(detail, {'body':'not-a-uuid'}, format='json').status_code, 400)
         self.assertEqual(alice.patch(detail, {'eye':self.face.id}, format='json').status_code, 400)
         bob = self.sign_in('bob')
         self.assertEqual(bob.get(url).json(), [])
@@ -97,6 +98,7 @@ class WebTests(TestCase):
         self.alice.is_staff = True
         self.alice.save()
         self.assertEqual(alice.post('/admin/catalog/part/add/', {'series':'禁止'}).status_code, 403)
+        self.assertEqual(alice.post(f'/admin/catalog/part/{self.body.id}/change/', {'series':'禁止'}).status_code, 403)
         self.assertFalse(Part.objects.filter(series='禁止').exists())
 
     def test_admin_upload_content_and_size(self):

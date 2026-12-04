@@ -47,10 +47,11 @@ TEMPLATES = [{
 DB_PATH = Path(setting('DOLL_DB_PATH', BASE_DIR.parent / '.local/db/db.sqlite3')).resolve()
 MEDIA_ROOT = Path(setting('DOLL_MEDIA_ROOT', BASE_DIR.parent / '.local/media')).resolve()
 STATIC_ROOT = Path(setting('DOLL_STATIC_ROOT', BASE_DIR.parent / '.local/static')).resolve()
-if not DEBUG:
-    for path in (DB_PATH, MEDIA_ROOT, STATIC_ROOT):
-        if path.is_relative_to(BASE_DIR.parent):
-            raise ImproperlyConfigured('Production state and collected static files must be outside the source checkout')
+for path in (DB_PATH, MEDIA_ROOT, STATIC_ROOT):
+    if any(path.is_relative_to(BASE_DIR.parent / directory) for directory in ('dist', 'frontend')):
+        raise ImproperlyConfigured('Django storage must be separate from frontend directories')
+    if not DEBUG and path.is_relative_to(BASE_DIR.parent):
+        raise ImproperlyConfigured('Production state and collected static files must be outside the source checkout')
 for a, b in ((MEDIA_ROOT, STATIC_ROOT), (MEDIA_ROOT, DB_PATH), (STATIC_ROOT, DB_PATH)):
     if a.is_relative_to(b) or b.is_relative_to(a):
         raise ImproperlyConfigured('Database, media and collected static paths must be separate')

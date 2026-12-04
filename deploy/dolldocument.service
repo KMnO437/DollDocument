@@ -1,0 +1,21 @@
+[Unit]
+Description=DollDocument Django web application
+After=network.target
+
+[Service]
+Type=simple
+User=dolldocument
+Group=dolldocument
+WorkingDirectory=/srv/dolldocument/current/backend
+EnvironmentFile=/etc/dolldocument.env
+ExecStart=/srv/dolldocument/current/.venv/bin/gunicorn --bind 127.0.0.1:8041 --workers 2 --timeout 30 --access-logfile - --error-logfile - dollsite.wsgi:application
+Restart=on-failure
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/dolldocument/db /var/lib/dolldocument/media
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

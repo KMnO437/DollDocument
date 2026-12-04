@@ -1,0 +1,48 @@
+# In the existing reverse proxy's http context (unique zone for this site):
+limit_req_zone $binary_remote_addr zone=dolldocument_login:1m rate=10r/m;
+
+# Example HTTPS vhost. Use your existing certificate management and HTTP->HTTPS redirect.
+# In nginx.conf's http context keep the usual include of mime.types.
+server {
+    listen 443 ssl;
+    server_name dolls.example.org;
+    ssl_certificate     /path/to/fullchain.pem;
+    ssl_certificate_key /path/to/privkey.pem;
+
+    root /srv/dolldocument/current/frontend/dist;
+    index index.html;
+    client_max_body_size 6m;
+    add_header X-Content-Type-Options nosniff always;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Real-IP $remote_addr;
+
+    location = /api/v1/login/ {
+        limit_req zone=dolldocument_login burst=8 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8041;
+    }
+    location = /admin/login/ {
+        limit_req zone=dolldocument_login burst=8 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8041;
+    }
+    location ^~ /api/ { proxy_pass http://127.0.0.1:8041; }
+    location = /api { return 404; }
+    location ^~ /admin/ { proxy_pass http://127.0.0.1:8041; }
+    location = /admin { return 308 /admin/; }
+    location ^~ /static/ { alias /var/lib/dolldocument/static/; autoindex off; }
+    location ~ "^/media/parts/([0-9a-f]{32}[.]jpg)$" {
+        alias /var/lib/dolldocument/media/parts/$1;
+        types { image/jpeg jpg; }
+        default_type application/octet-stream;
+    }
+    location /media/ { return 404; }
+    location = /head-intake { return 308 /admin/catalog/part/; }
+    location = /head-intake.html { return 308 /admin/catalog/part/; }
+    location /catalog/ { try_files $uri =404; }
+    location /assets/ { try_files $uri =404; }
+    location = /index.html { expires -1; }
+    location / { try_files $uri $uri/ /index.html; }
+}
