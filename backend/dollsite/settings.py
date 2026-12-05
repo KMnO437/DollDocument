@@ -3,6 +3,8 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
+from .admin_theme import UNFOLD  # Django settings expose this to django-unfold.
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = os.getenv('DOLL_DEBUG') == '1'
 
@@ -19,6 +21,7 @@ ALLOWED_HOSTS = setting('DOLL_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 CSRF_TRUSTED_ORIGINS = os.getenv('DOLL_CSRF_TRUSTED_ORIGINS', '').split(',') if os.getenv('DOLL_CSRF_TRUSTED_ORIGINS') else []
 
 INSTALLED_APPS = [
+    'unfold',  # Its Admin templates must precede django.contrib.admin.
     'django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes',
     'django.contrib.sessions', 'django.contrib.messages', 'django.contrib.staticfiles',
     'rest_framework', 'catalog',

@@ -4,7 +4,7 @@ import {asBody, bodyMetrics, bodyTitle, measurementText} from './catalog'
 import {compareColors, comparisonReferences, compareHeight, drawBodyChart} from './chart'
 import type {Part} from './api'
 const props = defineProps<{parts:Part[]}>()
-const emit = defineEmits<{remove:[string]}>()
+const emit = defineEmits<{remove:[number]}>()
 const records = computed(() => props.parts.map(asBody))
 const canvas = ref<HTMLCanvasElement>()
 const heightKey = ref('height'), reference = ref('')

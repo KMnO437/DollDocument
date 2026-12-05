@@ -1,0 +1,35 @@
+{% extends "admin/change_list.html" %}
+{% load static %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    {% if not cl.model_admin.table_media_included %}<link rel="stylesheet" href="{% static 'catalog/admin-table.css' %}">{% endif %}
+{% endblock %}
+
+{% block search %}
+    <form class="catalog-table-tools" id="changelist-search" method="get" role="search" aria-label="搜索和筛选">
+        {% if cl.search_fields %}
+        <label for="searchbar" class="catalog-table-search">搜索
+            <input id="searchbar" name="q" type="search" value="{{ cl.query }}" placeholder="{{ cl.search_help_text|default:'输入关键词' }}">
+        </label>
+        {% endif %}
+        {% for filter in table_filters %}
+        <div class="catalog-table-filter">
+            <label for="table-filter-{{ forloop.counter }}">{{ filter.label }}</label>
+            <select id="table-filter-{{ forloop.counter }}" name="{{ filter.key }}">
+                <option value="">全部</option>
+                {% for value, label in filter.options %}
+                <option value="{{ value }}"{% if filter.selected == value %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endfor %}
+        {% if table_order %}<input type="hidden" name="o" value="{{ table_order }}">{% endif %}
+        <div class="catalog-table-actions">
+            <button type="submit">刷新列表</button>
+            <a href="{{ request.path }}">清除条件</a>
+        </div>
+    </form>
+{% endblock %}
+
+{% block filters %}{% endblock %}

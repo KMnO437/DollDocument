@@ -3,8 +3,8 @@ import {computed, ref, watch} from 'vue'
 import DimensionFilters from './DimensionFilters.vue'
 import {asBody, bodyMetrics, bodyTitle, matchBody, measure, measurementText, matchesDimensions, queryTerms, unknown, type Condition} from './catalog'
 import type {Part} from './api'
-const props = defineProps<{parts: Part[]; kind: 'body'|'special'|'skin'; comparison: string[]}>()
-const emit = defineEmits<{select:[Part]; toggle:[string]; compare:[]; zoom:[Part]}>()
+const props = defineProps<{parts: Part[]; kind: 'body'|'special'|'skin'; comparison: number[]}>()
+const emit = defineEmits<{select:[Part]; toggle:[number]; compare:[]; zoom:[Part]}>()
 const query = ref(''), size = ref(''), mechanism = ref(''), extra = ref('')
 const conditions = ref<Condition[]>([]), valid = ref(true), limit = ref(24)
 const terms = computed(() => queryTerms(query.value))
@@ -41,7 +41,8 @@ function dimensions(value: Condition[], ok: boolean) {conditions.value = value; 
       <button v-if="body.image_url" class="photo" @click="emit('zoom',body)"><img :src="body.image_url" :alt="'查看'+bodyTitle(body)+'原图'" loading="lazy"></button>
       <h3>{{bodyTitle(body)}}</h3><p class="muted">{{[body.size,body.mechanism || '关节类型未记录',body.gender,body.special,body.skin].filter(Boolean).join(' · ')}}</p>
       <p v-if="match==='related'">{{kind==='special'?'特体相关匹配':'肤色相关匹配'}}</p>
-      <p v-if="body.skin" class="muted">{{body.series}} · 尺寸为同企划参考</p>
+      <p v-if="body.skin" class="muted">{{body.series}} · 尺寸为旧表参考</p>
+       <p v-if="body.source_project" class="muted">来源：{{[body.source_project.brand?.name,body.source_project.name].filter(Boolean).join(' · ')}}</p>
       <dl class="quick"><template v-for="[key,label] in [[body.metrics.height!=null?'height':'heightWithHead',body.metrics.height!=null?'不含头身高':'含头身高'],['shoulder','肩宽'],['chest','胸围']]" :key="key"><div v-if="measure(body,key)!=null"><dt>{{label}}</dt><dd>{{measurementText(body,key)}} cm</dd></div></template></dl>
       <details><summary>完整数据</summary><dl><template v-for="[key,label] in bodyMetrics" :key="key"><div v-if="measure(body,key)!=null"><dt>{{label}}</dt><dd>{{measurementText(body,key)}} {{key==='legRatio'?'':'cm'}}</dd></div></template></dl>
         <p v-if="!Object.keys(body.metrics).length">原表暂无尺寸记录。</p>

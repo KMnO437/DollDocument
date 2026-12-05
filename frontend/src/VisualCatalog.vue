@@ -47,7 +47,7 @@ function change(values: Condition[], ok: boolean) {conditions.value=values;valid
       <article v-for="part in matches" :key="part.id">
         <button v-if="part.image_url" class="photo" @click="emit('zoom',part)"><img :src="part.image_url" :alt="'查看'+(tab==='head'?headTitle(part):part.name)+'原图'" loading="lazy"></button>
         <p v-else class="empty">暂无实物图</p>
-        <h3>{{tab==='head'?headTitle(part):part.name}}</h3><p class="muted">{{part.series}}</p>
+        <h3>{{tab==='head'?headTitle(part):part.name}}</h3><p class="muted">{{part.source_project ? [part.source_project.brand?.name,part.source_project.name].filter(Boolean).join(' · ') : part.series}}</p>
         <template v-if="tab==='head'">
           <p v-if="!part.name" class="muted">原表款名未填</p>
           <dl><div v-for="fact in headFacts(part)" :key="fact.label"><dt>{{fact.label}}</dt><dd>{{fact.value}}</dd></div></dl>

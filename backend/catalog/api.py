@@ -1,4 +1,6 @@
 from django.contrib.auth import authenticate, login, logout
+from django.core.exceptions import ValidationError as ModelValidationError
+from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.http import HttpResponse
 from django.middleware.csrf import get_token
@@ -12,35 +14,82 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from .models import BODY_KINDS, HEAD_KINDS, Kind, Part, PartImage, Plan
+from .models import Brand, Doll, Kind, Part, PartImage, Plan, PlanItem, Project, Slot, validate_slot_part
 
 
-UUID_PATH = r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'
+ID_PATH = r'[1-9][0-9]{0,18}'
+
+
+class BrandSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Brand
+        fields = ('id', 'name')
+
+
+class ProjectSerializer(serializers.ModelSerializer):
+    brand = BrandSerializer(read_only=True)
+
+    class Meta:
+        model = Project
+        fields = ('id', 'name', 'brand')
 
 
 class PartSerializer(serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
-    legacy_keys = serializers.SerializerMethodField()
+    legacy_identifiers = serializers.SerializerMethodField()
+    source_project = ProjectSerializer(read_only=True)
 
     class Meta:
         model = Part
-        fields = ('id', 'kind', 'series', 'name', 'details', 'image_url', 'legacy_keys')
+        fields = ('id', 'kind', 'series', 'name', 'details', 'image_url', 'legacy_identifiers', 'source_project')
 
     def get_image_url(self, part):
         return reverse('catalog-image', args=[part.pk]) if part.has_image else None
 
-    def get_legacy_keys(self, part):
-        return sorted(mapping.key for mapping in part.legacy_mappings.all())
+    def get_legacy_identifiers(self, part):
+        return [{'source': source, 'key': key} for source, key in sorted(
+            (mapping.source, mapping.key) for mapping in part.legacy_mappings.all())]
 
 
-class CatalogViewSet(viewsets.ReadOnlyModelViewSet):
-    serializer_class = PartSerializer
+class DollSerializer(serializers.ModelSerializer):
+    stock_items = serializers.SerializerMethodField()
+    project = ProjectSerializer(read_only=True)
+
+    class Meta:
+        model = Doll
+        fields = ('id', 'name', 'project', 'stock_items')
+
+    def get_stock_items(self, doll):
+        return [{'slot': item.slot, 'position': item.position, 'part': item.part_id}
+                for item in doll.stock_items.all()]
+
+
+class PublicCatalogViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     authentication_classes = []
-    queryset = Part.objects.prefetch_related('legacy_mappings').annotate(
+    lookup_value_regex = ID_PATH
+
+
+class BrandViewSet(PublicCatalogViewSet):
+    serializer_class = BrandSerializer
+    queryset = Brand.objects.order_by('name', 'id')
+
+
+class ProjectViewSet(PublicCatalogViewSet):
+    serializer_class = ProjectSerializer
+    queryset = Project.objects.select_related('brand').order_by('name', 'id')
+
+
+class DollViewSet(PublicCatalogViewSet):
+    serializer_class = DollSerializer
+    queryset = Doll.objects.select_related('project__brand').prefetch_related('stock_items').order_by('name', 'id')
+
+
+class CatalogViewSet(PublicCatalogViewSet):
+    serializer_class = PartSerializer
+    queryset = Part.objects.select_related('source_project__brand').prefetch_related('legacy_mappings').annotate(
         has_image=Exists(PartImage.objects.filter(part_id=OuterRef('pk')))
     )
-    lookup_value_regex = UUID_PATH
 
     @action(detail=True, methods=['get'])
     def image(self, request, pk=None):
@@ -58,34 +107,105 @@ class CatalogViewSet(viewsets.ReadOnlyModelViewSet):
         return queryset
 
 
+class IntegerPartReference(serializers.PrimaryKeyRelatedField):
+    def to_internal_value(self, data):
+        if type(data) is not int or not 0 < data <= 2**53 - 1:
+            raise serializers.ValidationError('部件 ID 须为正整数。')
+        return super().to_internal_value(data)
+
+
+class PlanItemSerializer(serializers.Serializer):
+    slot = serializers.ChoiceField(choices=Slot.values)
+    position = serializers.IntegerField(min_value=0, max_value=2**31 - 1)
+    part = IntegerPartReference(queryset=Part.objects.all())
+
+
+def compatible_eye(face, eye):
+    if not face or face.kind != Kind.FACE or eye.kind != Kind.FACE:
+        return False
+    if face.source_project_id or eye.source_project_id:
+        same_group = bool(face.source_project_id and face.source_project_id == eye.source_project_id)
+    else:
+        # Only for legacy open-face interoperability, not a claim of shared provenance.
+        same_group = face.series == eye.series
+    return (same_group and isinstance(face.details, dict) and isinstance(eye.details, dict)
+            and face.details.get('type') == eye.details.get('type') == '开眼'
+            and eye.details.get('eye') not in (None, '', '未记录'))
+
+
 class PlanSerializer(serializers.ModelSerializer):
-    body = serializers.PrimaryKeyRelatedField(queryset=Part.objects.filter(kind__in=BODY_KINDS), pk_field=serializers.UUIDField(), required=False, allow_null=True)
-    head = serializers.PrimaryKeyRelatedField(queryset=Part.objects.filter(kind__in=HEAD_KINDS), pk_field=serializers.UUIDField(), required=False, allow_null=True)
-    face = serializers.PrimaryKeyRelatedField(queryset=Part.objects.filter(kind=Kind.FACE), pk_field=serializers.UUIDField(), required=False, allow_null=True)
-    eye = serializers.PrimaryKeyRelatedField(queryset=Part.objects.filter(kind=Kind.FACE), pk_field=serializers.UUIDField(), required=False, allow_null=True)
+    items = PlanItemSerializer(many=True, required=False, max_length=100)
 
     class Meta:
         model = Plan
-        fields = ('id', 'name', 'body', 'head', 'face', 'eye', 'updated_at')
+        fields = ('id', 'name', 'items', 'updated_at')
         read_only_fields = ('id', 'updated_at')
 
     def validate(self, attrs):
-        face = attrs.get('face', self.instance.face if self.instance else None)
-        eye = attrs.get('eye', self.instance.eye if self.instance else None)
-        if eye and (not face or face.details.get('type') != '开眼' or face.series != eye.series
-                    or eye.details.get('type') != '开眼' or eye.details.get('eye') in (None, '', '未记录')):
-            raise serializers.ValidationError({'eye': '请选择同企划的开眼眼片。'})
+        if any(slot in self.initial_data for slot in Slot.values):
+            raise serializers.ValidationError({'items': 'v2 请通过 items 提交槽位。'})
+        if 'items' not in attrs:
+            return attrs
+        old = {(item.slot, item.position): item.part_id for item in self.instance.items.all()} if self.instance else {}
+        picks = {}
+        for item in attrs['items']:
+            # DRF treats nested fields of PATCH as partial as well; each submitted item is complete.
+            if set(item) != {'slot', 'position', 'part'}:
+                raise serializers.ValidationError({'items': '每个部件项必须含 slot、position 和 part。'})
+            slot, position, part = item['slot'], item['position'], item['part']
+            key = (slot, position)
+            if key in picks or (slot != Slot.ACCESSORY and position != 0):
+                raise serializers.ValidationError({'items': '槽位位置重复或单选槽位位置非 0。'})
+            picks[key] = part
+            if old.get(key) != part.pk:
+                try:
+                    validate_slot_part(slot, part)
+                except ModelValidationError as exc:
+                    raise serializers.ValidationError({'items': exc.messages}) from exc
+        face, eye = picks.get((Slot.FACE, 0)), picks.get((Slot.EYE, 0))
+        if eye and (old.get((Slot.EYE, 0)), old.get((Slot.FACE, 0))) != (eye.pk, face.pk if face else None):
+            if not compatible_eye(face, eye):
+                raise serializers.ValidationError({'items': '眼部仅兼容同组开眼面妆的历史眼片引用。'})
         return attrs
+
+    def create(self, validated_data):
+        items = validated_data.pop('items', [])
+        plan = super().create(validated_data)
+        PlanItem.objects.bulk_create(PlanItem(plan=plan, **item) for item in items)
+        return plan
+
+    def update(self, instance, validated_data):
+        items = validated_data.pop('items', None)
+        if items is not None:
+            old = {(item.slot, item.position): item for item in instance.items.all()}
+            changed = []
+            for item in items:
+                existing = old.pop((item['slot'], item['position']), None)
+                if existing is None or existing.part_id != item['part'].pk:
+                    if existing is not None:
+                        old[(existing.slot, existing.position)] = existing
+                    changed.append(PlanItem(plan=instance, **item))
+            PlanItem.objects.filter(pk__in=[item.pk for item in old.values()]).delete()
+            PlanItem.objects.bulk_create(changed)
+        return super().update(instance, validated_data)
 
 
 @method_decorator(never_cache, name='dispatch')
 class PlanViewSet(viewsets.ModelViewSet):
     serializer_class = PlanSerializer
-    lookup_value_regex = UUID_PATH
+    lookup_value_regex = ID_PATH
     http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
 
     def get_queryset(self):
-        return Plan.objects.filter(owner=self.request.user).select_related('face', 'eye')
+        return Plan.objects.filter(owner=self.request.user).prefetch_related('items')
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)

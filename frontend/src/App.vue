@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {computed,nextTick,onMounted,ref,watch} from 'vue'
-import {api, emptyPicks, type Part, type Picks, type Plan, type User} from './api'
+import {api, emptyPicks, pickSlots, type LegacySource, type Part, type PlanItem, type Plan, type User} from './api'
 import {asBody,bodyTitle,headTitle} from './catalog'
-import {importLegacy,pickFields,readLocal,writeLocal} from './draft'
+import {bodyKind,compatibleEye,fits,importLegacy,pickFields,readLocal,resolveReference,writeLocal,
+        type DraftPicks,type StoredReference} from './draft'
 import BodyCatalog from './BodyCatalog.vue'
 import ComparePanel from './ComparePanel.vue'
 import VisualCatalog from './VisualCatalog.vue'
@@ -12,22 +13,28 @@ const tab=ref<typeof tabs[number][0]>(location.hash==='#heads'?'head':'body')
 const parts=ref<Part[]>([]), user=ref<User|null>(null), plans=ref<Plan[]>([])
 const loading=ref(true), catalogError=ref(''), busy=ref(false), accountError=ref(''), notice=ref(''), localError=ref('')
 const byId=computed(()=>new Map(parts.value.map(part=>[part.id,part])))
-const rawComparison:unknown=readLocal('doll-comparison-v2',null)
-const comparison=ref<string[]>(Array.isArray(rawComparison)?rawComparison.filter(id=>typeof id==='string').slice(0,5):[])
+const comparisonKey='doll-comparison-v3'
+const comparison=ref<number[]>([])
+const comparisonUnresolved=ref<{key:StoredReference;source:LegacySource}[]>([])
+let comparisonLoaded=false
 const comparisonParts=computed(()=>comparison.value.flatMap(id=>{const part=byId.value.get(id);return part?[part]:[]}))
-const draftKey='doll-draft-v2', oldKey='bjd-whole-doll-v1'
-const rawDraft=readLocal<{picks?:unknown; name?:string}|null>(draftKey,null)
+const draftKey='doll-draft-v3', oldKey='bjd-whole-doll-v1'
+const rawDraft=readLocal<{picks?:unknown; name?:string}|null>(draftKey,null) ?? readLocal('doll-draft-v2',null)
 const draft=ref(pickFields(rawDraft?.picks)), draftName=ref(typeof rawDraft?.name==='string'?rawDraft.name:'')
-const editing=ref<Plan|null>(null)
-const picks=computed(()=>editing.value ?? draft.value)
+const editing=ref<{id:number;name:string;picks:DraftPicks;otherItems:PlanItem[]}|null>(null)
+const picks=computed(()=>editing.value?.picks ?? draft.value)
 const name=computed({get:()=>editing.value?.name ?? draftName.value,set:(value:string)=>{if(editing.value) editing.value.name=value;else draftName.value=value}})
-const body=computed(()=>byId.value.get(picks.value.body??'')), head=computed(()=>byId.value.get(picks.value.head??'')), face=computed(()=>byId.value.get(picks.value.face??''))
-const eyes=computed(()=>face.value?.details.type==='开眼' ? parts.value.filter(p=>p.kind==='face' && p.series===face.value?.series && p.details.type==='开眼' && p.details.eye && p.details.eye!=='未记录') : [])
-const missing=computed(()=>Object.values(pickFields(picks.value)).filter(id=>id && !byId.value.has(id)))
+function partByRef(id:StoredReference|null) {return typeof id==='number'?byId.value.get(id):undefined}
+const body=computed(()=>partByRef(picks.value.body)), head=computed(()=>partByRef(picks.value.head)), face=computed(()=>partByRef(picks.value.face))
+const eyes=computed(()=>face.value ? parts.value.filter(p=>compatibleEye(face.value!,p)) : [])
+const slotLabels={body:'素体',head:'头部',face:'脸壳',eye:'眼部'}
+const missing=computed(()=>pickSlots.filter(slot=>{
+  const id=picks.value[slot], part=partByRef(id)
+  return id!==null && (!part || (!editing.value && !fits(slot,part)))
+}))
 const username=ref(''),password=ref('')
 const oldText=ref(''),preview=ref<ReturnType<typeof importLegacy>|null>(null),legacyError=ref('')
 const zoomed=ref<Part|null>(null),dialog=ref<HTMLDialogElement>()
-const bodyKind=(part:Part)=>part.kind==='body'||part.kind==='special'||part.kind==='skin'
 function title(part:Part) {return bodyKind(part)?bodyTitle(asBody(part)):part.kind==='face'?part.name:headTitle(part)}
 watch([draft,draftName],()=>{localError.value=writeLocal(draftKey,{picks:draft.value,name:draftName.value})?'':'浏览器无法写入本地草稿，关闭页面后可能丢失。'},{deep:true})
 watch(oldText,()=>{preview.value=null;legacyError.value=''},{flush:'sync'})
@@ -35,20 +42,11 @@ async function loadCatalog() {
   loading.value=true;catalogError.value=''
   try {
     parts.value=await api.catalog()
-    if (rawComparison===null) {
-      const old=readLocal<unknown>('bjd-body-comparison-v1',[])
-      if (Array.isArray(old)) {
-        const unknown: string[]=[]
-        comparison.value=[...new Set(old.slice(0,5).flatMap(key=>{
-          const options=parts.value.filter(part=>bodyKind(part)&&part.legacy_keys.includes(key))
-          if(options.length===1) return [options[0].id]
-          unknown.push(String(key));return []
-        }))]
-        if (unknown.length) localError.value='旧版对比中没有唯一映射：'+unknown.join('、')
-      }
+    for (const slot of pickSlots) {
+      const found=resolveReference(draft.value[slot],parts.value.filter(part=>fits(slot,part)),'phase1_uuid')
+      if(found!==null) draft.value[slot]=found
     }
-    comparison.value=comparison.value.filter(id=>{const part=byId.value.get(id);return part && bodyKind(part)})
-    writeLocal('doll-comparison-v2',comparison.value)
+    loadComparison()
   } catch(error) {catalogError.value='无法读取图鉴。'+message(error)}
   finally {loading.value=false}
 }
@@ -59,10 +57,34 @@ async function action(task:()=>Promise<void>) {
   try {await task()} catch(error) {accountError.value=message(error)} finally {busy.value=false}
 }
 onMounted(()=>{void loadCatalog();void action(async()=>{user.value=await api.me();if(user.value)plans.value=await api.plans()})})
-function toggle(id:string) {
+function storeComparison() {
+  if(!writeLocal(comparisonKey,{selected:comparison.value,unresolved:comparisonUnresolved.value})) {
+    localError.value='浏览器无法写入对比列表，关闭页面后可能丢失。'
+  }
+}
+function loadComparison() {
+  if(comparisonLoaded) return
+  const makeRefs=(values:unknown,source:LegacySource)=>Array.isArray(values)?values.slice(0,5).flatMap(key=>
+    typeof key==='string'||Number.isSafeInteger(key)?[{key:key as StoredReference,source}]:[]):[]
+  const saved=readLocal<{selected?:unknown;unresolved?:unknown}|null>(comparisonKey,null)
+  const v2=readLocal<unknown>('doll-comparison-v2',null)
+  const refs=saved ? [...makeRefs(saved.selected,'phase1_uuid'),
+    ...(Array.isArray(saved.unresolved)?saved.unresolved.slice(0,5).flatMap(item=>item&&
+      (item.source==='old_site'||item.source==='phase1_uuid')?makeRefs([item.key],item.source):[]):[])] : v2!==null ?
+    makeRefs(v2,'phase1_uuid') : makeRefs(readLocal('bjd-body-comparison-v1',[]),'old_site')
+  const options=parts.value.filter(bodyKind), selected=new Set<number>()
+  comparisonUnresolved.value=[]
+  for(const ref of refs) {
+    const id=resolveReference(ref.key,options,ref.source)
+    if(id!==null && (selected.size<5 || selected.has(id))) selected.add(id)
+    else comparisonUnresolved.value.push(ref)
+  }
+  comparison.value=[...selected]; comparisonLoaded=true; storeComparison()
+}
+function toggle(id:number) {
   if(comparison.value.includes(id)) comparison.value=comparison.value.filter(key=>key!==id)
   else if(comparison.value.length<5) comparison.value=[...comparison.value,id]
-  writeLocal('doll-comparison-v2',comparison.value)
+  storeComparison()
 }
 function select(part:Part) {
   if(bodyKind(part)) picks.value.body=part.id
@@ -73,7 +95,7 @@ function select(part:Part) {
 async function zoom(part:Part) {zoomed.value=part;await nextTick();if(!dialog.value?.open)dialog.value?.showModal()}
 function clear() {
   if (!window.confirm('清空当前搭配部件？')) return
-  if(editing.value) Object.assign(editing.value,emptyPicks())
+  if(editing.value) editing.value.picks=emptyPicks()
   else draft.value=emptyPicks()
   notice.value='已清空当前搭配部件。'
 }
@@ -92,14 +114,27 @@ function applyLegacy() {
 function login() {void action(async()=>{user.value=await api.login(username.value,password.value);password.value='';plans.value=await api.plans()})}
 function leave() {void action(async()=>{await api.logout();user.value=null;plans.value=[];editing.value=null;password.value=''})}
 function refresh() {void action(async()=>{plans.value=await api.plans()})}
-function editPlan(plan:Plan) {editing.value={...plan};notice.value='正在编辑已存方案，修改仅在点击保存后生效。'}
+function editable(plan:Plan) {
+  const picks=emptyPicks(), otherItems:PlanItem[]=[]
+  for(const item of plan.items) {
+    if(item.slot==='accessory') otherItems.push(item)
+    else picks[item.slot]=item.part
+  }
+  return {id:plan.id,name:plan.name,picks,otherItems}
+}
+function editPlan(plan:Plan) {editing.value=editable(plan);notice.value='正在编辑已存方案，修改仅在点击保存后生效。'}
 function stopEdit() {editing.value=null;notice.value='已返回浏览器本地草稿。'}
 function save() {
   void action(async()=>{
     const id=editing.value?.id??null
-    const plan=await api.save(id,name.value.trim(),pickFields(picks.value))
+    if(missing.value.length) throw new Error('请处理无法恢复的部件后再保存。')
+    const items=pickSlots.flatMap(slot=>{
+      const part=picks.value[slot]
+      return typeof part==='number'?[{slot,part,position:0}]:[]
+    })
+    const plan=await api.save(id,name.value.trim(),[...items,...(editing.value?.otherItems??[])])
     plans.value=[plan,...plans.value.filter(p=>p.id!==plan.id)]
-    if(id && editing.value?.id===id) editing.value={...plan}
+    if(id && editing.value?.id===id) editing.value=editable(plan)
     notice.value='已保存「'+plan.name+'」。'
   })
 }
@@ -130,13 +165,20 @@ function remove(plan:Plan) {
         <div><dt>头部</dt><dd>{{head?title(head):'待选择'}} <button v-if="picks.head" @click="picks.head=null" aria-label="移除头部">×</button></dd></div>
         <div v-if="head"><dt>前发 / 后发</dt><dd>{{[head.details.front?.join('、'),head.details.back?.join('、')].filter(Boolean).join(' / ')||'暂无记录'}}</dd></div>
         <div><dt>脸壳</dt><dd>{{face?face.name+' · '+face.details.type:'待选择'}} <button v-if="picks.face" @click="picks.face=picks.eye=null" aria-label="移除脸壳">×</button></dd></div>
-        <div><dt>眼部</dt><dd>{{!face?'待选择脸壳':face.details.type==='印妆'?(face.details.eye||'未记录')+' · 随脸壳固定':'可选同系列眼片'}}</dd></div>
+        <div><dt>眼部</dt><dd>{{!face?'待选择脸壳':face.details.type==='印妆'?(face.details.eye||'未记录')+' · 随脸壳固定':'可选兼容的开眼面妆引用'}}</dd></div>
       </dl>
-      <label v-if="eyes.length">同系列眼片<select v-model="picks.eye"><option :value="null">选择眼片</option><option v-for="item in eyes" :key="item.id" :value="item.id">{{item.name}} · {{item.details.eye}}</option></select></label>
-      <p v-if="body&&face&&body.series!==face.series" class="muted">素体和脸壳来自不同企划，接口适配待确认。</p>
+      <label v-if="eyes.length||picks.eye!==null">眼部（引用开眼面妆）<select v-model="picks.eye">
+        <option :value="null">不选</option>
+        <option v-if="picks.eye!==null&&!eyes.some(item=>item.id===picks.eye)" :value="picks.eye">保留历史选择：{{partByRef(picks.eye)?.name||picks.eye}}</option>
+        <option v-for="item in eyes" :key="item.id" :value="item.id">{{item.name}} · {{item.details.eye}}</option>
+      </select></label>
+      <p v-if="body&&face&&(body.source_project?.id!==face.source_project?.id||body.series!==face.series)" class="muted">素体和脸壳的接口适配待确认。</p>
       <p v-if="head&&(body||face)" class="muted">头部、素体与脸壳接口适配需自行确认。</p>
       <p v-if="localError" class="error" role="status">{{localError}}</p>
-      <p v-if="missing.length&&!loading&&!catalogError" class="error" role="alert">有 {{missing.length}} 个部件不在图鉴，请移除对应选择后再保存。</p>
+      <p v-if="comparisonUnresolved.length" class="error" role="status">旧对比引用尚未恢复（原值保留）：{{comparisonUnresolved.map(ref=>ref.key).join('、')}}</p>
+      <ul v-if="missing.length&&!loading&&!catalogError" class="error" role="alert">
+        <li v-for="slot in missing" :key="slot">{{slotLabels[slot]}}：无法恢复 {{picks[slot]}}，请选择替代部件或移除此项。</li>
+      </ul>
       <div class="actions"><button @click="clear">清空方案</button><button v-if="editing" :disabled="busy" @click="stopEdit">返回本地草稿</button></div>
       <form v-if="user" @submit.prevent="save">
         <label>方案名称<input v-model="name" maxlength="100" required :readonly="busy"></label>
@@ -161,7 +203,7 @@ function remove(plan:Plan) {
         <label>旧版草稿 JSON<textarea v-model="oldText" maxlength="50000" rows="4"></textarea></label>
         <button :disabled="loading||!!catalogError||!oldText.trim()" @click="parseLegacy">检查 JSON</button>
         <p v-if="legacyError" class="error" role="alert">{{legacyError}}</p>
-        <div v-if="preview"><p>可迁移：{{Object.values(preview.picks).flatMap(id=>{const part=byId.get(id??'');return part?[title(part)]:[]}).join('、')||'无'}}</p>
+        <div v-if="preview"><p>可迁移：{{Object.values(preview.picks).flatMap(id=>{const part=partByRef(id);return part?[title(part)]:[]}).join('、')||'无'}}</p>
           <ul v-if="preview.issues.length"><li v-for="issue in preview.issues" :key="issue">{{issue}}</li></ul>
           <button :disabled="!Object.values(preview.picks).some(Boolean)" @click="applyLegacy">导入可迁移部件</button>
         </div>
