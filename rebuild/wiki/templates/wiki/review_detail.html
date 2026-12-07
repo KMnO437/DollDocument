@@ -1,0 +1,18 @@
+{% extends 'wiki/review_base.html' %}{% block content %}
+<p><a href="{% url 'review-index' %}">← 待校对列表</a></p><h1>{{ case.title }}</h1><p>{{ case.rationale }} {% if case.suggested_doll %}可核实的候选人偶名：<strong>{{ case.suggested_doll }}</strong>{% endif %}</p>
+<form method="post" id="review-form">{% csrf_token %}
+<section class="panel"><h2>目标对象</h2><p class="muted">每次可以处理一部分记录。只知道人偶、不知道企划时，企划可留空。新建人偶或企划时，可把相关旧记录标为「仅作为证据」，不创建错误的部件。</p><div class="grid">{{ form.as_p }}</div></section>
+{% for row,rf,payload,metrics in entries %}<article><h3>旧记录 #{{ row.source.old_id }} · {{ row.part.name }}</h3><div class="grid"><section><p><strong>{{ row.source.payload.series }}</strong> / {{ row.source.payload.name|default:'无款名' }} · {{ row.source.payload.kind }}</p>
+{% if row.part.image_id %}<a href="{% url 'review-source-image' row.pk %}"><img src="{% url 'review-source-image' row.pk %}" alt="旧记录原图"></a>{% endif %}
+{% for hint in row.hints %}<p class="flag">{{ hint }}</p>{% endfor %}<details><summary>旧记录原文与来源</summary><pre>{{ payload }}</pre>{% for issue in row.source.issues %}<div class="flag">{{ issue }}</div>{% endfor %}</details></section>
+<section>{% if rf %}{{ rf.as_p }}{% else %}<strong>已处理：{{ row.get_decision_display }}</strong>{% endif %}<p class="muted">确认部件时保留其已转换的尺寸（{{ metrics|length }} 项）；其他尺寸仍以证据待复核。</p></section></div></article>{% endfor %}
+{% if error %}<p class="panel flag" role="alert">{{ error }}</p>{% endif %}{% if preview %}
+<section class="panel preview"><h2>入库预览</h2><ul>
+{% if targets.new_brand %}<li>新建品牌：{{ targets.new_brand }}</li>{% endif %}{% if targets.brand %}<li>使用品牌：{{ targets.brand }}（如未上架将上架）</li>{% endif %}
+{% if targets.new_project %}<li>新建企划：{{ targets.new_project }}</li>{% endif %}{% if targets.project %}<li>使用企划：{{ targets.project }}（如未上架，其关联品牌也可能上架）</li>{% endif %}
+{% if targets.new_doll %}<li>新建人偶：{{ targets.new_doll }}{% if targets.doll_image_row %}，主图来自旧记录 #{{ targets.doll_image_row }}{% endif %}</li>{% endif %}{% if targets.doll %}<li>使用人偶：{{ targets.doll }}（若未上架则上架，同时确认其现有关联企划和品牌）</li>{% endif %}
+{% for row,choice,label in preview %}<li>#{{ row.source.old_id }} {{ row.part.name }} → {{ label }}{% if choice.decision != 'evidence' %}：{{ choice.name }} / {{ choice.part_type.name }}{% endif %}</li>{% endfor %}</ul><p>未选中的记录仍待确认。修改表单后请重新预览。</p>
+<input type="hidden" name="preview_token" value="{{ preview_token }}"><button class="commit" name="stage" value="commit">确认入库</button></section>{% endif %}
+<div class="panel"><button name="stage" value="preview">预览改动</button></div></form>
+{% for commit in commits %}<details class="panel"><summary>入库记录 · {{ commit.created_at }} · {{ commit.actor|default:'已删除用户' }}</summary><p>{{ commit.changes.rationale }}</p><ul>{% for item in commit.changes.actions %}<li>{{ item.action }} / {{ item.type }} #{{ item.id }} {% if item.after %}{{ item.before.name }} → {{ item.after.name }}{% else %}{{ item.name }}{% endif %}</li>{% endfor %}</ul></details>{% endfor %}
+{% endblock %}

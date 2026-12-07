@@ -1,0 +1,5776 @@
+[
+  {
+    "id": "9e203851-7bb8-4536-8b05-b3537fdc81f0",
+    "legacy_key": "body-1",
+    "aliases": [],
+    "kind": "body",
+    "series": "邦倪9-巡星物语",
+    "name": "萌菟体",
+    "details": {
+      "size": "特六",
+      "note": "圆脚长1.9，圆脚宽1.6",
+      "metrics": {
+        "height": 19.8,
+        "neck": 3.3,
+        "shoulder": 4.3,
+        "arm": 6,
+        "hand": 2.2,
+        "armCircumference": 3,
+        "chest": 7.8,
+        "waist": 6.8,
+        "hip": 11,
+        "thighCircumference": 6.4,
+        "calfCircumference": 5,
+        "leg": 13.8,
+        "foot": 2,
+        "footWidth": 1.5
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b9a6224a-00cb-415e-bd09-bfa8b0833190",
+    "legacy_key": "body-2",
+    "aliases": [
+      "series-body"
+    ],
+    "kind": "body",
+    "series": "标签未定义",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 22.1,
+        "neck": 11.5,
+        "shoulder": 5.2,
+        "arm": 7.6,
+        "hand": 2.7,
+        "wrist": 2.8,
+        "armCircumference": 3.2,
+        "chest": 10.3,
+        "waist": 8,
+        "hip": 12.8,
+        "thighCircumference": 7.2,
+        "calfCircumference": 4.4,
+        "leg": 13.2,
+        "foot": 2.5,
+        "footWidth": 1.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "2b50f871-c576-4c90-8c44-342523e35a3a",
+    "legacy_key": "body-3",
+    "aliases": [],
+    "kind": "body",
+    "series": "可爱计划",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "note": "包胶体",
+      "metrics": {
+        "height": 9,
+        "neck": 3.5,
+        "shoulder": 2,
+        "arm": 3,
+        "armCircumference": 2.8,
+        "chest": 6,
+        "waist": 6.5,
+        "hip": 8.5,
+        "thighCircumference": 4.8,
+        "calfCircumference": 4,
+        "leg": 5.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "6e454f80-7d09-42ea-8112-1229d3bdc915",
+    "legacy_key": "body-4",
+    "aliases": [],
+    "kind": "body",
+    "series": "小町茶屋",
+    "name": "小町23体",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 20,
+        "neck": 3,
+        "shoulder": 4,
+        "arm": 6.4,
+        "chest": 8.1,
+        "waist": 6.2,
+        "hip": 9.1,
+        "leg": 12,
+        "foot": 2.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "57467a30-7b7c-430d-95e7-54e138582186",
+    "legacy_key": "body-5",
+    "aliases": [],
+    "kind": "body",
+    "series": "启程！云巅冒险者",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "neck": 3.4,
+        "shoulder": 3,
+        "wrist": 3.1,
+        "armCircumference": 7.8,
+        "chest": 5.7,
+        "foot": 2.2,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "e53d782b-d982-4c18-adae-413fd4ee191b",
+    "legacy_key": "body-6",
+    "aliases": [],
+    "kind": "body",
+    "series": "风与羽之歌萌鸟",
+    "name": "小鸟体",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "metrics": {
+        "height": 13.7,
+        "neck": 2.1,
+        "shoulder": 1.95,
+        "arm": 4.1,
+        "armCircumference": 1.95,
+        "chest": 6.1,
+        "waist": 4.5,
+        "hip": 7.5,
+        "thighCircumference": 4.2,
+        "calfCircumference": 3.1,
+        "leg": 8.1,
+        "foot": 2.1,
+        "footWidth": 0.95
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "ffe10ce9-0f2b-4342-ba94-75b9f32b8892",
+    "legacy_key": "body-7",
+    "aliases": [],
+    "kind": "body",
+    "series": "晚安大小姐2",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 21,
+        "neck": 2.5,
+        "shoulder": 4.4,
+        "arm": 6.3,
+        "chest": 9,
+        "waist": 6.7,
+        "hip": 11.5,
+        "thighCircumference": 6.7,
+        "calfCircumference": 4.7,
+        "leg": 14,
+        "foot": 2.5,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "acfb8b4f-fe54-4594-814d-a5d76e4eb819",
+    "legacy_key": "body-8",
+    "aliases": [],
+    "kind": "body",
+    "series": "萌宠物语",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 19.5,
+        "neck": 2.5,
+        "shoulder": 4.18,
+        "arm": 6,
+        "hand": 1.7,
+        "chest": 7.5,
+        "waist": 6.5,
+        "hip": 10.5,
+        "thighCircumference": 5.4,
+        "calfCircumference": 3.9,
+        "leg": 11.2,
+        "foot": 2.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "c9189d5d-6469-4b77-be76-a1eba99bd823",
+    "legacy_key": "body-9",
+    "aliases": [],
+    "kind": "body",
+    "series": "花开有期",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 15.5,
+        "neck": 2.4,
+        "shoulder": 3.5,
+        "arm": 6.4,
+        "chest": 6.9,
+        "waist": 5.6,
+        "hip": 9.3,
+        "thighCircumference": 5.3,
+        "calfCircumference": 3.4,
+        "leg": 10,
+        "foot": 2.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "de2d056d-286e-44bc-a28b-63e92d811039",
+    "legacy_key": "body-10",
+    "aliases": [],
+    "kind": "body",
+    "series": "小钥匙茶歇店",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 13,
+        "neck": 2.3,
+        "shoulder": 2.8,
+        "hand": 1.5,
+        "armCircumference": 2.2,
+        "chest": 5.5,
+        "waist": 5.3,
+        "hip": 8,
+        "thighCircumference": 4.3,
+        "calfCircumference": 3.2,
+        "leg": 8.2,
+        "foot": 2.1,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "e17fcce2-5d58-4697-83bb-1120889cf4e4",
+    "legacy_key": "body-11",
+    "aliases": [],
+    "kind": "body",
+    "series": "呼哇呼哇乐队",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 18.5,
+        "neck": 2.8,
+        "shoulder": 3.5,
+        "arm": 6.1,
+        "wrist": 2,
+        "armCircumference": 2.5,
+        "chest": 7.3,
+        "waist": 6.3,
+        "hip": 9.4,
+        "thighCircumference": 5.5,
+        "leg": 10.3,
+        "foot": 2.8,
+        "footWidth": 1.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "d11b2861-6cdc-4f5e-babe-ba9125d99e85",
+    "legacy_key": "body-12",
+    "aliases": [],
+    "kind": "body",
+    "series": "神说今天穿这个",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 23,
+        "neck": 3.92,
+        "shoulder": 4.33,
+        "arm": 5.68,
+        "wrist": 2.98,
+        "armCircumference": 3.79,
+        "chest": 11.09,
+        "waist": 7.85,
+        "hip": 14.88,
+        "thighCircumference": 6.9,
+        "leg": 14.75,
+        "foot": 3.25,
+        "footWidth": 1.35
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "f71722bd-24e0-4f24-81f6-9eb85a6e0f80",
+    "legacy_key": "body-13",
+    "aliases": [],
+    "kind": "body",
+    "series": "星芙萌物AstroHoney",
+    "name": "",
+    "details": {
+      "size": "六分",
+      "metrics": {
+        "height": 18.9,
+        "neck": 5,
+        "shoulder": 5.6,
+        "arm": 6.2,
+        "armCircumference": 4.3,
+        "chest": 10.5,
+        "waist": 10.8,
+        "hip": 16,
+        "thighCircumference": 9.5,
+        "calfCircumference": 7,
+        "leg": 10.5,
+        "foot": 3,
+        "footWidth": 1.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "9dd36278-e9fb-44aa-ade4-20e317fde184",
+    "legacy_key": "body-14",
+    "aliases": [],
+    "kind": "body",
+    "series": "绯色时空NOVARIA",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 19.8,
+        "neck": 2.7,
+        "shoulder": 3.8,
+        "arm": 6.2,
+        "hand": 1.9,
+        "armCircumference": 3,
+        "chest": 8.8,
+        "waist": 6.3,
+        "hip": 10,
+        "thighCircumference": 5.4,
+        "calfCircumference": 3.9,
+        "leg": 10.1,
+        "foot": 2.6,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "fce7a65b-77d9-4245-b7db-14d474961091",
+    "legacy_key": "body-15",
+    "aliases": [],
+    "kind": "body",
+    "series": "不落幕幻梦集",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 16,
+        "neck": 2.2,
+        "shoulder": 1.8,
+        "arm": 4.8,
+        "hand": 1.5,
+        "armCircumference": 2.3,
+        "chest": 6,
+        "waist": 5.2,
+        "hip": 8.6,
+        "thighCircumference": 5.6,
+        "calfCircumference": 4.2,
+        "leg": 9,
+        "foot": 2.4,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "231f8518-e9cf-4309-878b-9595a904e04e",
+    "legacy_key": "body-16",
+    "aliases": [],
+    "kind": "body",
+    "series": "回声少女",
+    "name": "",
+    "details": {
+      "size": "六分",
+      "gender": "女",
+      "metrics": {
+        "height": 26,
+        "neck": 3.6,
+        "shoulder": 5.6,
+        "arm": 8.3,
+        "hand": 2.7,
+        "armCircumference": 3.3,
+        "chest": 11,
+        "waist": 8.2,
+        "hip": 13.8,
+        "thighCircumference": 8.2,
+        "calfCircumference": 5.2,
+        "leg": 15.5,
+        "foot": 3.35,
+        "footWidth": 1.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "1a9b58ad-d34e-47fe-a2f6-964f37678262",
+    "legacy_key": "body-17",
+    "aliases": [],
+    "kind": "body",
+    "series": "七分糖茶话会",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 20,
+        "neck": 3.1,
+        "shoulder": 4.4,
+        "arm": 7.1,
+        "hand": 1.9,
+        "armCircumference": 2.8,
+        "chest": 9.1,
+        "waist": 6.1,
+        "hip": 11.5,
+        "thighCircumference": 11.4,
+        "calfCircumference": 5.5,
+        "leg": 3.6,
+        "foot": 2.4,
+        "footWidth": 1.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "2df27ffd-bf9c-47e1-8fc7-b453fc08f5c1",
+    "legacy_key": "body-18",
+    "aliases": [],
+    "kind": "body",
+    "series": "目标占领地球",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 20.5,
+        "neck": 3.2,
+        "shoulder": 4.3,
+        "arm": 6.7,
+        "chest": 8.4,
+        "waist": 7.3,
+        "hip": 11,
+        "thighCircumference": 6.4,
+        "calfCircumference": 4.5,
+        "leg": 11.5,
+        "foot": 2.4,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4ac13076-479c-4b1d-a47a-4f5cab8ef742",
+    "legacy_key": "body-19",
+    "aliases": [],
+    "kind": "body",
+    "series": "菲日常映画",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "mechanism": "MJD",
+      "gender": "女",
+      "metrics": {
+        "heightWithHead": 22,
+        "neck": 2.8,
+        "shoulder": 3.6,
+        "arm": 6.4,
+        "chest": 8,
+        "hip": 10.2,
+        "thighCircumference": 5.8,
+        "calfCircumference": 3.7,
+        "leg": 12.5,
+        "foot": 2.5,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b5353840-4db9-41c2-8ef6-eb87ea4eda67",
+    "legacy_key": "body-20",
+    "aliases": [],
+    "kind": "body",
+    "series": "魔法乃少女之祈愿",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "heightWithHead": 24,
+        "neck": 2.8,
+        "shoulder": 4,
+        "arm": 5.8,
+        "chest": 8.4,
+        "hip": 9.7,
+        "thighCircumference": 6.3,
+        "calfCircumference": 4.8,
+        "leg": 12,
+        "foot": 3.2,
+        "footWidth": 1.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "ed97fedc-5cef-4b33-8560-334a3e3260cf",
+    "legacy_key": "body-21",
+    "aliases": [],
+    "kind": "body",
+    "series": "白昼期限DaytimeTerm",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 14,
+        "neck": 2.3,
+        "shoulder": 2.9,
+        "hand": 1.5,
+        "armCircumference": 2.2,
+        "chest": 5.8,
+        "waist": 5.1,
+        "hip": 9.5,
+        "thighCircumference": 5,
+        "calfCircumference": 3.5,
+        "leg": 8,
+        "foot": 2.3,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "894cd5ff-0b87-4924-b89e-d77b532000aa",
+    "legacy_key": "body-22",
+    "aliases": [],
+    "kind": "body",
+    "series": "今天也有点可爱",
+    "name": "",
+    "details": {
+      "size": "特八",
+      "metrics": {
+        "height": 11.25,
+        "neck": 4.38,
+        "shoulder": 3.2,
+        "arm": 4,
+        "armCircumference": 4.2,
+        "chest": 10.2,
+        "waist": 12.05,
+        "hip": 14.52,
+        "thighCircumference": 8.62,
+        "calfCircumference": 6.86,
+        "leg": 5.95,
+        "foot": 2.63,
+        "footWidth": 1.97
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "c0a5c033-8ac4-453f-8483-bff18ba887be",
+    "legacy_key": "body-23",
+    "aliases": [],
+    "kind": "body",
+    "series": "光年变奏",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "男",
+      "metrics": {
+        "height": 24,
+        "neck": 4.5,
+        "shoulder": 6,
+        "arm": 10,
+        "armCircumference": 4,
+        "chest": 12.5,
+        "waist": 9,
+        "hip": 11.5,
+        "thighCircumference": 7,
+        "calfCircumference": 5,
+        "leg": 16,
+        "foot": 3,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "1d0bc2cf-d0fa-448b-832c-dec1e74c1441",
+    "legacy_key": "body-24",
+    "aliases": [],
+    "kind": "body",
+    "series": "卡俄斯代码",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "男",
+      "metrics": {
+        "height": 31,
+        "neck": 5.5,
+        "shoulder": 9.5,
+        "arm": 10,
+        "chest": 18,
+        "waist": 11.5,
+        "hip": 15,
+        "thighCircumference": 9,
+        "calfCircumference": 7,
+        "leg": 19,
+        "foot": 4.4,
+        "footWidth": 1.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "dc011381-066c-42d9-bead-edafca361a62",
+    "legacy_key": "body-25",
+    "aliases": [],
+    "kind": "body",
+    "series": "时序回音2-平胸",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 17.5,
+        "neck": 2.5,
+        "shoulder": 2.5,
+        "arm": 5.5,
+        "hand": 2,
+        "wrist": 2,
+        "armCircumference": 2.6,
+        "chest": 7.5,
+        "waist": 7,
+        "hip": 10,
+        "thighCircumference": 5.4,
+        "calfCircumference": 3.9,
+        "leg": 10.2,
+        "foot": 1.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "d2d30bf7-0bc9-44d1-aa6a-8b6dce512b7e",
+    "legacy_key": "body-26",
+    "aliases": [],
+    "kind": "body",
+    "series": "时序回音2-大胸",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 17.5,
+        "neck": 2.5,
+        "shoulder": 2.5,
+        "arm": 5.5,
+        "hand": 2,
+        "wrist": 2,
+        "armCircumference": 2.6,
+        "chest": 8.5,
+        "waist": 7,
+        "hip": 10,
+        "thighCircumference": 5.4,
+        "calfCircumference": 3.9,
+        "leg": 10.2,
+        "foot": 1.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "5c3e5d7a-e1aa-4de5-bb0e-038767ddf53b",
+    "legacy_key": "body-27",
+    "aliases": [],
+    "kind": "body",
+    "series": "灵魂倒影",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 17.5,
+        "neck": 2.4,
+        "shoulder": 3.2,
+        "arm": 4.6,
+        "hand": 2,
+        "armCircumference": 2.2,
+        "chest": 6.5,
+        "waist": 5.5,
+        "hip": 9.5,
+        "thighCircumference": 5.4,
+        "calfCircumference": 4,
+        "leg": 10.5,
+        "foot": 2.5,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "eb099e1b-1966-479f-9977-2c067d241f75",
+    "legacy_key": "body-28",
+    "aliases": [],
+    "kind": "body",
+    "series": "心动怦怦集",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 16,
+        "neck": 2.6,
+        "shoulder": 3.7,
+        "arm": 4.5,
+        "hand": 1.7,
+        "armCircumference": 2.5,
+        "chest": 7.4,
+        "waist": 6.7,
+        "hip": 9.7,
+        "thighCircumference": 5.2,
+        "calfCircumference": 3.7,
+        "leg": 9.2,
+        "foot": 2.4,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "a08c0dee-05d4-489d-a7e1-6bae60e1a940",
+    "legacy_key": "body-29",
+    "aliases": [],
+    "kind": "body",
+    "series": "邦倪8-绒绒乐章",
+    "name": "长菟体",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 20,
+        "neck": 3.3,
+        "shoulder": 4.3,
+        "arm": 6,
+        "hand": 2.2,
+        "armCircumference": 3,
+        "chest": 7.8,
+        "waist": 6.8,
+        "hip": 11,
+        "thighCircumference": 6.4,
+        "calfCircumference": 4.6,
+        "leg": 13.8,
+        "foot": 2.7,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "36341267-f35d-438e-8a81-f938d8fce453",
+    "legacy_key": "body-30",
+    "aliases": [],
+    "kind": "body",
+    "series": "集合！少女归宅部",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 21.7,
+        "neck": 3,
+        "shoulder": 4.3,
+        "arm": 7,
+        "armCircumference": 2.8,
+        "chest": 9.5,
+        "waist": 7.8,
+        "hip": 12.2,
+        "thighCircumference": 6.8,
+        "calfCircumference": 5.1,
+        "leg": 13.3,
+        "foot": 2.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "48be5d47-874e-4176-9f7b-9aaa3ca06c95",
+    "legacy_key": "body-31",
+    "aliases": [],
+    "kind": "body",
+    "series": "茶歇时分",
+    "name": "甜心体",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 11,
+        "neck": 3.2,
+        "shoulder": 2.8,
+        "arm": 3.5,
+        "hand": 1.5,
+        "chest": 7.1,
+        "waist": 7,
+        "hip": 8.6,
+        "thighCircumference": 5.1,
+        "calfCircumference": 4.9,
+        "leg": 5.4,
+        "foot": 2.6,
+        "footWidth": 1.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b6719e3f-b0c6-49e1-a044-664b5d50f6ff",
+    "legacy_key": "body-32",
+    "aliases": [],
+    "kind": "body",
+    "series": "DayZero起始日",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "男",
+      "metrics": {
+        "height": 22,
+        "neck": 2.8,
+        "shoulder": 5.6,
+        "arm": 7.1,
+        "hand": 2.4,
+        "chest": 10,
+        "waist": 7.1,
+        "hip": 9.8,
+        "thighCircumference": 5.8,
+        "calfCircumference": 4,
+        "leg": 13.3,
+        "foot": 3,
+        "footWidth": 1.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "c0111e95-0a6d-43e6-8025-4e3974d4cc7d",
+    "legacy_key": "body-33",
+    "aliases": [],
+    "kind": "body",
+    "series": "锈蚀圣徒",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "男",
+      "metrics": {
+        "height": 23.8,
+        "neck": 3.9,
+        "shoulder": 6.6,
+        "arm": 7.2,
+        "hand": 2.6,
+        "chest": 11.1,
+        "waist": 8,
+        "hip": 10.9,
+        "thighCircumference": 6.5,
+        "calfCircumference": 4.6,
+        "leg": 13.8,
+        "foot": 3,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "afb88505-dbe9-462c-8462-904d2a78c232",
+    "legacy_key": "body-34",
+    "aliases": [],
+    "kind": "body",
+    "series": "拜访童话镇",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 9.8,
+        "neck": 2.3,
+        "shoulder": 2.4,
+        "arm": 3.3,
+        "chest": 5.1,
+        "waist": 5,
+        "hip": 7.2,
+        "thighCircumference": 3.8,
+        "calfCircumference": 2.9,
+        "leg": 5.4,
+        "foot": 1.8,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "eff2b978-f1ef-4c81-8609-494c12e7a9fd",
+    "legacy_key": "body-35",
+    "aliases": [],
+    "kind": "body",
+    "series": "午夜童谣",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 14.1,
+        "neck": 2.2,
+        "shoulder": 2.8,
+        "arm": 4.3,
+        "hand": 1.6,
+        "wrist": 1.9,
+        "chest": 5.5,
+        "waist": 5.1,
+        "hip": 7.5,
+        "thighCircumference": 3.9,
+        "calfCircumference": 3.4,
+        "leg": 8.3,
+        "foot": 2.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "128ca185-2b44-46e8-80e0-a4f343f6e284",
+    "legacy_key": "body-36",
+    "aliases": [],
+    "kind": "body",
+    "series": "黑铁休止符-L胸",
+    "name": "",
+    "details": {
+      "size": "六分",
+      "mechanism": "MJD",
+      "gender": "女",
+      "metrics": {
+        "height": 13,
+        "neck": 2.3,
+        "shoulder": 2.64,
+        "arm": 4.5,
+        "chest": 6,
+        "waist": 4.3,
+        "hip": 8,
+        "thighCircumference": 4.5,
+        "calfCircumference": 2.8,
+        "leg": 8.5,
+        "foot": 1.76,
+        "footWidth": 0.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "e014aa16-6c01-4812-afc1-9098a5e06baf",
+    "legacy_key": "body-37",
+    "aliases": [],
+    "kind": "body",
+    "series": "黑铁休止符-M胸",
+    "name": "",
+    "details": {
+      "size": "六分",
+      "mechanism": "MJD",
+      "gender": "女",
+      "metrics": {
+        "height": 13,
+        "neck": 2.3,
+        "shoulder": 2.64,
+        "arm": 4.5,
+        "chest": 6.4,
+        "waist": 4.3,
+        "hip": 8,
+        "thighCircumference": 4.5,
+        "calfCircumference": 2.8,
+        "leg": 8.5,
+        "foot": 1.76,
+        "footWidth": 0.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "c5b18e69-07e4-48e9-92a7-1d243cdbe94a",
+    "legacy_key": "body-38",
+    "aliases": [],
+    "kind": "body",
+    "series": "乐谣的交响诗",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 19.2,
+        "neck": 2.7,
+        "shoulder": 4.6,
+        "arm": 6,
+        "wrist": 3,
+        "chest": 8.7,
+        "waist": 6.9,
+        "hip": 9.7,
+        "thighCircumference": 5.5,
+        "calfCircumference": 5.4,
+        "leg": 11.4,
+        "foot": 2.6
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "ec914f96-6382-4c6b-8924-282f19712693",
+    "legacy_key": "body-39",
+    "aliases": [],
+    "kind": "body",
+    "series": "自由主张2 -萌宠竞技",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "parts": "大胸配件",
+      "metrics": {
+        "height": 14.8,
+        "neck": 3.15,
+        "shoulder": 3.6,
+        "arm": 5,
+        "hand": 1.75,
+        "chest": 7.2,
+        "waist": 6.1,
+        "hip": 9.2,
+        "leg": 8.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "fd97dd27-77ee-443e-aa7f-55a77e1fe95c",
+    "legacy_key": "body-40",
+    "aliases": [],
+    "kind": "body",
+    "series": "自由主张2 -萌宠竞技 大胸",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "metrics": {
+        "height": 14.8,
+        "neck": 3.15,
+        "shoulder": 3.6,
+        "arm": 5,
+        "hand": 1.75,
+        "chest": 7.7,
+        "waist": 6.1,
+        "hip": 9.2,
+        "leg": 8.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "3cb8d484-16f3-40af-9456-4d1093760526",
+    "legacy_key": "body-41",
+    "aliases": [],
+    "kind": "body",
+    "series": "米甜5-童年回忆",
+    "name": "蜜糖体",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 12.8,
+        "neck": 2.4,
+        "shoulder": 2.3,
+        "arm": 4,
+        "hand": 1.7,
+        "armCircumference": 2.3,
+        "chest": 6,
+        "waist": 4.8,
+        "hip": 8,
+        "thighCircumference": 4.5,
+        "calfCircumference": 3.3,
+        "leg": 7.5,
+        "foot": 2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "508eb42c-cf06-4a94-bf98-c263855d22a4",
+    "legacy_key": "body-42",
+    "aliases": [],
+    "kind": "body",
+    "series": "早乙女宣言",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 18.2,
+        "neck": 3.2,
+        "shoulder": 3.7,
+        "arm": 5.4,
+        "wrist": 2.8,
+        "armCircumference": 3.1,
+        "chest": 7.7,
+        "waist": 8,
+        "hip": 10.9,
+        "thighCircumference": 6.5,
+        "calfCircumference": 6,
+        "leg": 11.5,
+        "foot": 3,
+        "footWidth": 1.6
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "e5f792f4-63a1-44b6-86c1-53432762a243",
+    "legacy_key": "body-43",
+    "aliases": [],
+    "kind": "body",
+    "series": "浮昼夜行",
+    "name": "夜行体",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 20,
+        "neck": 3,
+        "shoulder": 4,
+        "arm": 8.1,
+        "hand": 2.1,
+        "chest": 8,
+        "waist": 6.5,
+        "hip": 11,
+        "thighCircumference": 6,
+        "calfCircumference": 4,
+        "leg": 13,
+        "foot": 2.5,
+        "footWidth": 1.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4f56ff86-14fd-4339-877c-9806be5b6d95",
+    "legacy_key": "body-44",
+    "aliases": [],
+    "kind": "body",
+    "series": "S.D.I特殊现象调查局",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 17,
+        "neck": 2.8,
+        "shoulder": 4.1,
+        "arm": 5.2,
+        "wrist": 1.9,
+        "armCircumference": 2.5,
+        "chest": 7.3,
+        "waist": 6,
+        "hip": 8.8,
+        "thighCircumference": 4.8,
+        "leg": 10.9,
+        "foot": 2.3,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4be10100-1442-4d67-a686-2ccc1e185d32",
+    "legacy_key": "body-45",
+    "aliases": [],
+    "kind": "body",
+    "series": "星钥幻境",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 11,
+        "neck": 2.5,
+        "shoulder": 1.3,
+        "arm": 6,
+        "hand": 2.3,
+        "chest": 5.2,
+        "waist": 5.5,
+        "hip": 8.5,
+        "thighCircumference": 5,
+        "calfCircumference": 5,
+        "leg": 7,
+        "footWidth": 1.5
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "67781ee4-80ae-485e-abb4-824ca92c6717",
+    "legacy_key": "body-46",
+    "aliases": [],
+    "kind": "body",
+    "series": "古堡旧日回响",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 16.3,
+        "neck": 2.5,
+        "shoulder": 2,
+        "arm": 5,
+        "hand": 1.8,
+        "chest": 6.5,
+        "waist": 5,
+        "hip": 9.2,
+        "thighCircumference": 5.4,
+        "calfCircumference": 4,
+        "leg": 8.4,
+        "foot": 2.5,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "57b1a0dd-68aa-4742-aa2f-8554586f554d",
+    "legacy_key": "body-47",
+    "aliases": [],
+    "kind": "body",
+    "series": "帕吱家族",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 18.5,
+        "neck": 3,
+        "shoulder": 4.2,
+        "arm": 6.5,
+        "chest": 7.3,
+        "waist": 6,
+        "hip": 9.5,
+        "thighCircumference": 5.8,
+        "calfCircumference": 3.8,
+        "leg": 10.5,
+        "foot": 2.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "9a0363f8-435e-4f99-8a50-c1387bc72b3e",
+    "legacy_key": "body-48",
+    "aliases": [],
+    "kind": "body",
+    "series": "玫瑰事务所 小胸",
+    "name": "玫瑰体",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 22,
+        "neck": 3.2,
+        "shoulder": 4.7,
+        "arm": 6.8,
+        "chest": 8.9,
+        "waist": 6.7,
+        "hip": 9.8,
+        "thighCircumference": 6.4,
+        "calfCircumference": 4.5,
+        "leg": 13.1,
+        "foot": 2.5,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4587548b-1915-4b45-927c-1aa0c8df52b9",
+    "legacy_key": "body-49",
+    "aliases": [],
+    "kind": "body",
+    "series": "玫瑰事务所 大胸",
+    "name": "玫瑰体",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 22,
+        "neck": 3.2,
+        "shoulder": 4.7,
+        "arm": 6.8,
+        "chest": 10.2,
+        "waist": 6.7,
+        "hip": 9.8,
+        "thighCircumference": 6.4,
+        "calfCircumference": 4.5,
+        "leg": 13.1,
+        "foot": 2.5,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "668d8547-fa73-483b-87cf-da2e974019f6",
+    "legacy_key": "body-50",
+    "aliases": [],
+    "kind": "body",
+    "series": "邦倪7-万象兔屿",
+    "name": "咪兔体",
+    "details": {
+      "size": "六分",
+      "metrics": {
+        "height": 16,
+        "neck": 4.1,
+        "shoulder": 2.5,
+        "arm": 4.7,
+        "hand": 1.4,
+        "armCircumference": 3.8,
+        "chest": 8.4,
+        "waist": 9.5,
+        "hip": 12,
+        "thighCircumference": 6.8,
+        "calfCircumference": 5.2,
+        "leg": 8.4,
+        "foot": 2.3,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "3f48f4d7-382f-4a2f-83b6-1c26448f1dfe",
+    "legacy_key": "body-51",
+    "aliases": [],
+    "kind": "body",
+    "series": "不思议转校生",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 20.5,
+        "neck": 2.9,
+        "shoulder": 4.2,
+        "arm": 6.7,
+        "hand": 2.4,
+        "chest": 8.4,
+        "waist": 6.9,
+        "hip": 11.3,
+        "thighCircumference": 5.8,
+        "calfCircumference": 4.6,
+        "leg": 12.7,
+        "foot": 2.5,
+        "footWidth": 1.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "6f277429-5a39-4aa0-8aab-dd5575bf5f6b",
+    "legacy_key": "body-52",
+    "aliases": [],
+    "kind": "body",
+    "series": "寄予宇宙 平胸",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 17.1,
+        "neck": 2.7,
+        "shoulder": 3.6,
+        "arm": 5.1,
+        "hand": 1.8,
+        "wrist": 2.1,
+        "armCircumference": 2.6,
+        "chest": 7,
+        "waist": 6.3,
+        "hip": 9.6,
+        "thighCircumference": 5.8,
+        "calfCircumference": 4,
+        "leg": 10.7,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "68926817-5444-4ee5-963b-3ba745445835",
+    "legacy_key": "body-53",
+    "aliases": [],
+    "kind": "body",
+    "series": "寄予宇宙 大胸",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 17.1,
+        "neck": 2.7,
+        "shoulder": 3.6,
+        "arm": 5.1,
+        "hand": 1.8,
+        "wrist": 2.1,
+        "armCircumference": 2.6,
+        "chest": 7.9,
+        "waist": 6.3,
+        "hip": 9.6,
+        "thighCircumference": 5.8,
+        "calfCircumference": 4,
+        "leg": 10.7,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "d3eba344-dfd6-4615-86ae-763667d31219",
+    "legacy_key": "body-54",
+    "aliases": [],
+    "kind": "body",
+    "series": "放学别走",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 19.8,
+        "neck": 2.8,
+        "shoulder": 3.1,
+        "arm": 6.2,
+        "hand": 1.9,
+        "wrist": 2.4,
+        "armCircumference": 2.8,
+        "chest": 8,
+        "waist": 6,
+        "hip": 9.3,
+        "thighCircumference": 5.1,
+        "calfCircumference": 3.9,
+        "leg": 11.5,
+        "foot": 2.6,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4744bd86-5f57-4df9-9736-ef08bd54e219",
+    "legacy_key": "body-55",
+    "aliases": [],
+    "kind": "body",
+    "series": "遗落古堡",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 20.8,
+        "neck": 3,
+        "shoulder": 3.8,
+        "arm": 6.1,
+        "hand": 2.1,
+        "wrist": 2,
+        "armCircumference": 3.2,
+        "chest": 8.6,
+        "waist": 6.7,
+        "hip": 10.9,
+        "thighCircumference": 6.3,
+        "calfCircumference": 5.2,
+        "leg": 12.3,
+        "foot": 3.3,
+        "footWidth": 1.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "18b20820-2cd8-449c-8f4b-b84355b3d31e",
+    "legacy_key": "body-56",
+    "aliases": [],
+    "kind": "body",
+    "series": "角落米粒",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 10,
+        "neck": 3,
+        "shoulder": 2.8,
+        "arm": 3.4,
+        "wrist": 3.2,
+        "armCircumference": 2.6,
+        "chest": 6.6,
+        "waist": 3,
+        "hip": 9,
+        "thighCircumference": 4.6,
+        "leg": 6.1,
+        "foot": 2.3,
+        "footWidth": 1.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "bf90a00d-2be2-4e08-be79-71c3c4569e47",
+    "legacy_key": "body-57",
+    "aliases": [],
+    "kind": "body",
+    "series": "米甜奥比岛联动",
+    "name": "蜜糖体",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 12.8,
+        "neck": 2.4,
+        "shoulder": 2.3,
+        "arm": 4,
+        "hand": 1.7,
+        "armCircumference": 2.3,
+        "chest": 6,
+        "waist": 4.8,
+        "hip": 8,
+        "thighCircumference": 4.5,
+        "calfCircumference": 3.3,
+        "leg": 7.5,
+        "foot": 2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "5008247a-a57a-4f67-abb0-427c604351ab",
+    "legacy_key": "body-58",
+    "aliases": [],
+    "kind": "body",
+    "series": "幽鸣夜行录",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 15,
+        "neck": 2.6,
+        "shoulder": 2.8,
+        "arm": 4.6,
+        "hand": 1.8,
+        "wrist": 2,
+        "armCircumference": 2.6,
+        "chest": 7.2,
+        "waist": 5.9,
+        "hip": 8.9,
+        "thighCircumference": 4.9,
+        "calfCircumference": 3.7,
+        "leg": 8.9,
+        "foot": 2.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "657c99aa-b47b-4031-80f2-48f75c0eb678",
+    "legacy_key": "body-59",
+    "aliases": [],
+    "kind": "body",
+    "series": "千颂礼宴",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "mechanism": "MJD",
+      "gender": "男",
+      "metrics": {
+        "height": 17,
+        "neck": 2.7,
+        "shoulder": 3,
+        "arm": 4.9,
+        "hand": 1.8,
+        "armCircumference": 2.9,
+        "chest": 8.1,
+        "waist": 5.4,
+        "hip": 7.1,
+        "thighCircumference": 5,
+        "calfCircumference": 3.5,
+        "leg": 10,
+        "foot": 2.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "760f7bc9-d7ae-4b8e-ab10-6d4f41e353bf",
+    "legacy_key": "body-60",
+    "aliases": [],
+    "kind": "body",
+    "series": "失控轨迹",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 16,
+        "neck": 2.2,
+        "shoulder": 2.65,
+        "arm": 5.05,
+        "hand": 1.7,
+        "chest": 6.5,
+        "waist": 6.3,
+        "hip": 9.2,
+        "thighCircumference": 5,
+        "calfCircumference": 3.9,
+        "leg": 10,
+        "foot": 2.45,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "1a36abd0-55bb-4ef6-970f-9c8b367411b0",
+    "legacy_key": "body-61",
+    "aliases": [],
+    "kind": "body",
+    "series": "奇幻社团",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 17,
+        "neck": 2.9,
+        "shoulder": 2.6,
+        "arm": 5,
+        "chest": 7.1,
+        "waist": 6.2,
+        "hip": 8.6,
+        "calfCircumference": 3.6,
+        "leg": 9.5,
+        "foot": 2.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "918a6879-91be-413e-9f66-654a71f13861",
+    "legacy_key": "body-62",
+    "aliases": [],
+    "kind": "body",
+    "series": "电子星女团",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 17.5,
+        "neck": 2.8,
+        "shoulder": 3.5,
+        "arm": 5.3,
+        "wrist": 2,
+        "armCircumference": 2.5,
+        "chest": 7.3,
+        "waist": 6.5,
+        "hip": 9.3,
+        "thighCircumference": 5.5,
+        "leg": 10.3,
+        "foot": 2.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "ada35143-7b06-4cb7-8687-d4d8102fd07c",
+    "legacy_key": "body-63",
+    "aliases": [],
+    "kind": "body",
+    "series": "梦幻公主屋",
+    "name": "MiMiA体",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "note": "脚部为偶蹄",
+      "metrics": {
+        "heightWithHead": 16,
+        "neck": 6,
+        "shoulder": 2.3,
+        "armWithHand": 4.2,
+        "chest": 7.3,
+        "hip": 10.6,
+        "thighCircumference": 6.4,
+        "calfCircumference": 4.8,
+        "leg": 7.4,
+        "footWidth": 1.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "45c06cad-606a-41ed-b6a6-580f3a1ad21e",
+    "legacy_key": "body-64",
+    "aliases": [],
+    "kind": "body",
+    "series": "星期六少女周刊",
+    "name": "妙妙体",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 20.1,
+        "neck": 2.7,
+        "shoulder": 5,
+        "arm": 6.8,
+        "hand": 2.4,
+        "wrist": 2.2,
+        "armCircumference": 3.2,
+        "chest": 9.2,
+        "waist": 7,
+        "hip": 10.3,
+        "thighCircumference": 6.3,
+        "calfCircumference": 4.3,
+        "leg": 12.5,
+        "foot": 2.5,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "c3525e29-bcb4-4978-a1e1-e831b256bbb2",
+    "legacy_key": "body-65",
+    "aliases": [],
+    "kind": "body",
+    "series": "呜咪·魔药工坊",
+    "name": "砂糖体",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 12,
+        "neck": 3,
+        "arm": 4.5,
+        "hand": 1,
+        "chest": 6,
+        "waist": 7,
+        "hip": 10.5,
+        "thighCircumference": 5,
+        "calfCircumference": 4,
+        "leg": 8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b38a672e-3061-4ff7-8789-64c206815c19",
+    "legacy_key": "body-66",
+    "aliases": [],
+    "kind": "body",
+    "series": "咩绮 3-绒绒晚安",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 18.5,
+        "neck": 4.4,
+        "shoulder": 4,
+        "arm": 5.8,
+        "hand": 2.8,
+        "chest": 8.7,
+        "waist": 10,
+        "hip": 13.9,
+        "thighCircumference": 8.8,
+        "calfCircumference": 6.1,
+        "leg": 10.8,
+        "foot": 2.7,
+        "footWidth": 1.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "04225e48-dfca-47b9-9252-26021f1002d9",
+    "legacy_key": "body-67",
+    "aliases": [],
+    "kind": "body",
+    "series": "守护！香香1000%",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 20.2,
+        "neck": 3.5,
+        "shoulder": 5,
+        "arm": 6.5,
+        "hand": 2.4,
+        "chest": 8.4,
+        "waist": 7,
+        "hip": 12,
+        "thighCircumference": 7,
+        "calfCircumference": 4.5,
+        "leg": 12.5,
+        "foot": 3.1,
+        "footWidth": 1.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "39ede39d-e887-4fd5-a6ea-e13e6ad3be4b",
+    "legacy_key": "body-68",
+    "aliases": [],
+    "kind": "body",
+    "series": "梦境摇篮",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 15,
+        "neck": 3,
+        "shoulder": 3,
+        "arm": 4.7,
+        "hand": 2,
+        "armCircumference": 3,
+        "chest": 7.4,
+        "waist": 6.9,
+        "hip": 10.5,
+        "thighCircumference": 6.3,
+        "calfCircumference": 4.4,
+        "leg": 10.5,
+        "foot": 2.5,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "2d1c3c62-4635-48f1-8872-8fac2032c2b5",
+    "legacy_key": "body-69",
+    "aliases": [],
+    "kind": "body",
+    "series": "菓子工坊",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 18.6,
+        "neck": 2.8,
+        "shoulder": 3,
+        "arm": 5.6,
+        "hand": 2.5,
+        "armCircumference": 2.6,
+        "chest": 6.8,
+        "waist": 6.2,
+        "hip": 11.5,
+        "thighCircumference": 6.5,
+        "calfCircumference": 5,
+        "leg": 11.6,
+        "foot": 2.88,
+        "footWidth": 1.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "af1c6e06-7b0e-4246-942c-20aebb3e7e88",
+    "legacy_key": "body-70",
+    "aliases": [],
+    "kind": "body",
+    "series": "变身!!电器街2",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 19.5,
+        "neck": 2.7,
+        "shoulder": 4.4,
+        "arm": 6,
+        "wrist": 1.9,
+        "armCircumference": 2.7,
+        "chest": 7.9,
+        "waist": 6.8,
+        "hip": 9.6,
+        "thighCircumference": 5.5,
+        "leg": 12.6,
+        "foot": 9.8,
+        "footWidth": 2.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "ba463a4d-0425-46ef-bc1e-f70091ab8d51",
+    "legacy_key": "body-71",
+    "aliases": [],
+    "kind": "body",
+    "series": "零号档案",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "男",
+      "metrics": {
+        "height": 18.8,
+        "shoulder": 5.6,
+        "arm": 5.9,
+        "hand": 2.3,
+        "chest": 11.7,
+        "waist": 7.4,
+        "hip": 9.5,
+        "thighCircumference": 5.5,
+        "calfCircumference": 4.3,
+        "leg": 12,
+        "foot": 2.6,
+        "footWidth": 1.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "e3c3efba-62ae-4e80-a652-c7006e4b84da",
+    "legacy_key": "body-72",
+    "aliases": [],
+    "kind": "body",
+    "series": "光魇双生2",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "mechanism": "MJD",
+      "note": "胸腹软胶",
+      "metrics": {
+        "heightWithHead": 22,
+        "neck": 2.7,
+        "shoulder": 3.6,
+        "arm": 6,
+        "chest": 8.4,
+        "hip": 10.5,
+        "thighCircumference": 6.2,
+        "calfCircumference": 4.2,
+        "leg": 10.5,
+        "foot": 2.5,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "7f4a5656-cde6-4276-b21e-f7ec18b615c1",
+    "legacy_key": "body-73",
+    "aliases": [],
+    "kind": "body",
+    "series": "标准化？时间",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "男",
+      "metrics": {
+        "height": 17,
+        "neck": 2.8,
+        "shoulder": 4.2,
+        "arm": 5.28,
+        "hand": 1.8,
+        "chest": 7.5,
+        "waist": 5.34,
+        "hip": 7.8,
+        "thighCircumference": 4.35,
+        "calfCircumference": 3.5,
+        "leg": 11.2,
+        "foot": 2.4,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "270d8f96-c7f7-4a82-a7ed-b882a64fb335",
+    "legacy_key": "body-74",
+    "aliases": [],
+    "kind": "body",
+    "series": "在晴空下邂逅",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "mechanism": "MJD",
+      "gender": "男",
+      "note": "胸腹软胶",
+      "metrics": {
+        "heightWithHead": 24,
+        "neck": 3.5,
+        "shoulder": 5.4,
+        "arm": 6.7,
+        "chest": 10,
+        "waist": 7.3,
+        "hip": 9.8,
+        "thighCircumference": 5.8,
+        "calfCircumference": 4.3,
+        "leg": 11.5,
+        "foot": 3.2,
+        "footWidth": 1.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "3de71f5e-40c8-4888-9a86-cec609993aef",
+    "legacy_key": "body-75",
+    "aliases": [],
+    "kind": "body",
+    "series": "喵喵喵次方",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 16.2,
+        "neck": 2.5,
+        "shoulder": 2,
+        "arm": 5,
+        "hand": 1.8,
+        "chest": 6.5,
+        "waist": 5.5,
+        "hip": 8.5,
+        "thighCircumference": 5.3,
+        "calfCircumference": 4.3,
+        "leg": 9,
+        "foot": 2.3,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "98e0c111-adb5-4aa6-ae57-c530c39def47",
+    "legacy_key": "body-76",
+    "aliases": [],
+    "kind": "body",
+    "series": "绒绒烘焙物语",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 11.8,
+        "neck": 2.5,
+        "shoulder": 1.75,
+        "arm": 3.2,
+        "chest": 6.1,
+        "waist": 5.8,
+        "hip": 8.3,
+        "thighCircumference": 4.6,
+        "leg": 6.5,
+        "foot": 1.8,
+        "footWidth": 0.75
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b47e9b55-92f9-434e-a24d-13a4f504c79f",
+    "legacy_key": "body-77",
+    "aliases": [],
+    "kind": "body",
+    "series": "阿卡西记录",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 20,
+        "neck": 3.2,
+        "shoulder": 4.5,
+        "arm": 6.4,
+        "chest": 8.4,
+        "waist": 7,
+        "hip": 11.2,
+        "thighCircumference": 6.5,
+        "calfCircumference": 4.8,
+        "leg": 11.9,
+        "foot": 2.1,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "378d3839-0b5c-40f0-a98a-c09a96e6705c",
+    "legacy_key": "body-78",
+    "aliases": [],
+    "kind": "body",
+    "series": "秘境契约",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 15,
+        "neck": 2.5,
+        "shoulder": 2.8,
+        "arm": 4.4,
+        "hand": 1.8,
+        "armCircumference": 2.6,
+        "chest": 7.1,
+        "waist": 5.9,
+        "hip": 9,
+        "thighCircumference": 4.9,
+        "calfCircumference": 3.7,
+        "leg": 8.8,
+        "foot": 2.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b4234e33-d453-4945-9808-e50ac9f5743d",
+    "legacy_key": "body-79",
+    "aliases": [],
+    "kind": "body",
+    "series": "灵契少女",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 21.5,
+        "neck": 2.6,
+        "shoulder": 3.4,
+        "chest": 8.4,
+        "waist": 6.3,
+        "hip": 10.6,
+        "thighCircumference": 6.3,
+        "calfCircumference": 4,
+        "leg": 12.5,
+        "foot": 2.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "64d09f5f-bce6-4db8-96ac-5dc508408389",
+    "legacy_key": "body-80",
+    "aliases": [],
+    "kind": "body",
+    "series": "盒中毛绒",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 12,
+        "neck": 2.9,
+        "shoulder": 3.8,
+        "arm": 5,
+        "wrist": 2.2,
+        "armCircumference": 2.8,
+        "chest": 7.1,
+        "waist": 6.2,
+        "hip": 8.6,
+        "thighCircumference": 5.1,
+        "leg": 10.9,
+        "foot": 2.4,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "dc514bd0-49be-438d-a66a-9ba0d2b140e3",
+    "legacy_key": "body-81",
+    "aliases": [],
+    "kind": "body",
+    "series": "星希岛OOTD",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 19.2,
+        "neck": 3,
+        "shoulder": 4.1,
+        "arm": 6.2,
+        "hand": 2,
+        "armCircumference": 2.7,
+        "chest": 8.3,
+        "waist": 6.7,
+        "hip": 10.6,
+        "thighCircumference": 5.8,
+        "calfCircumference": 4.3,
+        "leg": 12.2,
+        "foot": 2.4,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "6bbcd26d-27b2-4a5f-b534-3ad29d5badc2",
+    "legacy_key": "body-82",
+    "aliases": [],
+    "kind": "body",
+    "series": "失乐园",
+    "name": "momo体",
+    "details": {
+      "size": "八分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 16,
+        "neck": 2.2,
+        "shoulder": 1.8,
+        "arm": 4.8,
+        "hand": 1.5,
+        "armCircumference": 2.3,
+        "chest": 6,
+        "waist": 5.2,
+        "hip": 8.6,
+        "thighCircumference": 5.6,
+        "calfCircumference": 4.2,
+        "leg": 9,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "551eb9c5-992a-484c-b227-a9a02147bf5a",
+    "legacy_key": "body-83",
+    "aliases": [],
+    "kind": "body",
+    "series": "代号X精英特工",
+    "name": "特工体",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 16,
+        "neck": 2.5,
+        "shoulder": 3.5,
+        "arm": 4.5,
+        "wrist": 1.9,
+        "armCircumference": 2.2,
+        "chest": 6.2,
+        "waist": 5.6,
+        "hip": 9,
+        "thighCircumference": 4.8,
+        "calfCircumference": 3.5,
+        "leg": 9.2,
+        "foot": 2.3,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4c619398-a756-41f2-b825-23ec7f6e9fb3",
+    "legacy_key": "body-84",
+    "aliases": [],
+    "kind": "body",
+    "series": "幻界同调",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 19.5,
+        "neck": 3,
+        "shoulder": 3.4,
+        "arm": 6,
+        "hand": 2.3,
+        "armCircumference": 3.2,
+        "chest": 8,
+        "waist": 7,
+        "hip": 10,
+        "thighCircumference": 6,
+        "calfCircumference": 4.2,
+        "leg": 11.8,
+        "foot": 2.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "de843185-0b8c-406d-8970-e8384f7657ac",
+    "legacy_key": "body-85",
+    "aliases": [],
+    "kind": "body",
+    "series": "风月千年",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 22.6,
+        "neck": 2.7,
+        "shoulder": 4.8,
+        "arm": 6.5,
+        "hand": 2.3,
+        "armCircumference": 3.2,
+        "chest": 8.9,
+        "waist": 6.4,
+        "hip": 11,
+        "thighCircumference": 6.9,
+        "calfCircumference": 4.8,
+        "leg": 14.8,
+        "foot": 2.4,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "d64c14fa-8fc3-48d6-883d-3568f4a10586",
+    "legacy_key": "body-86",
+    "aliases": [],
+    "kind": "body",
+    "series": "别动我的齐刘海",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 20.2,
+        "neck": 3.5,
+        "shoulder": 5,
+        "arm": 6.5,
+        "hand": 2.4,
+        "chest": 8.4,
+        "waist": 7,
+        "hip": 12,
+        "thighCircumference": 7,
+        "calfCircumference": 4.5,
+        "leg": 12.5,
+        "foot": 3.1,
+        "footWidth": 1.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "e8b5a538-eb78-4a0e-a596-fc284c7fa78d",
+    "legacy_key": "body-87",
+    "aliases": [],
+    "kind": "body",
+    "series": "时之隙与八音盒",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 19,
+        "neck": 3,
+        "arm": 6.5,
+        "armCircumference": 2.6,
+        "chest": 7.8,
+        "waist": 7.1,
+        "hip": 10.4,
+        "thighCircumference": 5.9,
+        "calfCircumference": 4,
+        "leg": 9.7,
+        "foot": 2.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b2396994-9e32-4f48-950d-4badad722db7",
+    "legacy_key": "body-88",
+    "aliases": [],
+    "kind": "body",
+    "series": "甜绒橱窗",
+    "name": "",
+    "details": {
+      "size": "六分",
+      "metrics": {
+        "height": 19,
+        "neck": 4,
+        "shoulder": 10.5,
+        "arm": 5.5,
+        "armCircumference": 4,
+        "chest": 11,
+        "waist": 9.5,
+        "hip": 14.5,
+        "thighCircumference": 8,
+        "calfCircumference": 6,
+        "leg": 11.5,
+        "foot": 3,
+        "footWidth": 1.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "a253ea15-6843-4cfa-bed8-8a362d6f447b",
+    "legacy_key": "body-89",
+    "aliases": [],
+    "kind": "body",
+    "series": "晚安大小姐",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 21,
+        "neck": 2.5,
+        "shoulder": 4.4,
+        "arm": 6.3,
+        "chest": 9,
+        "waist": 6.7,
+        "hip": 11.5,
+        "thighCircumference": 6.7,
+        "calfCircumference": 4.7,
+        "leg": 14,
+        "foot": 2.5,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "13fbbb55-399b-497e-a8d6-f28979887129",
+    "legacy_key": "body-90",
+    "aliases": [],
+    "kind": "body",
+    "series": "街头偶遇",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 14.7,
+        "shoulder": 3.3,
+        "arm": 4.7,
+        "hand": 2,
+        "chest": 6.5,
+        "waist": 5.2,
+        "hip": 8.2,
+        "thighCircumference": 4.9,
+        "calfCircumference": 2.6,
+        "leg": 9.6,
+        "foot": 2.4,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "60a376ea-8e59-4a8a-b89b-b71667db7b4a",
+    "legacy_key": "body-91",
+    "aliases": [],
+    "kind": "body",
+    "series": "E-ALike女团",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 18,
+        "neck": 2.6,
+        "shoulder": 3.5,
+        "arm": 5.5,
+        "hand": 2.2,
+        "armCircumference": 2.2,
+        "chest": 7.6,
+        "waist": 6.5,
+        "hip": 10,
+        "thighCircumference": 5.8,
+        "calfCircumference": 4.2,
+        "leg": 10,
+        "foot": 2.5,
+        "footWidth": 1.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4dad81e1-0965-4b58-90f8-4af83b314527",
+    "legacy_key": "body-92",
+    "aliases": [],
+    "kind": "body",
+    "series": "米甜4-羽雾之诗",
+    "name": "净羽体",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 22,
+        "neck": 3.5,
+        "shoulder": 3.2,
+        "arm": 7,
+        "hand": 2.1,
+        "armCircumference": 3,
+        "chest": 9.8,
+        "waist": 7.8,
+        "hip": 12.2,
+        "thighCircumference": 6.8,
+        "calfCircumference": 4.7,
+        "leg": 12.5,
+        "foot": 2.5
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "6c5b02c2-d834-462e-bba1-995fee7e9981",
+    "legacy_key": "body-93",
+    "aliases": [],
+    "kind": "body",
+    "series": "白日梦公馆",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 19,
+        "neck": 2.5,
+        "shoulder": 4,
+        "arm": 6.1,
+        "hand": 1.9,
+        "wrist": 1.8,
+        "armCircumference": 2.4,
+        "chest": 8.9,
+        "waist": 6.2,
+        "hip": 10,
+        "thighCircumference": 5.5,
+        "calfCircumference": 4,
+        "leg": 12.3,
+        "foot": 2.4,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4faa317c-ddcf-41db-b12c-9da8de251cf2",
+    "legacy_key": "body-94",
+    "aliases": [],
+    "kind": "body",
+    "series": "炖炖魔药",
+    "name": "豆豆体",
+    "details": {
+      "size": "十二分",
+      "parts": "豆豆脚",
+      "metrics": {
+        "height": 9.9,
+        "neck": 2.8,
+        "shoulder": 2.5,
+        "arm": 3.5,
+        "chest": 5.8,
+        "waist": 5.7,
+        "hip": 8.3,
+        "thighCircumference": 4.9,
+        "calfCircumference": 3.4,
+        "leg": 5.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "5fe1f14a-6393-4065-91ed-45fe72f3cfbd",
+    "legacy_key": "body-95",
+    "aliases": [],
+    "kind": "body",
+    "series": "星愿少女冒险",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 16,
+        "neck": 2.5,
+        "shoulder": 3.5,
+        "arm": 5,
+        "hand": 1.7,
+        "wrist": 2.1,
+        "armCircumference": 2.4,
+        "chest": 6.8,
+        "waist": 5.6,
+        "hip": 9.9,
+        "thighCircumference": 5.1,
+        "calfCircumference": 4.2,
+        "leg": 10.5,
+        "foot": 2.3,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "a560fdcb-b1e9-4aca-8758-5162fc0c7269",
+    "legacy_key": "body-96",
+    "aliases": [],
+    "kind": "body",
+    "series": "萌叽甜心",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 11,
+        "neck": 2.3,
+        "shoulder": 2.1,
+        "arm": 4.2,
+        "chest": 5.5,
+        "waist": 5,
+        "hip": 9.7,
+        "thighCircumference": 5.8,
+        "calfCircumference": 4.2,
+        "leg": 6.5,
+        "foot": 1.7,
+        "footWidth": 0.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "cb665649-072c-4fcc-93e6-1255b1cda1f9",
+    "legacy_key": "body-97",
+    "aliases": [],
+    "kind": "body",
+    "series": "遗忘之城",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 17.5,
+        "neck": 3,
+        "shoulder": 3.5,
+        "arm": 5.3,
+        "hand": 1.9,
+        "armCircumference": 2.6,
+        "chest": 7,
+        "waist": 6.2,
+        "hip": 9.2,
+        "thighCircumference": 5.8,
+        "calfCircumference": 4.5,
+        "leg": 11.8,
+        "foot": 3,
+        "footWidth": 1.33
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "09486271-b00c-4307-b32b-c8994f266622",
+    "legacy_key": "body-98",
+    "aliases": [],
+    "kind": "body",
+    "series": "共生边界",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 15.5,
+        "neck": 2.7,
+        "shoulder": 3.3,
+        "arm": 4.8,
+        "hand": 2.2,
+        "armCircumference": 2.4,
+        "chest": 6.4,
+        "waist": 5.8,
+        "hip": 8.3,
+        "thighCircumference": 4.5,
+        "calfCircumference": 3.6,
+        "leg": 9.3,
+        "foot": 1.3,
+        "footWidth": 1.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "1829dcd0-f7ae-4544-80de-adc9bd25861e",
+    "legacy_key": "body-99",
+    "aliases": [],
+    "kind": "body",
+    "series": "六角箱",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 14.6,
+        "shoulder": 2.7,
+        "arm": 4.3,
+        "hand": 1.9,
+        "wrist": 3.3,
+        "armCircumference": 2.2,
+        "chest": 6.2,
+        "waist": 5.5,
+        "hip": 9,
+        "thighCircumference": 5,
+        "calfCircumference": 4,
+        "leg": 8.6,
+        "foot": 2.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "62dab69c-9742-4e92-b1d8-5670ee24b557",
+    "legacy_key": "body-100",
+    "aliases": [],
+    "kind": "body",
+    "series": "星梦甜心社",
+    "name": "星梦体",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 11.2,
+        "neck": 3,
+        "shoulder": 2,
+        "arm": 3.7,
+        "wrist": 3,
+        "armCircumference": 2.5,
+        "chest": 6.3,
+        "waist": 6.2,
+        "hip": 9,
+        "thighCircumference": 5.4,
+        "calfCircumference": 4.2,
+        "leg": 7,
+        "foot": 1.5,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4ea0791c-b9f2-4cdb-958b-6f2aa9cd5f0a",
+    "legacy_key": "body-101",
+    "aliases": [],
+    "kind": "body",
+    "series": "异象天堂",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 17.3,
+        "neck": 2.8,
+        "shoulder": 3.5,
+        "arm": 5.5,
+        "hand": 1.8,
+        "armCircumference": 2.5,
+        "chest": 7,
+        "waist": 6.5,
+        "hip": 9,
+        "thighCircumference": 4.8,
+        "calfCircumference": 3.8,
+        "leg": 10.3,
+        "foot": 2.5,
+        "footWidth": 1.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "6862280c-4d97-4d6e-a93b-9c984144b083",
+    "legacy_key": "body-102",
+    "aliases": [],
+    "kind": "body",
+    "series": "小岛奇遇",
+    "name": "小岛体",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 12.5,
+        "neck": 2.6,
+        "shoulder": 2.9,
+        "arm": 4,
+        "hand": 1.2,
+        "armCircumference": 2.3,
+        "chest": 5.5,
+        "waist": 5.2,
+        "hip": 8,
+        "thighCircumference": 4.8,
+        "calfCircumference": 3.8,
+        "leg": 8,
+        "foot": 1.8,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "8ac850f6-138d-4fa3-a508-6869ead03722",
+    "legacy_key": "body-103",
+    "aliases": [],
+    "kind": "body",
+    "series": "永夜刻痕",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "男",
+      "metrics": {
+        "height": 21.5,
+        "neck": 4,
+        "shoulder": 6,
+        "arm": 7.5,
+        "chest": 11,
+        "waist": 8,
+        "hip": 11,
+        "thighCircumference": 5.5,
+        "calfCircumference": 5,
+        "leg": 12.5,
+        "foot": 3,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "48b1d8b2-eaa9-45e1-81d3-46626db5eb2e",
+    "legacy_key": "body-104",
+    "aliases": [],
+    "kind": "body",
+    "series": "咩绮2-终末祝福",
+    "name": "祝福体",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 16.5,
+        "neck": 2.4,
+        "shoulder": 3.2,
+        "arm": 4.6,
+        "hand": 2,
+        "wrist": 2.2,
+        "chest": 6.5,
+        "waist": 5.5,
+        "hip": 9.5,
+        "thighCircumference": 5.4,
+        "calfCircumference": 4,
+        "leg": 10.5,
+        "foot": 2.5,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b32bce7a-de63-4294-9abd-9d8d14409fd7",
+    "legacy_key": "body-105",
+    "aliases": [],
+    "kind": "body",
+    "series": "眠光MOFU",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 19,
+        "neck": 3.4,
+        "shoulder": 4.5,
+        "arm": 5.7,
+        "armCircumference": 3.2,
+        "chest": 9,
+        "waist": 8,
+        "hip": 10.8,
+        "thighCircumference": 5.8,
+        "calfCircumference": 4.7,
+        "leg": 11,
+        "foot": 3.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "921cd76e-4783-4247-a092-5c02928482a3",
+    "legacy_key": "body-106",
+    "aliases": [],
+    "kind": "body",
+    "series": "萌职见习社-小胸",
+    "name": "萌萌体",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 12.4,
+        "neck": 2.7,
+        "shoulder": 2.5,
+        "arm": 3.8,
+        "armCircumference": 2.6,
+        "chest": 5.4,
+        "waist": 5.3,
+        "hip": 8.2,
+        "thighCircumference": 4.5,
+        "calfCircumference": 3.5,
+        "leg": 8.4,
+        "foot": 1.8,
+        "footWidth": 0.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "26d14051-2394-4337-9588-a8904d8a3452",
+    "legacy_key": "body-107",
+    "aliases": [],
+    "kind": "body",
+    "series": "萌职见习社-大胸",
+    "name": "萌萌体",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "metrics": {
+        "height": 12.4,
+        "neck": 2.7,
+        "shoulder": 2.5,
+        "arm": 3.8,
+        "armCircumference": 2.6,
+        "chest": 6.6,
+        "waist": 5.3,
+        "hip": 8.2,
+        "thighCircumference": 4.5,
+        "calfCircumference": 3.5,
+        "leg": 8.4,
+        "foot": 1.8,
+        "footWidth": 0.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "f04d76f1-c13a-4500-9303-780cf7ddbf20",
+    "legacy_key": "body-108",
+    "aliases": [],
+    "kind": "body",
+    "series": "米希娅怪诞陈列馆",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 15.1,
+        "neck": 2.6,
+        "shoulder": 2.8,
+        "arm": 4.2,
+        "hand": 1.8,
+        "wrist": 2.7,
+        "armCircumference": 2.7,
+        "chest": 7,
+        "waist": 5.9,
+        "hip": 9,
+        "thighCircumference": 5.4,
+        "calfCircumference": 4.5,
+        "leg": 9,
+        "foot": 2.6,
+        "footWidth": 1.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "58e2cd57-97cb-4308-9609-776be05bba89",
+    "legacy_key": "body-109",
+    "aliases": [],
+    "kind": "body",
+    "series": "悖论世界",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 18.2,
+        "neck": 2.3,
+        "shoulder": 3.2,
+        "arm": 5.2,
+        "hand": 2,
+        "armCircumference": 2.2,
+        "chest": 5.8,
+        "waist": 5.2,
+        "hip": 8.2,
+        "thighCircumference": 5.4,
+        "calfCircumference": 3.7,
+        "leg": 11,
+        "foot": 2.3,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "139cca8f-51b2-4a72-bc1c-76f7a74c4582",
+    "legacy_key": "body-110",
+    "aliases": [],
+    "kind": "body",
+    "series": "翎契双生",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "mechanism": "MJD",
+      "gender": "女",
+      "metrics": {
+        "height": 19.45,
+        "neck": 2.6,
+        "shoulder": 3.5,
+        "arm": 5.85,
+        "chest": 8.2,
+        "waist": 6.2,
+        "hip": 10.9,
+        "thighCircumference": 6.4,
+        "calfCircumference": 4.1,
+        "leg": 13.2,
+        "foot": 2.3,
+        "footWidth": 0.96
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "acc2f349-c013-4025-9350-1b85629e6cab",
+    "legacy_key": "body-111",
+    "aliases": [],
+    "kind": "body",
+    "series": "时序回音1-节气疗愈",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 14.3,
+        "neck": 2.7,
+        "shoulder": 2.1,
+        "arm": 4.4,
+        "hand": 1.7,
+        "wrist": 1.9,
+        "armCircumference": 2.4,
+        "chest": 6.5,
+        "waist": 6,
+        "hip": 9.1,
+        "thighCircumference": 5.2,
+        "calfCircumference": 3.9,
+        "leg": 8.4,
+        "foot": 2.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "a4f052fb-0e06-4a87-9226-a33e71dac0c0",
+    "legacy_key": "body-112",
+    "aliases": [],
+    "kind": "body",
+    "series": "修勾！来块小点心",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 6.3,
+        "neck": 5.3,
+        "shoulder": 3.3,
+        "arm": 2.3,
+        "waist": 8.8,
+        "hip": 11.3,
+        "thighCircumference": 7,
+        "calfCircumference": 7,
+        "leg": 3.5,
+        "foot": 1.9,
+        "footWidth": 1.6
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "27c54ec4-4d56-4692-ab90-7b3c44ceadf3",
+    "legacy_key": "body-113",
+    "aliases": [],
+    "kind": "body",
+    "series": "可爱怪谈",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 16.3,
+        "neck": 2.5,
+        "shoulder": 2,
+        "arm": 5,
+        "hand": 1.8,
+        "chest": 6.5,
+        "waist": 5,
+        "hip": 9.2,
+        "thighCircumference": 5.4,
+        "calfCircumference": 4,
+        "leg": 8.4,
+        "foot": 2.5,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "8f277eb2-670f-4237-a8b1-b3c6f420c19f",
+    "legacy_key": "body-114",
+    "aliases": [],
+    "kind": "body",
+    "series": "燃星计划",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 16.4,
+        "neck": 2.6,
+        "shoulder": 3.5,
+        "arm": 5.1,
+        "chest": 7.2,
+        "waist": 6.7,
+        "hip": 9.5,
+        "thighCircumference": 5.6,
+        "calfCircumference": 4.3,
+        "leg": 9.4,
+        "foot": 2.5,
+        "footWidth": 1.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "dd1077ec-3bb4-4460-8c22-83a695964ee7",
+    "legacy_key": "body-115",
+    "aliases": [],
+    "kind": "body",
+    "series": "回旋电波",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 19.5,
+        "neck": 2.5,
+        "shoulder": 2.3,
+        "arm": 6.2,
+        "chest": 8.3,
+        "waist": 6.6,
+        "hip": 10.4,
+        "thighCircumference": 6.2,
+        "calfCircumference": 4.5,
+        "leg": 11,
+        "foot": 2.8,
+        "footWidth": 1.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "c845ac4a-a6ea-43db-93fb-1858cf955a6f",
+    "legacy_key": "body-116",
+    "aliases": [],
+    "kind": "body",
+    "series": "邦倪6-兔兔梦匣",
+    "name": "",
+    "details": {
+      "size": "六分",
+      "metrics": {
+        "height": 16,
+        "neck": 4.1,
+        "shoulder": 2.5,
+        "arm": 4.7,
+        "hand": 1.4,
+        "armCircumference": 3.8,
+        "chest": 8.4,
+        "waist": 9.5,
+        "hip": 12,
+        "thighCircumference": 6.8,
+        "calfCircumference": 5.2,
+        "leg": 8.4,
+        "foot": 2.3,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "661d76b7-7e00-4048-95d3-a3fdd056a4ca",
+    "legacy_key": "body-117",
+    "aliases": [],
+    "kind": "body",
+    "series": "小狗的彩色衣橱",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "metrics": {
+        "height": 13.5,
+        "neck": 2.4,
+        "shoulder": 2.3,
+        "arm": 4.5,
+        "chest": 6.5,
+        "waist": 5.3,
+        "hip": 8.5,
+        "thighCircumference": 8,
+        "foot": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "fa1750ee-40e8-4798-9e48-cb1889ba4870",
+    "legacy_key": "body-118",
+    "aliases": [],
+    "kind": "body",
+    "series": "混合天使",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 22,
+        "shoulder": 5,
+        "arm": 7.7,
+        "armCircumference": 2.9,
+        "chest": 9.8,
+        "waist": 6.9,
+        "hip": 10.9,
+        "thighCircumference": 5.8,
+        "calfCircumference": 4.1,
+        "leg": 14,
+        "foot": 2.5
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "12ef479a-2ec6-4d5d-8a2e-dba1f11197d2",
+    "legacy_key": "body-119",
+    "aliases": [],
+    "kind": "body",
+    "series": "谜塔塔罗",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 16,
+        "neck": 2.8,
+        "shoulder": 4,
+        "arm": 5,
+        "hand": 2.2,
+        "chest": 7.1,
+        "waist": 5.2,
+        "hip": 8.2,
+        "thighCircumference": 4.7,
+        "calfCircumference": 3.7,
+        "leg": 9.5,
+        "foot": 2.6,
+        "footWidth": 1.1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "479a5c6c-335d-4552-9516-d9656219f378",
+    "legacy_key": "body-120",
+    "aliases": [],
+    "kind": "body",
+    "series": "露露灵物语2-万物初醒",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 15,
+        "neck": 2.5,
+        "shoulder": 2.8,
+        "arm": 4.4,
+        "hand": 1.8,
+        "wrist": 2,
+        "armCircumference": 2.6,
+        "chest": 7.1,
+        "waist": 5.9,
+        "hip": 9,
+        "thighCircumference": 4.9,
+        "calfCircumference": 3.7,
+        "leg": 8.8,
+        "foot": 2.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "a11acde3-000e-49bb-a579-65b55ec35cb1",
+    "legacy_key": "body-121",
+    "aliases": [],
+    "kind": "body",
+    "series": "四季喫茶物语",
+    "name": "天使体",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 18.2,
+        "neck": 2.3,
+        "shoulder": 3.2,
+        "arm": 5.2,
+        "hand": 2,
+        "armCircumference": 2.2,
+        "chest": 5.8,
+        "waist": 5.2,
+        "hip": 8.2,
+        "thighCircumference": 5.4,
+        "calfCircumference": 3.7,
+        "leg": 11,
+        "foot": 2.3,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "37cae6d4-24a8-4bee-a2af-f4c5ac155ef7",
+    "legacy_key": "body-122",
+    "aliases": [],
+    "kind": "body",
+    "series": "心之暗面 恶女的审判",
+    "name": "恶女体",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 20,
+        "neck": 3.8,
+        "shoulder": 2.9,
+        "arm": 7.1,
+        "hand": 3.3,
+        "chest": 8.9,
+        "waist": 7.7,
+        "hip": 12.7,
+        "thighCircumference": 7.6,
+        "calfCircumference": 5.8,
+        "leg": 13.2,
+        "foot": 3,
+        "footWidth": 1.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b61a5331-d874-4e41-9d75-feda95bed8cf",
+    "legacy_key": "body-123",
+    "aliases": [],
+    "kind": "body",
+    "series": "闪烁北极星",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 15.9,
+        "neck": 2.3,
+        "shoulder": 3.5,
+        "arm": 4.4,
+        "hand": 1.8,
+        "wrist": 2.1,
+        "armCircumference": 2.1,
+        "chest": 6.5,
+        "waist": 5.8,
+        "hip": 8.5,
+        "thighCircumference": 5,
+        "calfCircumference": 3.8,
+        "leg": 9,
+        "foot": 2.4,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4c77a81d-2348-4ee1-bdff-3b3d2285cb77",
+    "legacy_key": "body-124",
+    "aliases": [],
+    "kind": "body",
+    "series": "踏风吟",
+    "name": "清风体",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 13.5,
+        "neck": 2.4,
+        "shoulder": 2.65,
+        "arm": 3.7,
+        "chest": 5.8,
+        "waist": 5.3,
+        "hip": 7.5,
+        "thighCircumference": 4.2,
+        "calfCircumference": 3.1,
+        "leg": 7.5,
+        "foot": 2.1,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "1024db45-b467-4e41-98d2-74b2b67aea72",
+    "legacy_key": "body-125",
+    "aliases": [],
+    "kind": "body",
+    "series": "妮崽1.5-甜蜜幻想",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 10,
+        "neck": 3,
+        "shoulder": 1.8,
+        "arm": 3.5,
+        "chest": 7.1,
+        "waist": 6.5,
+        "hip": 9.3,
+        "leg": 5.5,
+        "foot": 1.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "8f8e5085-a392-4c61-9fad-08efc2944acf",
+    "legacy_key": "body-126",
+    "aliases": [],
+    "kind": "body",
+    "series": "米甜3-运势小签灵",
+    "name": "水晶体",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 15.8,
+        "neck": 2.3,
+        "shoulder": 3.8,
+        "arm": 4.4,
+        "hand": 1.9,
+        "armCircumference": 2.2,
+        "chest": "6.7/8.1/8.5",
+        "waist": 5.5,
+        "hip": 8.8,
+        "thighCircumference": 5.2,
+        "calfCircumference": 3.6,
+        "leg": 9,
+        "foot": 2.2,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4d8a30a9-e57c-404e-af3a-8c0970396c65",
+    "legacy_key": "body-127",
+    "aliases": [],
+    "kind": "body",
+    "series": "水果硬糖研究所",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 13,
+        "neck": 2.1,
+        "shoulder": 3,
+        "arm": 4.1,
+        "hand": 1.5,
+        "armCircumference": 2.1,
+        "chest": 5.5,
+        "waist": 4.6,
+        "hip": 7.3,
+        "thighCircumference": 4.2,
+        "calfCircumference": 3.2,
+        "leg": 7.3,
+        "foot": 2,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "e413a8fd-1202-43d9-829a-ee49853ba5dd",
+    "legacy_key": "body-128",
+    "aliases": [],
+    "kind": "body",
+    "series": "光与影之光翼学院",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 16.7,
+        "neck": 3,
+        "shoulder": 2.1,
+        "armWithHand": 7,
+        "hand": 1.8,
+        "armCircumference": 2.7,
+        "chest": 7,
+        "waist": 5.9,
+        "hip": 10,
+        "thighCircumference": 5.4,
+        "calfCircumference": 4.4,
+        "leg": 11.4,
+        "foot": 2.9,
+        "footWidth": 1.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "550e8994-ec96-47d1-ad00-b85f39c21f0d",
+    "legacy_key": "body-129",
+    "aliases": [],
+    "kind": "body",
+    "series": "无症状",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "note": "萝卜腿",
+      "metrics": {
+        "height": 14.5,
+        "neck": 2.5,
+        "shoulder": 2.8,
+        "arm": 4,
+        "chest": 5.6,
+        "waist": 5,
+        "hip": 8.3,
+        "thighCircumference": 5,
+        "calfCircumference": 3.8,
+        "leg": 8.6,
+        "foot": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "adc4174f-719c-4b19-8ea5-24757e88ee8a",
+    "legacy_key": "body-130",
+    "aliases": [],
+    "kind": "body",
+    "series": "NAGI兽仔6-云墟记",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 9.5,
+        "neckWidth": 0.8,
+        "shoulder": 2.9,
+        "arm": 3.7,
+        "chest": 7,
+        "waist": 6.5,
+        "hip": 9,
+        "thighCircumference": 4.9,
+        "calfCircumference": 2.9,
+        "leg": 5.42,
+        "foot": 1.77
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "57856ef0-82f7-4c63-9233-55ebdd3f9a8e",
+    "legacy_key": "body-131",
+    "aliases": [],
+    "kind": "body",
+    "series": "邦倪5-甜点幼稚园",
+    "name": "奶糕体",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 8.5,
+        "neck": 2.6,
+        "shoulder": 1.7,
+        "arm": 2.7,
+        "hand": 1.1,
+        "armCircumference": 2.1,
+        "chest": 6.1,
+        "waist": 6.2,
+        "hip": 10,
+        "thighCircumference": 5,
+        "calfCircumference": 3.7,
+        "leg": 4.2,
+        "foot": 1.4,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "1b858c6b-44a1-4aef-b2a5-89334c324cd3",
+    "legacy_key": "body-132",
+    "aliases": [],
+    "kind": "body",
+    "series": "末日序章",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 14,
+        "neck": 2.3,
+        "shoulder": 2.9,
+        "arm": 4,
+        "hand": 1.2,
+        "armCircumference": 2.3,
+        "chest": 5.7,
+        "waist": 5.2,
+        "hip": 8.4,
+        "thighCircumference": 4.8,
+        "calfCircumference": 3.5,
+        "leg": 8.2,
+        "foot": 2.1,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "510cc913-9ee6-4712-a70d-4dc49c13215f",
+    "legacy_key": "body-133",
+    "aliases": [],
+    "kind": "body",
+    "series": "梨园游梦",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 20.5,
+        "neck": 3.4,
+        "shoulder": 4,
+        "arm": 6.3,
+        "hand": 2.1,
+        "wrist": 2.2,
+        "armCircumference": 2.8,
+        "chest": 8.1,
+        "waist": 6.7,
+        "hip": 10.1,
+        "leg": 13,
+        "foot": 2.5,
+        "footWidth": 1.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "88f0fde1-fca9-4820-a73b-c4e3260cb77f",
+    "legacy_key": "body-134",
+    "aliases": [],
+    "kind": "body",
+    "series": "双面杀手",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "mechanism": "MJD",
+      "gender": "女",
+      "metrics": {
+        "height": 14.5,
+        "neck": 2.5,
+        "shoulder": 1.9,
+        "arm": 4.5,
+        "chest": 7,
+        "hip": 8,
+        "thighCircumference": 5,
+        "calfCircumference": 3.5,
+        "leg": 9,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "9d4039b3-d699-47b0-b848-40546dc6a73f",
+    "legacy_key": "body-135",
+    "aliases": [],
+    "kind": "body",
+    "series": "月光童话物语",
+    "name": "天使体",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 16.3,
+        "neck": 2.5,
+        "shoulder": 2,
+        "arm": 5,
+        "hand": 1.8,
+        "chest": 6.5,
+        "waist": 5,
+        "hip": 9.2,
+        "thighCircumference": 5.4,
+        "calfCircumference": 4,
+        "leg": 8.4,
+        "foot": 2.5,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "a6c17da5-7f1f-4f3a-a9e9-ad88e02f8c0d",
+    "legacy_key": "body-136",
+    "aliases": [],
+    "kind": "body",
+    "series": "米甜2-海洋宝石",
+    "name": "水晶体",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 15.8,
+        "neck": 2.3,
+        "shoulder": 3.8,
+        "arm": 4.4,
+        "hand": 1.9,
+        "armCircumference": 2.2,
+        "chest": "6.7/8.1/8.5",
+        "waist": 5.5,
+        "hip": 8.8,
+        "thighCircumference": 5.2,
+        "calfCircumference": 3.6,
+        "leg": 9,
+        "foot": 2.2,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "67f507c4-6a9f-452f-8466-2587f1bf3b5b",
+    "legacy_key": "body-137",
+    "aliases": [],
+    "kind": "body",
+    "series": "变身!!电器街",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 18.9,
+        "neck": 2.7,
+        "shoulder": 3.7,
+        "arm": 5.8,
+        "wrist": 1.9,
+        "armCircumference": 2.7,
+        "chest": 7.9,
+        "waist": 6.8,
+        "hip": 9.6,
+        "thighCircumference": 5.2,
+        "leg": 11,
+        "foot": 2.4,
+        "footWidth": 0.98
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "a07c753b-920b-4260-8438-4cd13af9022c",
+    "legacy_key": "body-138",
+    "aliases": [],
+    "kind": "body",
+    "series": "蘑菇菌-未命名 细小腿",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "metrics": {
+        "height": 14.2,
+        "neck": 2.5,
+        "shoulder": 2.4,
+        "arm": 4.2,
+        "armCircumference": 2.2,
+        "chest": 5.7,
+        "waist": 5,
+        "hip": 8,
+        "thighCircumference": 5,
+        "calfCircumference": 3.6,
+        "leg": 8.5,
+        "foot": 2.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "79495ce0-037c-45e8-a494-1fa3454c67e1",
+    "legacy_key": "body-139",
+    "aliases": [],
+    "kind": "body",
+    "series": "蘑菇菌-未命名 粗小腿",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "metrics": {
+        "height": 14.2,
+        "neck": 2.5,
+        "shoulder": 2.4,
+        "arm": 4.2,
+        "armCircumference": 2.2,
+        "chest": 5.7,
+        "waist": 5,
+        "hip": 8,
+        "thighCircumference": 5,
+        "calfCircumference": 4.2,
+        "leg": 8.5,
+        "foot": 2.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "f3846176-bd20-465b-bbb1-d9b70a2ab99b",
+    "legacy_key": "body-140",
+    "aliases": [],
+    "kind": "body",
+    "series": "邦倪4-奶糕梦境泡芙",
+    "name": "奶糕体",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 8.5,
+        "neck": 2.6,
+        "shoulder": 1.7,
+        "arm": 2.7,
+        "hand": 1.1,
+        "armCircumference": 2.1,
+        "chest": 6.1,
+        "waist": 6.2,
+        "hip": 10,
+        "thighCircumference": 5,
+        "calfCircumference": 3.7,
+        "leg": 4.2,
+        "foot": 1.4,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "acd7a6dd-5f05-4d3a-b3d7-f7c87b16bf67",
+    "legacy_key": "body-141",
+    "aliases": [],
+    "kind": "body",
+    "series": "小钥匙设定集",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 13,
+        "neck": 2.3,
+        "shoulder": 2.8,
+        "hand": 1.5,
+        "armCircumference": 2.2,
+        "chest": 5.5,
+        "waist": 5.3,
+        "hip": 8,
+        "thighCircumference": 4.3,
+        "calfCircumference": 3.2,
+        "leg": 8.2,
+        "foot": 2.1,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "d1b9f092-0eca-4f45-8201-ee3c464e5812",
+    "legacy_key": "body-142",
+    "aliases": [],
+    "kind": "body",
+    "series": "异象重构",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "metrics": {
+        "height": 13.5,
+        "neck": 2.2,
+        "shoulder": 2.7,
+        "arm": 4,
+        "armCircumference": 2.1,
+        "chest": 5.7,
+        "waist": 4.8,
+        "hip": 8.5,
+        "thighCircumference": 4.8,
+        "calfCircumference": 3.6,
+        "leg": 7.7,
+        "foot": 2.1,
+        "footWidth": 0.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "6754657d-ce00-46c9-b8f5-f0376afd418e",
+    "legacy_key": "body-143",
+    "aliases": [],
+    "kind": "body",
+    "series": "NAGI兽仔5-幻境录",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 9.5,
+        "neckWidth": 0.8,
+        "shoulder": 2.9,
+        "arm": 3.7,
+        "chest": 7,
+        "waist": 6.5,
+        "hip": 9,
+        "thighCircumference": 4.9,
+        "calfCircumference": 2.9,
+        "leg": 5.42
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "1b308812-c559-47bc-b179-031b8f5e4c26",
+    "legacy_key": "body-144",
+    "aliases": [],
+    "kind": "body",
+    "series": "莉洛洛2.5-二进制甜心",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 11,
+        "neck": 2.7,
+        "shoulder": 3.1,
+        "arm": 5,
+        "chest": 6.7,
+        "waist": 6.1,
+        "hip": 8.8,
+        "leg": 6.1,
+        "foot": 1.6
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "d5a7a31d-b455-4a61-87db-42e9499cf2bc",
+    "legacy_key": "body-145",
+    "aliases": [],
+    "kind": "body",
+    "series": "秘境巡礼",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 11.5,
+        "neck": 2.3,
+        "shoulder": 1.9,
+        "arm": 3.8,
+        "armCircumference": 2.1,
+        "chest": 5,
+        "waist": 5,
+        "hip": 6.9,
+        "thighCircumference": 4.3,
+        "calfCircumference": 4.1,
+        "leg": 6.6,
+        "foot": 1,
+        "footWidth": 0.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "39c94a5a-681b-4466-8fec-61b8b5472e35",
+    "legacy_key": "body-146",
+    "aliases": [],
+    "kind": "body",
+    "series": "露露灵物语",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 14,
+        "neck": 2.6,
+        "shoulder": 2.8,
+        "arm": 4.3,
+        "hand": 1.8,
+        "wrist": 2,
+        "armCircumference": 2.9,
+        "chest": 6.3,
+        "waist": 5.6,
+        "hip": 9.3,
+        "thighCircumference": 5.1,
+        "calfCircumference": 3.7,
+        "leg": 8.2,
+        "foot": 2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "21408f1b-4aae-45a8-82dd-d8e7d69e428a",
+    "legacy_key": "body-147",
+    "aliases": [],
+    "kind": "body",
+    "series": "邦倪3-气象星语",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "parts": "兽脚（长1.9）",
+      "metrics": {
+        "height": 13,
+        "neck": 2.3,
+        "shoulder": 2.1,
+        "arm": 3.9,
+        "hand": 1.7,
+        "armCircumference": 2.5,
+        "chest": 6.6,
+        "waist": 5.4,
+        "hip": 8.1,
+        "thighCircumference": 5.9,
+        "calfCircumference": 3.6,
+        "leg": 7.4,
+        "foot": 1.9,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "2dfe8c02-2609-4775-a1cb-2a46d045ae8b",
+    "legacy_key": "body-148",
+    "aliases": [],
+    "kind": "body",
+    "series": "露露亚交响诗",
+    "name": "微糖体",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 14,
+        "neck": 3,
+        "arm": 4,
+        "hand": 1.8,
+        "chest": 6.5,
+        "waist": 5.5,
+        "hip": 9.5,
+        "thighCircumference": 4,
+        "calfCircumference": 3.5,
+        "leg": 8.5,
+        "foot": 2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "3aed6e3d-bcab-418a-bdba-6c1f03be860f",
+    "legacy_key": "body-149",
+    "aliases": [],
+    "kind": "body",
+    "series": "糖指数100%",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 12.5,
+        "neck": 2.2,
+        "shoulder": 2.8,
+        "arm": 4,
+        "chest": 5.3,
+        "hip": 8.6,
+        "thighCircumference": 5,
+        "calfCircumference": 3.4,
+        "leg": 7,
+        "foot": 1.8,
+        "footWidth": 0.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4309446d-2ea0-47bc-8d80-c747fe62cc91",
+    "legacy_key": "body-150",
+    "aliases": [],
+    "kind": "body",
+    "series": "咩绮1-造物之心",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 13.5,
+        "neck": 1.9,
+        "shoulder": 2.5,
+        "arm": 4,
+        "hand": 1.5,
+        "armCircumference": 2,
+        "chest": 5.5,
+        "waist": 5,
+        "hip": 8,
+        "thighCircumference": 4.5,
+        "calfCircumference": 3.5,
+        "leg": 9.5,
+        "foot": 2,
+        "footWidth": 0.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "07a0eb51-3e8c-4fed-953b-9c27bbd69653",
+    "legacy_key": "body-151",
+    "aliases": [],
+    "kind": "body",
+    "series": "古董礼物盒",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 13.5,
+        "neck": 3.2,
+        "shoulder": 3.45,
+        "arm": 4.6,
+        "hand": 1.9,
+        "chest": 7,
+        "waist": 6.45,
+        "hip": 9.8,
+        "thighCircumference": 6.5,
+        "leg": 8.1,
+        "foot": 2.3,
+        "footWidth": 1.5
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "ab3d4d05-c2bb-499f-803c-c46146dc9e91",
+    "legacy_key": "body-152",
+    "aliases": [],
+    "kind": "body",
+    "series": "恶魔角",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "gender": "女",
+      "metrics": {
+        "height": 15.8,
+        "neck": 2.8,
+        "shoulder": 3,
+        "arm": 4.6,
+        "chest": 6.5,
+        "waist": 6,
+        "hip": 10.2,
+        "thighCircumference": 5.5,
+        "calfCircumference": 4.3,
+        "leg": 9.3,
+        "foot": 2.2,
+        "footWidth": 1.3
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "645ce77d-ffb9-4c6e-bfef-34e8b9f36139",
+    "legacy_key": "body-153",
+    "aliases": [],
+    "kind": "body",
+    "series": "献给露娜",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "parts": "可换兽掌",
+      "metrics": {
+        "height": 14.1,
+        "neck": 2.4,
+        "shoulder": 2.6,
+        "arm": 3.2,
+        "hand": 2,
+        "wrist": 3.8,
+        "armCircumference": 2.3,
+        "chest": 5.6,
+        "waist": 5,
+        "hip": 8.6,
+        "thighCircumference": 5.1,
+        "calfCircumference": 5.2,
+        "leg": 8.6,
+        "foot": 2.5,
+        "footWidth": 1.6
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "e9aad651-61cb-4a31-9ad1-a8356080d4ee",
+    "legacy_key": "body-154",
+    "aliases": [],
+    "kind": "body",
+    "series": "西西里往事",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "mechanism": "MJD",
+      "gender": "男",
+      "metrics": {
+        "height": 17,
+        "neck": 2.7,
+        "shoulder": 3,
+        "arm": 4.9,
+        "hand": 1.8,
+        "armCircumference": 2.9,
+        "chest": 8.1,
+        "waist": 5.4,
+        "hip": 7.1,
+        "thighCircumference": 5,
+        "calfCircumference": 3.5,
+        "leg": 10,
+        "foot": 2.2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "3ef11453-ff81-4865-9f33-de15936032c2",
+    "legacy_key": "body-155",
+    "aliases": [],
+    "kind": "body",
+    "series": "Sugary girls",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "mechanism": "MJD",
+      "gender": "女",
+      "metrics": {
+        "height": 16.1,
+        "neck": 2.4,
+        "shoulder": 2.8,
+        "arm": 4.6,
+        "hand": 1.8,
+        "armCircumference": 2.5,
+        "chest": 6.5,
+        "waist": 4.9,
+        "hip": 8.5,
+        "thighCircumference": 5.5,
+        "calfCircumference": 4.3,
+        "leg": 9.3,
+        "foot": 2.6,
+        "footWidth": 1.15
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b56cab2c-317b-4e8e-b0d3-5737e043eb0a",
+    "legacy_key": "body-156",
+    "aliases": [],
+    "kind": "body",
+    "series": "茶饮plus S胸",
+    "name": "",
+    "details": {
+      "size": "五分",
+      "metrics": {
+        "height": 30.3,
+        "neck": 5,
+        "shoulder": 6,
+        "arm": 10,
+        "wrist": 3,
+        "armCircumference": 4.1,
+        "chest": 12.6,
+        "waist": 9.6,
+        "hip": 16.6,
+        "thighCircumference": 9.7,
+        "calfCircumference": 6.4,
+        "leg": 18.4,
+        "foot": 3.8,
+        "footWidth": 1.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "285dcf9d-29fe-4470-a349-5269a147bbc1",
+    "legacy_key": "body-157",
+    "aliases": [],
+    "kind": "body",
+    "series": "茶饮plus M胸",
+    "name": "",
+    "details": {
+      "size": "五分",
+      "metrics": {
+        "height": 30.3,
+        "neck": 5,
+        "shoulder": 6,
+        "arm": 10,
+        "wrist": 3,
+        "armCircumference": 4.1,
+        "chest": 14.7,
+        "waist": 9.6,
+        "hip": 16.6,
+        "thighCircumference": 9.7,
+        "calfCircumference": 6.4,
+        "leg": 18.4,
+        "foot": 3.8,
+        "footWidth": 1.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "5a2ac2ca-86b2-48fd-b83a-65b37ad4cba2",
+    "legacy_key": "body-158",
+    "aliases": [],
+    "kind": "body",
+    "series": "怪诞梦魇",
+    "name": "蔷薇体",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "parts": "大腿蝴蝶结浮雕",
+      "metrics": {
+        "height": 13.5,
+        "neck": 2.5,
+        "shoulder": 2.9,
+        "arm": 3.9,
+        "chest": 6.6,
+        "waist": 5.6,
+        "hip": 9.2,
+        "thighCircumference": 5.3,
+        "calfCircumference": 3.8,
+        "leg": 7.3,
+        "foot": 2.1,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "563713d4-d1f5-416b-83f5-ce408bef9df3",
+    "legacy_key": "body-159",
+    "aliases": [],
+    "kind": "body",
+    "series": "光魇双生",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "mechanism": "MJD",
+      "gender": "女",
+      "metrics": {
+        "heightWithHead": 22,
+        "neck": 2.7,
+        "shoulder": 2.5,
+        "arm": 5,
+        "chest": 8.5,
+        "hip": 10.8,
+        "thighCircumference": 6,
+        "calfCircumference": 4.2,
+        "leg": 10.5,
+        "foot": 2.8,
+        "footWidth": 1.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "90f36ebd-1478-48e9-abe9-ad20a251c0eb",
+    "legacy_key": "body-160",
+    "aliases": [],
+    "kind": "body",
+    "series": "NAGI兽仔4-逍遥游",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 9.5,
+        "neckWidth": 0.8,
+        "shoulder": 2.9,
+        "arm": 3.7,
+        "chest": 7,
+        "waist": 6.5,
+        "hip": 9,
+        "thighCircumference": 4.9,
+        "calfCircumference": 2.9,
+        "leg": 5.42
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "70402fee-20dc-45c9-9fc4-66df5cef3015",
+    "legacy_key": "body-161",
+    "aliases": [],
+    "kind": "body",
+    "series": "莉洛洛2-童话小屋",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 11,
+        "neck": 2.7,
+        "shoulder": 3.1,
+        "arm": 5,
+        "chest": 6.7,
+        "waist": 6.1,
+        "hip": 8.8,
+        "leg": 6.1,
+        "foot": 1.6
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "5cb1d2eb-e15e-48c6-a314-cbe488424413",
+    "legacy_key": "body-162",
+    "aliases": [],
+    "kind": "body",
+    "series": "桉涂-萌兽魔法",
+    "name": "砂糖体",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 12,
+        "neck": 3,
+        "shoulder": 2,
+        "arm": 4.5,
+        "hand": 1,
+        "wrist": 3.6,
+        "chest": 6,
+        "waist": 7,
+        "hip": 10.5,
+        "thighCircumference": 5,
+        "calfCircumference": 4,
+        "leg": 7,
+        "foot": 2,
+        "footWidth": 1.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "53c0af27-6495-4848-83a2-0f7cfa870845",
+    "legacy_key": "body-163",
+    "aliases": [],
+    "kind": "body",
+    "series": "自由主张-电子萌宠攻略",
+    "name": "",
+    "details": {
+      "size": "八分",
+      "metrics": {
+        "height": 14.8,
+        "neck": 3.15,
+        "shoulder": 3.6,
+        "arm": 5,
+        "hand": 1.75,
+        "chest": 7.2,
+        "waist": 6.1,
+        "hip": 9.2,
+        "leg": 8.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "c0444c9f-7383-49b3-8ddc-b18a0e8f4f1c",
+    "legacy_key": "body-164",
+    "aliases": [],
+    "kind": "body",
+    "series": "HANI哈尼1.5-甜蜜下午茶",
+    "name": "",
+    "details": {
+      "metrics": {
+        "height": 12.53,
+        "neck": 4.38,
+        "shoulder": 3.2,
+        "arm": 4,
+        "chest": 10.2,
+        "waist": 12.05,
+        "hip": 14.52,
+        "thighCircumference": 8.62,
+        "calfCircumference": 6.86,
+        "leg": 5.95,
+        "footWidth": 1.97
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "2616847b-4a83-4afc-8903-a4594797a7b0",
+    "legacy_key": "body-165",
+    "aliases": [],
+    "kind": "body",
+    "series": "妮崽1-梦想小镇",
+    "name": "明月体",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 10,
+        "neck": 3,
+        "shoulder": 1.8,
+        "arm": 3.5,
+        "chest": 7.1,
+        "waist": 6.5,
+        "hip": 9.3,
+        "leg": 5.5,
+        "foot": 1.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "75f9345f-541e-4af0-b76f-c048e709aafb",
+    "legacy_key": "body-166",
+    "aliases": [],
+    "kind": "body",
+    "series": "UFdoll  水果系列",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "metrics": {
+        "height": 11.3,
+        "neck": 2.65,
+        "arm": 4.1,
+        "wrist": 2.1,
+        "armCircumference": 2.3,
+        "chest": 5.1,
+        "hip": 8,
+        "thighCircumference": 5.5,
+        "calfCircumference": 3.2,
+        "leg": 7,
+        "foot": 1.4,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "189603ab-d70d-48ea-aa29-e97dbf93ba1b",
+    "legacy_key": "body-167",
+    "aliases": [],
+    "kind": "body",
+    "series": "跳月时间兔宝",
+    "name": "兔宝体",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 12.2,
+        "neck": 2.2,
+        "shoulder": 2.2,
+        "arm": 4.1,
+        "hand": 1.3,
+        "chest": 6.1,
+        "waist": 7,
+        "hip": 9.8,
+        "thighCircumference": 5.5,
+        "calfCircumference": 3.5,
+        "leg": 6.7,
+        "foot": 1.8,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "c8e57f09-ea32-4d94-aa10-94a79258001f",
+    "legacy_key": "body-168",
+    "aliases": [],
+    "kind": "body",
+    "series": "怪可爱女孩",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "metrics": {
+        "height": 21.3,
+        "neck": 3.4,
+        "shoulder": 4.4,
+        "arm": 6.6,
+        "chest": 8.7,
+        "waist": 7.3,
+        "hip": 11.8,
+        "thighCircumference": 7.3,
+        "calfCircumference": 6,
+        "leg": 12.3,
+        "foot": 3.7,
+        "footWidth": 1.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "223014da-fd11-4b9f-aa25-789c71072fac",
+    "legacy_key": "body-169",
+    "aliases": [],
+    "kind": "body",
+    "series": "佩特森2-游园会",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 10.5,
+        "neck": 3.2,
+        "shoulder": 3.1,
+        "arm": 4,
+        "chest": 6.5,
+        "waist": 6.3,
+        "hip": 9,
+        "leg": 7,
+        "foot": 2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "25e8d2c8-f825-4be3-ad79-c3042b3de04e",
+    "legacy_key": "body-170",
+    "aliases": [],
+    "kind": "body",
+    "series": "EveLynna梦乐园",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "gender": "女",
+      "metrics": {
+        "height": 14.5,
+        "neck": 2.5,
+        "shoulder": 1.9,
+        "arm": 5.3,
+        "chest": 7,
+        "hip": 8.5,
+        "thighCircumference": 4.7,
+        "calfCircumference": 3.5,
+        "leg": 9,
+        "foot": 0.8,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "ea402f93-64b7-441c-9cb9-fc48579b3bd5",
+    "legacy_key": "body-171",
+    "aliases": [],
+    "kind": "body",
+    "series": "米甜1-奇幻森林",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "metrics": {
+        "height": 12.9,
+        "neck": 2.5,
+        "shoulder": 1.9,
+        "arm": 4.1,
+        "hand": 1.5,
+        "chest": 5.7,
+        "waist": 5.3,
+        "hip": 8.2,
+        "thighCircumference": 4.5,
+        "calfCircumference": 3.6,
+        "leg": 7.1,
+        "foot": 1.6,
+        "footWidth": 0.8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "1ffa1c1a-789b-4e3a-bfa8-696b55abb615",
+    "legacy_key": "body-172",
+    "aliases": [],
+    "kind": "body",
+    "series": "UFdoll 乐队 平胸",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "metrics": {
+        "height": 11.3,
+        "neck": 2.65,
+        "arm": 4.1,
+        "wrist": 2.1,
+        "armCircumference": 2.3,
+        "chest": 5.1,
+        "hip": 8,
+        "thighCircumference": 5.5,
+        "calfCircumference": 3.2,
+        "leg": 7,
+        "foot": 1.4,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "ef42e2fd-18f5-4c7c-b585-5ce8d4135e09",
+    "legacy_key": "body-173",
+    "aliases": [],
+    "kind": "body",
+    "series": "UFdoll 乐队 大胸",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "gender": "女",
+      "metrics": {
+        "height": 11.3,
+        "neck": 2.65,
+        "arm": 4.1,
+        "wrist": 2.1,
+        "armCircumference": 2.3,
+        "chest": 6.6,
+        "hip": 8,
+        "thighCircumference": 5.5,
+        "calfCircumference": 3.2,
+        "leg": 7,
+        "foot": 1.4,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "f478a080-8ffd-4c12-96e7-4d6d83aa17e9",
+    "legacy_key": "body-174",
+    "aliases": [],
+    "kind": "body",
+    "series": "NAGI兽仔3-游学季",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 9.5,
+        "neckWidth": 0.8,
+        "shoulder": 2.9,
+        "arm": 3.7,
+        "chest": 7,
+        "waist": 6.5,
+        "hip": 9,
+        "thighCircumference": 4.9,
+        "calfCircumference": 2.9,
+        "leg": 5.42
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "4bf06a6f-a805-4924-a9c2-f322e5e3e52d",
+    "legacy_key": "body-175",
+    "aliases": [],
+    "kind": "body",
+    "series": "CAT-Tv电视叽",
+    "name": "",
+    "details": {
+      "size": "六分",
+      "parts": "兽掌",
+      "metrics": {
+        "height": 22.6,
+        "neck": 5.4,
+        "shoulder": 5.8,
+        "armWithHand": 10.1,
+        "armCircumference": 4.3,
+        "chest": 11.2,
+        "waist": 10,
+        "hip": 14.5,
+        "thighCircumference": 8.3,
+        "calfCircumference": 5.9,
+        "leg": 12.2,
+        "foot": 3.8,
+        "footWidth": 1.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "1b8bd26e-409d-4585-99e4-e696952116dc",
+    "legacy_key": "body-176",
+    "aliases": [],
+    "kind": "body",
+    "series": "一万次出逃计划",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 13.9,
+        "neck": 2.4,
+        "shoulder": 2.6,
+        "arm": 4.3,
+        "hand": 1.9,
+        "wrist": 2.2,
+        "armCircumference": 2.1,
+        "chest": 5.5,
+        "waist": 5.2,
+        "hip": 8.9,
+        "thighCircumference": 5,
+        "calfCircumference": 3.9,
+        "leg": 8.3,
+        "foot": 2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "660bb9d1-6b62-46ac-90a4-7602d3595ebb",
+    "legacy_key": "body-177",
+    "aliases": [],
+    "kind": "body",
+    "series": "糖娜2.5-校园偶像",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 8.5,
+        "neck": 3.2,
+        "shoulder": 1.8,
+        "arm": 3.2,
+        "chest": 6.2,
+        "waist": 5.7,
+        "hip": 8,
+        "thighCircumference": 4.2,
+        "foot": 1.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "c5087016-10d9-4aba-94ec-b8ee9a349776",
+    "legacy_key": "body-178",
+    "aliases": [],
+    "kind": "body",
+    "series": "HANI哈尼1-甜蜜梦境",
+    "name": "",
+    "details": {
+      "metrics": {
+        "height": 12.53,
+        "neck": 4.38,
+        "shoulder": 3.2,
+        "arm": 4,
+        "chest": 10.2,
+        "waist": 12.05,
+        "hip": 14.52,
+        "thighCircumference": 8.62,
+        "calfCircumference": 6.86,
+        "leg": 5.95,
+        "footWidth": 1.97
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "92c6821b-a624-48aa-bece-7630114fe25b",
+    "legacy_key": "body-179",
+    "aliases": [],
+    "kind": "body",
+    "series": "邦倪2.5-星夜之章睡衣",
+    "name": "小小兔兽体",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 10.2,
+        "neck": 2.9,
+        "shoulder": 1.73,
+        "arm": 3.2,
+        "chest": 6.1,
+        "waist": 5.7,
+        "hip": 7.8,
+        "thighCircumference": 3.8,
+        "leg": 5,
+        "foot": 1.5,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "542c5b6b-0e4c-4fac-98e1-9ac691de8360",
+    "legacy_key": "body-180",
+    "aliases": [],
+    "kind": "body",
+    "series": "佩特森-男同学",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 10.5,
+        "neck": 3.2,
+        "shoulder": 3.1,
+        "chest": 6.5,
+        "waist": 6.3,
+        "hip": 9,
+        "leg": 7,
+        "foot": 2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "51545ace-385c-4664-b6a7-1103dbc09cac",
+    "legacy_key": "body-181",
+    "aliases": [],
+    "kind": "body",
+    "series": "Ufdoll mini茶饮 S胸",
+    "name": "",
+    "details": {
+      "size": "六分",
+      "gender": "女",
+      "metrics": {
+        "height": 19.5,
+        "neck": 3.7,
+        "shoulder": 4,
+        "arm": 7,
+        "armCircumference": 3.1,
+        "chest": 8.6,
+        "waist": 7.2,
+        "hip": 10.7,
+        "thighCircumference": 6.5,
+        "calfCircumference": 4.5,
+        "leg": 12,
+        "foot": 2.3,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "a37e6e27-82e5-48f2-894f-28fa642866ee",
+    "legacy_key": "body-182",
+    "aliases": [],
+    "kind": "body",
+    "series": "Ufdoll mini茶饮 M胸",
+    "name": "",
+    "details": {
+      "size": "六分",
+      "gender": "女",
+      "metrics": {
+        "height": 19.5,
+        "neck": 3.7,
+        "shoulder": 4,
+        "arm": 7,
+        "armCircumference": 3.1,
+        "chest": 9.9,
+        "waist": 7.2,
+        "hip": 10.7,
+        "thighCircumference": 6.5,
+        "calfCircumference": 4.5,
+        "leg": 12,
+        "foot": 2.3,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "5c17acea-601e-4a51-af6a-e7f8508c3510",
+    "legacy_key": "body-183",
+    "aliases": [],
+    "kind": "body",
+    "series": "NAGI兽仔2-交换生",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 9.5,
+        "neckWidth": 0.8,
+        "shoulder": 2.9,
+        "arm": 3.7,
+        "chest": 7,
+        "waist": 6.5,
+        "hip": 9,
+        "thighCircumference": 4.9,
+        "calfCircumference": 2.9,
+        "leg": 5.42
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "a01e43fd-ed14-48b4-8397-8a1d4448fb47",
+    "legacy_key": "body-184",
+    "aliases": [],
+    "kind": "body",
+    "series": "NAGI兽仔1-幼稚园",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "metrics": {
+        "height": 9.5,
+        "neckWidth": 0.8,
+        "shoulder": 2.9,
+        "arm": 3.7,
+        "chest": 7,
+        "waist": 6.5,
+        "hip": 9,
+        "thighCircumference": 4.9,
+        "calfCircumference": 2.9,
+        "leg": 5.42
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "aa391377-2c02-4f01-91e1-a8dd8bf3199f",
+    "legacy_key": "body-185",
+    "aliases": [],
+    "kind": "body",
+    "series": "桉涂-自然秘境",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "heightWithHead": 13,
+        "neck": 3,
+        "shoulder": 2,
+        "arm": 3,
+        "chest": 7,
+        "waist": 7.5,
+        "hip": 9.3,
+        "leg": 4,
+        "foot": 1.5
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b2117086-3155-4683-9e36-ea8094155679",
+    "legacy_key": "body-186",
+    "aliases": [],
+    "kind": "body",
+    "series": "阿豆-街头系列",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 10,
+        "neck": 1,
+        "shoulder": 2,
+        "arm": 3.2,
+        "hand": 1,
+        "chest": 5,
+        "waist": 5.5,
+        "hip": 7.1,
+        "leg": 4,
+        "foot": 1.5
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "e57f04f0-2d40-444e-ae51-5bc6ee403d46",
+    "legacy_key": "body-187",
+    "aliases": [],
+    "kind": "body",
+    "series": "学院怪谈",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 9.5,
+        "neck": 3.5,
+        "shoulder": 2,
+        "arm": 3.5,
+        "hand": 1,
+        "chest": 6,
+        "waist": 5.5,
+        "hip": 7.5,
+        "leg": 4.5,
+        "foot": 1.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "f25bd7ec-0abd-4fd1-a162-772d1dfbf7f8",
+    "legacy_key": "body-188",
+    "aliases": [],
+    "kind": "body",
+    "series": "糖娜1-甜心校园JK",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 8.5,
+        "neck": 3.2,
+        "shoulder": 1.8,
+        "arm": 3.2,
+        "chest": 6.2,
+        "waist": 5.9,
+        "hip": 8.2,
+        "leg": 4.2,
+        "foot": 1.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "106fc204-45af-4442-9b57-3d7c9a01fa41",
+    "legacy_key": "body-189",
+    "aliases": [],
+    "kind": "body",
+    "series": "邦倪1-街头出游",
+    "name": "小小兔兽体",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 10.2,
+        "neck": 2.9,
+        "shoulder": 1.73,
+        "arm": 3.2,
+        "chest": 6.1,
+        "waist": 5.7,
+        "hip": 7.8,
+        "thighCircumference": 3.8,
+        "leg": 5,
+        "foot": 1.5,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "c52411f5-f94a-4b09-a3d5-efa1be3bfe94",
+    "legacy_key": "body-190",
+    "aliases": [],
+    "kind": "body",
+    "series": "邦兔2-甜心派对",
+    "name": "小小兔兽体",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 10.2,
+        "neck": 2.9,
+        "shoulder": 1.73,
+        "arm": 3.2,
+        "chest": 6.1,
+        "waist": 5.7,
+        "hip": 7.8,
+        "thighCircumference": 3.8,
+        "leg": 5,
+        "foot": 1.5,
+        "footWidth": 0.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "ad37119c-a401-4c6d-84a2-f2f0e12ded2b",
+    "legacy_key": "body-191",
+    "aliases": [],
+    "kind": "body",
+    "series": "潘妮木偶国",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 9.5,
+        "neck": 3.4,
+        "shoulder": 2,
+        "arm": 3.5,
+        "hand": 1,
+        "chest": 6,
+        "waist": 5.5,
+        "hip": 7.5,
+        "leg": 4.5
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "888cda30-97b8-4412-8074-264261d710f2",
+    "legacy_key": "body-192",
+    "aliases": [],
+    "kind": "body",
+    "series": "莉洛洛1-夏日岛屿",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 10.5,
+        "neck": 2.7,
+        "shoulder": 3.1,
+        "arm": 4.6,
+        "chest": 6.7,
+        "waist": 6.1,
+        "hip": 8.8,
+        "leg": 6.1,
+        "foot": 1.6
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "56a87bb0-c7d2-4889-99f3-396f58fc5a54",
+    "legacy_key": "body-193",
+    "aliases": [],
+    "kind": "body",
+    "series": "糖娜2-社团招新",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 8.5,
+        "neck": 3.2,
+        "shoulder": 1.8,
+        "arm": 3.2,
+        "chest": 6.2,
+        "waist": 5.7,
+        "hip": 8,
+        "leg": 4.2,
+        "foot": 1.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "143a2752-e150-46f6-8ae6-29ad5cb1d489",
+    "legacy_key": "body-194",
+    "aliases": [],
+    "kind": "body",
+    "series": "糖娜1.5-樱花季粉色初夏",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "metrics": {
+        "height": 8.5,
+        "neck": 3.2,
+        "shoulder": 1.8,
+        "arm": 3.2,
+        "chest": 6.2,
+        "waist": 5.9,
+        "hip": 8.2,
+        "leg": 4.2,
+        "foot": 1.7
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "1f069b46-b758-47c3-bae2-50eb91d161f4",
+    "legacy_key": "special-1",
+    "aliases": [],
+    "kind": "special",
+    "series": "UMA未确认生物体",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "special": "兽体+兽掌",
+      "note": "脚部腹部缝合线建模，毛领",
+      "metrics": {
+        "height": 11,
+        "neck": 4,
+        "shoulder": 3.2,
+        "arm": 5.3,
+        "armCircumference": "3/2.2",
+        "hip": 10.7,
+        "thighCircumference": 2.6,
+        "calfCircumference": 6,
+        "leg": 6,
+        "foot": 2.4,
+        "footWidth": 1.9
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "eb3b1650-bf14-4f20-bdcf-255dba9d3126",
+    "legacy_key": "special-2",
+    "aliases": [],
+    "kind": "special",
+    "series": "万灵图鉴",
+    "name": "B04s",
+    "details": {
+      "size": "十二分",
+      "special": "人马",
+      "note": "身长4.5；胯宽2.9",
+      "metrics": {
+        "height": 10,
+        "neck": 2.8,
+        "shoulder": 2.1,
+        "arm": 3.2,
+        "hand": 1.3,
+        "wrist": 2.5,
+        "chest": 6.1,
+        "waist": 6.4,
+        "leg": 5.5
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "bebdffe3-0065-4955-aaa2-bcd7dccbdbf4",
+    "legacy_key": "special-3",
+    "aliases": [],
+    "kind": "special",
+    "series": "露露亚-云羽阁",
+    "name": "",
+    "details": {
+      "special": "羽翼体",
+      "note": "小臂翅长4；大臂翅长8.5，宽3",
+      "metrics": {
+        "height": 15,
+        "neck": 3,
+        "shoulder": 2.5,
+        "chest": 6.5,
+        "waist": 5.5,
+        "hip": 9,
+        "thighCircumference": 4,
+        "calfCircumference": 3.5,
+        "leg": 8,
+        "foot": 2,
+        "footWidth": 1
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "66cf4bec-5155-4acf-8d1a-5d8e40ce58f0",
+    "legacy_key": "special-4",
+    "aliases": [],
+    "kind": "special",
+    "series": "献给露娜",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "mechanism": "MJD",
+      "special": "兽掌+兽脚",
+      "parts": "可换人手",
+      "metrics": {
+        "height": 14.1,
+        "neck": 2.4,
+        "shoulder": 2.6,
+        "arm": 3.2,
+        "hand": 2.1,
+        "wrist": 3.8,
+        "armCircumference": 2.3,
+        "chest": 5.6,
+        "waist": 5,
+        "hip": 8.6,
+        "thighCircumference": 5.1,
+        "calfCircumference": 5.2,
+        "leg": 8.6,
+        "foot": 2.9,
+        "footWidth": 2.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "c732abaf-9edd-4d3d-9766-52972ab7f311",
+    "legacy_key": "special-5",
+    "aliases": [],
+    "kind": "special",
+    "series": "桉涂-萌兽魔法",
+    "name": "蜜糖体",
+    "details": {
+      "size": "八分",
+      "special": "兽脚",
+      "metrics": {
+        "height": 12,
+        "neck": 3,
+        "shoulder": 2,
+        "arm": 4.5,
+        "hand": 1,
+        "wrist": 3.6,
+        "chest": 6,
+        "waist": 7,
+        "hip": 10.5,
+        "thighCircumference": 5,
+        "calfCircumference": 5.3,
+        "leg": 7,
+        "foot": 2,
+        "footWidth": 1.5
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "bede0006-3f69-4f8b-9329-dcf2d3ccefbe",
+    "legacy_key": "special-6",
+    "aliases": [],
+    "kind": "special",
+    "series": "桉涂-呦呦鹿鸣",
+    "name": "小鹿体",
+    "details": {
+      "size": "十二分",
+      "special": "鹿体",
+      "note": "鹿腹部8.1",
+      "metrics": {
+        "height": 13.5,
+        "neck": 2.8,
+        "shoulder": 2.1,
+        "arm": 4,
+        "hand": 1.8,
+        "chest": 6.5,
+        "waist": 6.5,
+        "leg": 8
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "a31c8cfe-4eb5-4e2f-a696-745e22adde0f",
+    "legacy_key": "special-7",
+    "aliases": [],
+    "kind": "special",
+    "series": "绵绵的异世界冒险",
+    "name": "绵绵体",
+    "details": {
+      "size": "十二分",
+      "special": "兽掌+兽脚",
+      "metrics": {
+        "height": 9,
+        "neck": 4.2,
+        "shoulder": 2.5,
+        "arm": 4.4,
+        "thighCircumference": 7.3,
+        "calfCircumference": 5.3,
+        "leg": 4.3,
+        "foot": 1.6,
+        "footWidth": 1.5
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "b198b245-4413-4ce3-895f-0faaaebd0589",
+    "legacy_key": "special-8",
+    "aliases": [],
+    "kind": "special",
+    "series": "遇龙梦境",
+    "name": "",
+    "details": {
+      "size": "十二分",
+      "special": "龙体",
+      "note": "上半身长5.5；翅膀长6，宽2.2；足部3.3；脚掌长2.2，宽1.5；尾尖长7，宽4",
+      "metrics": {
+        "height": 26.2,
+        "neck": 2.5,
+        "shoulder": 2.2,
+        "arm": 4,
+        "hand": 1.7,
+        "chest": 6.7,
+        "waist": 6.2,
+        "hip": 9.4
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "d40b0c6f-c587-43fb-8795-847dd105e38b",
+    "legacy_key": "special-9",
+    "aliases": [],
+    "kind": "special",
+    "series": "桉涂-潮汐密语",
+    "name": "人鱼体",
+    "details": {
+      "size": "十二分",
+      "special": "人鱼",
+      "note": "上半身长4.7；鱼尾宽8.6；鱼鳍长3",
+      "metrics": {
+        "height": 19.5,
+        "neck": 2.8,
+        "shoulder": 2.2,
+        "arm": 4,
+        "hand": 1.7,
+        "chest": 6.4,
+        "waist": 5,
+        "hip": 9.2
+      }
+    },
+    "asset": ""
+  },
+  {
+    "id": "9e0f8e94-c9d7-4bbf-ae6d-23e22d0d20b0",
+    "legacy_key": "special-10",
+    "aliases": [],
+    "kind": "special",
+    "series": "桉涂-梦幻茶会",
+    "name": "",
+    "details": {
+      "special": "人马",
+      "metrics": {}
+    },
+    "asset": ""
+  },
+  {
+    "id": "dfbe2016-6894-4eb3-89d3-ec7a0b240d96",
+    "legacy_key": "sachiko-body",
+    "aliases": [],
+    "kind": "skin",
+    "series": "标签未定义",
+    "name": "幸子",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 22.1,
+        "neck": 11.5,
+        "shoulder": 5.2,
+        "arm": 7.6,
+        "hand": 2.7,
+        "wrist": 2.8,
+        "armCircumference": 3.2,
+        "chest": 10.3,
+        "waist": 8,
+        "hip": 12.8,
+        "thighCircumference": 7.2,
+        "calfCircumference": 4.4,
+        "leg": 13.2,
+        "foot": 2.5,
+        "footWidth": 1.3
+      },
+      "skin": "烧肌"
+    },
+    "asset": ""
+  },
+  {
+    "id": "454c83d7-f0d4-457d-ae00-629aadf16561",
+    "legacy_key": "layla-body",
+    "aliases": [],
+    "kind": "skin",
+    "series": "标签未定义",
+    "name": "Layla",
+    "details": {
+      "size": "特六",
+      "gender": "女",
+      "metrics": {
+        "height": 22.1,
+        "neck": 11.5,
+        "shoulder": 5.2,
+        "arm": 7.6,
+        "hand": 2.7,
+        "wrist": 2.8,
+        "armCircumference": 3.2,
+        "chest": 10.3,
+        "waist": 8,
+        "hip": 12.8,
+        "thighCircumference": 7.2,
+        "calfCircumference": 4.4,
+        "leg": 13.2,
+        "foot": 2.5,
+        "footWidth": 1.3
+      },
+      "skin": "超白肌",
+      "note": "隐藏"
+    },
+    "asset": ""
+  },
+  {
+    "id": "f46bd1ae-b022-4e29-adea-d970bd779223",
+    "legacy_key": "face:image1.png",
+    "aliases": [
+      "Aki"
+    ],
+    "kind": "face",
+    "series": "标签未定义",
+    "name": "Aki",
+    "details": {
+      "type": "印妆",
+      "eye": "金色",
+      "note": "吊卡",
+      "hair": "未记录"
+    },
+    "asset": "image1.png"
+  },
+  {
+    "id": "14969076-44d7-4313-ad11-2f91af53465f",
+    "legacy_key": "face:image2.png",
+    "aliases": [
+      "Layla"
+    ],
+    "kind": "face",
+    "series": "标签未定义",
+    "name": "Layla",
+    "details": {
+      "type": "印妆",
+      "eye": "黑色",
+      "note": "隐藏",
+      "hair": "未记录"
+    },
+    "asset": "image2.png"
+  },
+  {
+    "id": "31fc9f8a-2730-45b3-abab-03f1c337979c",
+    "legacy_key": "face:image3.png",
+    "aliases": [
+      "结衣"
+    ],
+    "kind": "face",
+    "series": "标签未定义",
+    "name": "结衣",
+    "details": {
+      "type": "印妆",
+      "eye": "粉色",
+      "note": "",
+      "hair": "未记录"
+    },
+    "asset": "image3.png"
+  },
+  {
+    "id": "bb08c4df-874b-407a-97dd-f8952732d449",
+    "legacy_key": "face:image4.jpeg",
+    "aliases": [
+      "彩夏"
+    ],
+    "kind": "face",
+    "series": "标签未定义",
+    "name": "彩夏",
+    "details": {
+      "type": "印妆",
+      "eye": "粉色",
+      "note": "",
+      "hair": "未记录"
+    },
+    "asset": "image4.jpeg"
+  },
+  {
+    "id": "af74a8d6-1921-4b91-b89e-004e8c149b72",
+    "legacy_key": "face:image5.jpeg",
+    "aliases": [
+      "春"
+    ],
+    "kind": "face",
+    "series": "标签未定义",
+    "name": "春",
+    "details": {
+      "type": "印妆",
+      "eye": "粉色",
+      "note": "",
+      "hair": "未记录"
+    },
+    "asset": "image5.jpeg"
+  },
+  {
+    "id": "6d263466-4ae5-4e1b-9f59-7b8c6ab43807",
+    "legacy_key": "face:image6.jpeg",
+    "aliases": [
+      "琉璃"
+    ],
+    "kind": "face",
+    "series": "标签未定义",
+    "name": "琉璃",
+    "details": {
+      "type": "印妆",
+      "eye": "棕色",
+      "note": "",
+      "hair": "未记录"
+    },
+    "asset": "image6.jpeg"
+  },
+  {
+    "id": "97e9e719-309c-4036-842b-8ded6e96f439",
+    "legacy_key": "face:image7.jpeg",
+    "aliases": [
+      "雪见"
+    ],
+    "kind": "face",
+    "series": "标签未定义",
+    "name": "雪见",
+    "details": {
+      "type": "印妆",
+      "eye": "蓝色",
+      "note": "",
+      "hair": "未记录"
+    },
+    "asset": "image7.jpeg"
+  },
+  {
+    "id": "58952e50-e6f5-4955-b069-f459a2b9cd31",
+    "legacy_key": "face:image8.jpeg",
+    "aliases": [
+      "幸子"
+    ],
+    "kind": "face",
+    "series": "标签未定义",
+    "name": "幸子",
+    "details": {
+      "type": "印妆",
+      "eye": "棕色",
+      "note": "",
+      "hair": "未记录"
+    },
+    "asset": "image8.jpeg"
+  },
+  {
+    "id": "0b28831a-5528-42b5-9344-083e17436fdd",
+    "legacy_key": "rooted-2",
+    "aliases": [],
+    "kind": "rooted",
+    "series": "标签未定义",
+    "name": "雪见",
+    "details": {
+      "size": "特六",
+      "head": 11.5,
+      "headReference": false,
+      "color": [
+        "白色"
+      ],
+      "front": [
+        "三七分刘海"
+      ],
+      "back": [
+        "齐肩短发"
+      ],
+      "colorDetail": null,
+      "sourceRow": 2
+    },
+    "asset": "head-images/rooted-2.png"
+  },
+  {
+    "id": "6d77aa25-97e9-4a64-8619-1842825da766",
+    "legacy_key": "rooted-3",
+    "aliases": [],
+    "kind": "rooted",
+    "series": "标签未定义",
+    "name": "彩夏",
+    "details": {
+      "size": "特六",
+      "head": 11.5,
+      "headReference": true,
+      "color": [
+        "蓝色"
+      ],
+      "front": [
+        "三七分刘海"
+      ],
+      "back": [
+        "水母头",
+        "齐肩短发"
+      ],
+      "colorDetail": null,
+      "sourceRow": 3
+    },
+    "asset": "head-images/rooted-3.png"
+  },
+  {
+    "id": "96d32c7b-cdad-4c96-970b-6013929dbe44",
+    "legacy_key": "rooted-4",
+    "aliases": [],
+    "kind": "rooted",
+    "series": "标签未定义",
+    "name": "幸子",
+    "details": {
+      "size": "特六",
+      "head": 11.5,
+      "headReference": true,
+      "color": [
+        "金色"
+      ],
+      "front": [
+        "三七分刘海"
+      ],
+      "back": [
+        "长发罗马卷"
+      ],
+      "colorDetail": null,
+      "sourceRow": 4
+    },
+    "asset": "head-images/rooted-4.png"
+  },
+  {
+    "id": "66996c30-02a6-4c39-8b3e-1f53b3bb2fd2",
+    "legacy_key": "rooted-5",
+    "aliases": [],
+    "kind": "rooted",
+    "series": "标签未定义",
+    "name": "",
+    "details": {
+      "size": "特六",
+      "head": 11.5,
+      "headReference": true,
+      "color": [
+        "棕色"
+      ],
+      "front": [
+        "齐刘海"
+      ],
+      "back": [
+        "长麻花辫"
+      ],
+      "colorDetail": null,
+      "sourceRow": 5
+    },
+    "asset": "head-images/rooted-5.png"
+  }
+]

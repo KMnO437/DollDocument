@@ -1,0 +1,4 @@
+# Preserve byte-for-byte historical evidence, including line endings.
+* -text
+catalog-export.json text eol=lf
+sources.json text eol=lf
