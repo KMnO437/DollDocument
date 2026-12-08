@@ -92,8 +92,9 @@ class RestoreTests(TestCase):
         self.assertEqual(dead.target_id, 90)
         self.assertTrue(m.ProjectPart.objects.filter(project_id=4, part_id=10).exists())
         self.assertEqual(m.DollPart.objects.count(), 1)
-        reading = m.PartMeasurement.objects.get(part_id=10)
-        self.assertEqual((reading.metric_code, reading.value_mm), ('waist', 46))
+        reading = m.PartMeasurement.objects.get(part_id=10, metric_code='waist')
+        self.assertEqual(reading.value_mm, 46)
+        self.assertEqual(m.PartMeasurement.objects.get(part_id=10, metric_code='height_without_head').value_mm, 230)
         self.assertIn('45.5 mm', reading.note)
         self.assertEqual(report['review']['ambiguous_multivalue_cm:chest'], 1)
         image = m.Part.objects.get(pk=10).image

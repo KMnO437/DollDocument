@@ -118,4 +118,4 @@ class LegacyIdentifierAdmin(EvidenceAdmin):
     list_display = ('resource', 'source', 'key', 'target_id')
     list_filter = ('resource', 'source')
     search_fields = ('key', '=target_id')
-admin.site.register([m.EntitySpec, m.SpecTerm, m.SpecVariant, m.SpecMeasurement, m.PartMeasurement, m.Tag, m.EntityTag])
+admin.site.register([m.EntitySpec, m.SpecTerm, m.SpecMeasurement, m.PartMeasurement, m.Tag, m.EntityTag])

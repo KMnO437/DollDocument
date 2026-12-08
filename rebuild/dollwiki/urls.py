@@ -13,6 +13,7 @@ for prefix, view in [('brands', api.BrandView), ('projects', api.ProjectView), (
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('review/', review_views.index, name='review-index'),
+    path('review/tags/', review_views.tags_library, name='review-tags'),
     path('review/<int:pk>/', review_views.detail, name='review-detail'),
     path('review/source-image/<int:pk>/', review_views.source_image, name='review-source-image'),
     path('auth/', include('rest_framework.urls')),

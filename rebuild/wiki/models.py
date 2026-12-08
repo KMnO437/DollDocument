@@ -232,13 +232,21 @@ class CatalogTarget(models.Model):
         abstract = True
 
 
+class SpecStatus(models.TextChoices):
+    PENDING = 'pending', '待补充'
+    YES = 'yes', '是'
+    NO = 'no', '否'
+    NA = 'na', '不可用'
+    OTHER = 'other', '其他'
+
+
 class EntitySpec(CatalogTarget):
-    open_eyes = models.BooleanField(null=True, blank=True)
-    rooted_hair = models.BooleanField(null=True, blank=True)
-    special_body = models.BooleanField(null=True, blank=True)
-    makeup = models.BooleanField(null=True, blank=True)
-    complex_eye_color = models.BooleanField(null=True, blank=True)
-    complex_hair_color = models.BooleanField(null=True, blank=True)
+    open_eyes = models.CharField(max_length=12, choices=SpecStatus.choices, default=SpecStatus.PENDING)
+    rooted_hair = models.CharField(max_length=12, choices=SpecStatus.choices, default=SpecStatus.PENDING)
+    special_body = models.CharField(max_length=12, choices=SpecStatus.choices, default=SpecStatus.PENDING)
+    makeup = models.CharField(max_length=12, choices=SpecStatus.choices, default=SpecStatus.PENDING)
+    complex_eye_color = models.CharField(max_length=12, choices=SpecStatus.choices, default=SpecStatus.PENDING)
+    complex_hair_color = models.CharField(max_length=12, choices=SpecStatus.choices, default=SpecStatus.PENDING)
     extra_params = models.JSONField(default=list, blank=True, validators=[text_array])
 
     class Meta:
@@ -263,20 +271,9 @@ class SpecTerm(models.Model):
         constraints = [models.UniqueConstraint(fields=['spec', 'attr_type', 'term'], name='spec_term_unique')]
 
 
-class SpecVariant(Named):
-    spec = models.ForeignKey(EntitySpec, on_delete=models.CASCADE, related_name='variants')
-
-    def clean(self):
-        if self.spec_id and self.spec.target_type not in ('project', 'doll'):
-            raise ValidationError({'spec': 'Only projects and dolls can have measurement variants.'})
-
-    class Meta:
-        constraints = [models.UniqueConstraint(fields=['spec', 'name'], name='spec_variant_unique')]
-
-
 METRICS = dict(zip(
-    'overall_height height_with_head head_circumference neck_circumference neck_width shoulder_width chest waist hip wrist arm_circumference thigh_circumference calf_circumference leg_length thigh_length calf_length foot_length foot_width hand_length arm_with_hand_length arm_without_hand_length'.split(),
-    '整体高度 含头身高 头围 脖围 颈宽 肩宽 胸围 腰围 臀围 腕围 臂围 大腿围 小腿围 腿长 大腿长 小腿长 脚长 脚宽 手长 含手臂长 不含手臂长'.split(), strict=True))
+    'height_without_head height_with_head head_circumference neck_circumference neck_width shoulder_width chest waist hip wrist arm_circumference thigh_circumference calf_circumference leg_length thigh_length calf_length foot_length foot_width hand_length arm_without_hand arm_with_hand forearm_without_hand forearm_with_hand upper_arm_length'.split(),
+    '身高(不含头) 含头身高 头围 脖围 颈宽 肩宽 胸围 腰围 臀围 腕围 臂围 大腿围 小腿围 腿长 大腿长 小腿长 脚长 脚宽 手长 臂长(不含手) 臂长(含手) 小臂长(不含手) 小臂长(含手) 大臂长'.split(), strict=True))
 
 
 class Measurement(models.Model):
@@ -297,10 +294,14 @@ class PartMeasurement(Measurement):
 
 
 class SpecMeasurement(Measurement):
-    variant = models.ForeignKey(SpecVariant, on_delete=models.CASCADE, related_name='measurements')
+    spec = models.ForeignKey(EntitySpec, on_delete=models.CASCADE, related_name='measurements')
+
+    def clean(self):
+        if self.spec_id and self.spec.target_type not in ('project', 'doll'):
+            raise ValidationError({'spec': 'Only projects and dolls can have measurements.'})
 
     class Meta(Measurement.Meta):
-        constraints = [models.UniqueConstraint(fields=['variant', 'metric_code'], name='variant_metric_unique')]
+        constraints = [models.UniqueConstraint(fields=['spec', 'metric_code'], name='spec_metric_unique')]
 
 
 class Tag(Named):
@@ -392,6 +393,8 @@ class ReviewCase(models.Model):
 class ReviewRow(models.Model):
     class Decision(models.TextChoices):
         PENDING = 'pending', '未核对'
+        AS_PROJECT = 'as_project', '转为企划'
+        AS_DOLL = 'as_doll', '转为人偶'
         INDEPENDENT = 'independent', '独立部件'
         PROJECT = 'project', '关联企划'
         DOLL = 'doll', '关联人偶'

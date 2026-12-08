@@ -1,18 +1,482 @@
-{% extends 'wiki/review_base.html' %}{% block content %}
-<p><a href="{% url 'review-index' %}">← 待校对列表</a></p><h1>{{ case.title }}</h1><p>{{ case.rationale }} {% if case.suggested_doll %}可核实的候选人偶名：<strong>{{ case.suggested_doll }}</strong>{% endif %}</p>
-<form method="post" id="review-form">{% csrf_token %}
-<section class="panel"><h2>目标对象</h2><p class="muted">每次可以处理一部分记录。只知道人偶、不知道企划时，企划可留空。新建人偶或企划时，可把相关旧记录标为「仅作为证据」，不创建错误的部件。</p><div class="grid">{{ form.as_p }}</div></section>
-{% for row,rf,payload,metrics in entries %}<article><h3>旧记录 #{{ row.source.old_id }} · {{ row.part.name }}</h3><div class="grid"><section><p><strong>{{ row.source.payload.series }}</strong> / {{ row.source.payload.name|default:'无款名' }} · {{ row.source.payload.kind }}</p>
-{% if row.part.image_id %}<a href="{% url 'review-source-image' row.pk %}"><img src="{% url 'review-source-image' row.pk %}" alt="旧记录原图"></a>{% endif %}
-{% for hint in row.hints %}<p class="flag">{{ hint }}</p>{% endfor %}<details><summary>旧记录原文与来源</summary><pre>{{ payload }}</pre>{% for issue in row.source.issues %}<div class="flag">{{ issue }}</div>{% endfor %}</details></section>
-<section>{% if rf %}{{ rf.as_p }}{% else %}<strong>已处理：{{ row.get_decision_display }}</strong>{% endif %}<p class="muted">确认部件时保留其已转换的尺寸（{{ metrics|length }} 项）；其他尺寸仍以证据待复核。</p></section></div></article>{% endfor %}
-{% if error %}<p class="panel flag" role="alert">{{ error }}</p>{% endif %}{% if preview %}
-<section class="panel preview"><h2>入库预览</h2><ul>
-{% if targets.new_brand %}<li>新建品牌：{{ targets.new_brand }}</li>{% endif %}{% if targets.brand %}<li>使用品牌：{{ targets.brand }}（如未上架将上架）</li>{% endif %}
-{% if targets.new_project %}<li>新建企划：{{ targets.new_project }}</li>{% endif %}{% if targets.project %}<li>使用企划：{{ targets.project }}（如未上架，其关联品牌也可能上架）</li>{% endif %}
-{% if targets.new_doll %}<li>新建人偶：{{ targets.new_doll }}{% if targets.doll_image_row %}，主图来自旧记录 #{{ targets.doll_image_row }}{% endif %}</li>{% endif %}{% if targets.doll %}<li>使用人偶：{{ targets.doll }}（若未上架则上架，同时确认其现有关联企划和品牌）</li>{% endif %}
-{% for row,choice,label in preview %}<li>#{{ row.source.old_id }} {{ row.part.name }} → {{ label }}{% if choice.decision != 'evidence' %}：{{ choice.name }} / {{ choice.part_type.name }}{% endif %}</li>{% endfor %}</ul><p>未选中的记录仍待确认。修改表单后请重新预览。</p>
-<input type="hidden" name="preview_token" value="{{ preview_token }}"><button class="commit" name="stage" value="commit">确认入库</button></section>{% endif %}
-<div class="panel"><button name="stage" value="preview">预览改动</button></div></form>
-{% for commit in commits %}<details class="panel"><summary>入库记录 · {{ commit.created_at }} · {{ commit.actor|default:'已删除用户' }}</summary><p>{{ commit.changes.rationale }}</p><ul>{% for item in commit.changes.actions %}<li>{{ item.action }} / {{ item.type }} #{{ item.id }} {% if item.after %}{{ item.before.name }} → {{ item.after.name }}{% else %}{{ item.name }}{% endif %}</li>{% endfor %}</ul></details>{% endfor %}
+{% extends 'wiki/review_base.html' %}
+{% block title %}{{ case.title }} · 旧数据重录台{% endblock %}
+{% block content %}
+<p><a href="{% url 'review-index' %}">← 返回待重录列表</a></p>
+<h1>{{ case.title }}</h1>
+<div class="box-info">
+  <strong>线索提示：</strong>{{ case.rationale }}
+  {% if case.suggested_doll %}（可核实的人偶候选名：<strong>{{ case.suggested_doll }}</strong>）{% endif %}
+</div>
+
+<form method="post" id="review-form">
+{% csrf_token %}
+
+{% for row, rf, ctx in entries %}
+<article class="card" data-row-id="{{ row.pk }}">
+  <div class="row" style="justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px">
+    <h3 style="margin:0">旧记录 #{{ row.source.old_id }} <span class="badge">{{ ctx.source_info.kind_label }}</span></h3>
+    {% if not rf %}<span class="badge ok">已入库：{{ row.get_decision_display }}</span>{% endif %}
+  </div>
+
+  <div class="grid">
+    <!-- 左侧：旧资料全文 -->
+    <section>
+      <p><strong>原标签：</strong>{{ row.source.payload.series|default:'无' }} &nbsp;|&nbsp; <strong>原款名：</strong>{{ row.source.payload.name|default:'无' }}</p>
+      {% if row.part.image_id %}
+      <div style="margin:10px 0">
+        <a href="{% url 'review-source-image' row.pk %}" target="_blank" rel="noopener"><img src="{% url 'review-source-image' row.pk %}" alt="旧记录原图"></a>
+        {% if rf %}
+        <label class="chip" style="margin-top:6px">
+          <input type="checkbox" name="r{{ row.pk }}-use_image" {% if rf.use_image.value %}checked{% endif %}>
+          将这张图设为新建企划 / 人偶的封面图
+        </label>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% for hint in row.hints %}<div class="box-warn">{{ hint }}</div>{% endfor %}
+
+      {% if ctx.source_info.detail_items %}
+      <table>
+        <thead><tr><th style="width:34%">旧字段</th><th>原值</th></tr></thead>
+        <tbody>
+        {% for k, v in ctx.source_info.detail_items %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+
+      {% if ctx.source_info.unmapped %}
+      <div class="box-warn">
+        <strong>以下旧数值未自动填入新尺寸表（请人工核对后填入右侧对应项目）：</strong>
+        <ul style="margin:6px 0 0;padding-left:18px">
+        {% for code, lbl, val in ctx.source_info.unmapped %}<li>{{ lbl }}：<strong>{{ val }}</strong></li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <details style="margin-top:10px">
+        <summary class="muted" style="cursor:pointer">查看原始 JSON（开发对照）</summary>
+        <pre>{{ ctx.payload }}</pre>
+      </details>
+    </section>
+
+    <!-- 右侧：重录操作 -->
+    <section>
+    {% if rf %}
+      <label class="lbl">第 1 步：这条旧记录实际是什么？</label>
+      <div class="decision-grid" data-decision-group="{{ row.pk }}">
+        <label class="decision-opt">
+          <input type="radio" name="r{{ row.pk }}-decision" value="as_project" {% if rf.decision.value == 'as_project' %}checked{% endif %}>
+          <div><strong>它是「企划」</strong><span>把规格/尺寸迁移到目标企划，原部件隐藏</span></div>
+        </label>
+        <label class="decision-opt">
+          <input type="radio" name="r{{ row.pk }}-decision" value="as_doll" {% if rf.decision.value == 'as_doll' %}checked{% endif %}>
+          <div><strong>它是「人偶」（整娃）</strong><span>把规格/尺寸迁移到目标人偶，原部件隐藏</span></div>
+        </label>
+        <label class="decision-opt">
+          <input type="radio" name="r{{ row.pk }}-decision" value="part" {% if rf.decision.value in 'part,doll,project,independent' %}checked{% endif %}>
+          <div><strong>保留为「部件」</strong><span>根据第 2 步所选品牌/企划/人偶自动关联；全留空则为独立部件</span></div>
+        </label>
+        <label class="decision-opt">
+          <input type="radio" name="r{{ row.pk }}-decision" value="evidence" {% if rf.decision.value == 'evidence' %}checked{% endif %}>
+          <div><strong>废数据 / 仅留作证据</strong><span>不公开、不迁移</span></div>
+        </label>
+        <label class="decision-opt" style="grid-column:1/-1">
+          <input type="radio" name="r{{ row.pk }}-decision" value="pending" {% if rf.decision.value == 'pending' or not rf.decision.value %}checked{% endif %}>
+          <div><strong>暂不处理（本次跳过）</strong></div>
+        </label>
+      </div>
+      {{ rf.decision.errors }}
+
+      <div class="part-fields" data-part-fields="{{ row.pk }}">
+        <div class="grid-2">
+          <div><label class="lbl">确认的部件名称</label>{{ rf.name }}{{ rf.name.errors }}</div>
+          <div><label class="lbl">确认的部件类型</label>{{ rf.part_type }}{{ rf.part_type.errors }}</div>
+        </div>
+      </div>
+
+      <div class="spec-fields" data-spec-fields="{{ row.pk }}" style="margin-top:12px">
+        <details open>
+          <summary style="cursor:pointer;font-weight:600;margin-bottom:8px">调整规格、标签与尺寸（已预填旧值，{{ ctx.meas_count }} 项尺寸）</summary>
+          <div class="grid-3" style="margin-bottom:10px">
+            {% for bf in ctx.bool_rows %}
+            <div>
+              <label class="lbl">{{ bf.label }}</label>
+              <select name="r{{ row.pk }}-{{ bf.code }}">
+                {% for code, lbl in spec_status_choices %}
+                <option value="{{ code }}" {% if bf.value == code %}selected{% endif %}>{{ lbl }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            {% endfor %}
+          </div>
+
+          {% for dg in ctx.dict_groups %}
+            <div style="margin-bottom:8px">
+              <span class="lbl" style="font-size:.86rem">{{ dg.label }}（可多选；待补充/不可用与具体项互斥）</span>
+              <div class="chip-group" data-dict-group="r{{ row.pk }}-{{ dg.attr_type }}">
+                {% for term in dg.terms %}
+                <label class="chip">
+                  <input type="checkbox" name="r{{ row.pk }}-term_{{ dg.attr_type }}" value="{{ term.id }}" data-dict-code="{{ term.code }}" {% if term.checked %}checked{% endif %}> {{ term.name }}
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+
+          <div style="margin:10px 0" data-tag-box="{{ row.pk }}">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px">
+              <span class="lbl" style="margin:0">标签与推荐（仅可选已有标签；缺失请先到 <a href="{% url 'review-tags' %}" target="_blank" rel="noopener">标签库</a> 添加）</span>
+              <button type="button" class="ghost" onclick="refreshTagPools()">刷新标签列表</button>
+            </div>
+            <div class="chip-group" id="tag-pool-{{ row.pk }}" data-selected-tags="{{ ctx.selected_tags_json }}" data-selected-rec-tags="{{ ctx.selected_rec_tags_json }}"></div>
+          </div>
+
+          <div style="margin:10px 0">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px">
+              <span class="lbl" style="margin:0">额外参数（键值对，可留空或删改）</span>
+              <button type="button" class="ghost" onclick="addExtraRow({{ row.pk }})">+ 添加参数</button>
+            </div>
+            <div id="extra-box-{{ row.pk }}">
+              {% for ep in ctx.extra_params %}
+              <div class="row" style="margin-bottom:6px">
+                <input type="text" name="r{{ row.pk }}-extra_label" value="{{ ep.label }}" placeholder="参数名" style="flex:1">
+                <input type="text" name="r{{ row.pk }}-extra_value" value="{{ ep.value }}" placeholder="参数值" style="flex:2">
+                <button type="button" class="ghost" onclick="this.parentElement.remove()">删</button>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px">
+              <span class="lbl" style="margin:0">尺寸表（单位：毫米 mm，整数）</span>
+              <button type="button" class="ghost" onclick="toggleAllMetrics({{ row.pk }}, this)">展开全部 24 项</button>
+            </div>
+            <table id="metrics-table-{{ row.pk }}">
+              <thead><tr><th style="width:30%">测量项</th><th style="width:28%">数值 (mm)</th><th>备注（如 0.1mm 精度说明）</th></tr></thead>
+              <tbody>
+              {% for mr in ctx.metric_rows %}
+                <tr class="metric-row {% if not mr.value_mm and not mr.note %}extra-metric hidden{% endif %}">
+                  <td>{{ mr.label }}</td>
+                  <td><input type="number" min="0" name="r{{ row.pk }}-m_{{ mr.code }}" value="{{ mr.value_mm }}" placeholder="mm"></td>
+                  <td><input type="text" name="r{{ row.pk }}-mn_{{ mr.code }}" value="{{ mr.note }}" placeholder="备注"></td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    {% else %}
+      <p>该记录已确认处理：<strong>{{ row.get_decision_display }}</strong></p>
+    {% endif %}
+    </section>
+  </div>
+</article>
+{% endfor %}
+
+<section class="panel">
+  <h2>第 2 步：归属到哪个品牌 / 企划 / 人偶？</h2>
+  <p class="muted">如果上面只选了「独立部件」或「废数据」，这里可以全留空。选择已有企划/人偶会自动回填所属品牌、企划及原名称，并可直接修改名称或所属关系。</p>
+  <div class="grid-3">
+    <div id="brand-box">
+      <h4>品牌</h4>
+      <label class="lbl">选择已有品牌</label>{{ form.brand }}{{ form.brand.errors }}
+      <label class="lbl" style="margin-top:8px">修改选中品牌名称</label>{{ form.brand_rename }}{{ form.brand_rename.errors }}
+      <label class="lbl" style="margin-top:8px">或新建品牌</label>{{ form.new_brand }}{{ form.new_brand.errors }}
+    </div>
+    <div id="project-box">
+      <h4>企划</h4>
+      <label class="lbl">选择已有企划</label>{{ form.project }}{{ form.project.errors }}
+      <label class="lbl" style="margin-top:8px">修改选中企划名称</label>{{ form.project_rename }}{{ form.project_rename.errors }}
+      <label class="lbl" style="margin-top:8px">或新建企划</label>{{ form.new_project }}{{ form.new_project.errors }}
+      <p class="muted" id="project-brand-hint"></p>
+      <div style="margin-top:8px">
+        <div class="row" style="justify-content:space-between;margin-bottom:4px">
+          <span class="lbl" style="margin:0;font-size:.86rem">企划标签与推荐</span>
+          <button type="button" class="ghost" onclick="refreshTagPools()" style="padding:2px 8px;font-size:.8rem">刷新</button>
+        </div>
+        <div class="chip-group" id="project-tag-pool"></div>
+      </div>
+    </div>
+    <div id="doll-box">
+      <h4>人偶（整娃）</h4>
+      <label class="lbl">选择已有人偶</label>{{ form.doll }}{{ form.doll.errors }}
+      <label class="lbl" style="margin-top:8px">修改选中人偶名称</label>{{ form.doll_rename }}{{ form.doll_rename.errors }}
+      <label class="lbl" style="margin-top:8px">或新建人偶</label>{{ form.new_doll }}{{ form.new_doll.errors }}
+      <p class="muted" id="doll-project-hint"></p>
+      <div style="margin-top:8px">
+        <div class="row" style="justify-content:space-between;margin-bottom:4px">
+          <span class="lbl" style="margin:0;font-size:.86rem">人偶标签与推荐</span>
+          <button type="button" class="ghost" onclick="refreshTagPools()" style="padding:2px 8px;font-size:.8rem">刷新</button>
+        </div>
+        <div class="chip-group" id="doll-tag-pool"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="new-doll-meta" class="panel hidden" style="background:#f8fafc;margin-top:12px">
+    <h4 style="margin-top:0">新建人偶的补充信息（可选）</h4>
+    <div class="grid-2">
+      <div><label class="lbl">人偶介绍</label>{{ form.doll_description }}</div>
+      <div>
+        <label class="chip" style="margin-bottom:8px">{{ form.doll_is_extra }} 是否额外款（满赠/隐藏/特典等）</label>
+        <label class="lbl">特殊款说明</label>{{ form.doll_extra_type }}
+        <div class="grid-2" style="margin-top:8px">
+          <div><label class="lbl">是否隐藏款</label>{{ form.doll_is_secret }}</div>
+          <div><label class="lbl">是否吊卡</label>{{ form.doll_is_carded }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:12px">
+    <label class="lbl">校对备注（记录操作原因，留档备查）</label>{{ form.rationale }}
+  </div>
+</section>
+
+{% if error %}<div class="box-err" role="alert">{{ error }}</div>{% endif %}
+
+{% if preview %}
+<section class="box-ok">
+  <h2 style="margin-top:0">第 3 步：确认即将入库的改动</h2>
+  <ul>
+    {% if targets.new_brand %}<li>新建品牌：<strong>{{ targets.new_brand }}</strong></li>{% endif %}
+    {% if targets.brand %}<li>使用已有品牌：<strong>{{ targets.brand }}</strong></li>{% endif %}
+    {% if targets.new_project %}<li>新建企划：<strong>{{ targets.new_project }}</strong></li>{% endif %}
+    {% if targets.project %}<li>使用已有企划：<strong>{{ targets.project }}</strong></li>{% endif %}
+    {% if targets.new_doll %}<li>新建人偶：<strong>{{ targets.new_doll }}</strong></li>{% endif %}
+    {% if targets.doll %}<li>使用已有人偶：<strong>{{ targets.doll }}</strong></li>{% endif %}
+    {% for row, choice, label, extras in preview %}
+      <li>旧记录 #{{ row.source.old_id }} → <strong>{{ label }}</strong>
+      {% if choice.decision in 'part,doll,project,independent' %}：{{ choice.name }}（{{ choice.part_type.name }}）{% endif %}
+      {% if extras.measurements %} · 含 {{ extras.measurements|length }} 项尺寸{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="muted">核对无误后点击下方绿色按钮正式入库；如果改了上面表单，请重新点击「预览改动」。</p>
+  <input type="hidden" name="preview_token" value="{{ preview_token }}">
+  <button type="submit" class="commit" name="stage" value="commit">确认入库</button>
+</section>
+{% endif %}
+
+<div class="panel row">
+  <button type="submit" name="stage" value="preview">预览改动</button>
+  <span class="muted">系统会先列出改动清单，确认后才会写入正式目录。</span>
+</div>
+</form>
+
+{% for commit in commits %}
+<details class="panel">
+  <summary style="cursor:pointer">历史入库记录 · {{ commit.created_at }} · {{ commit.actor|default:'已删除用户' }}</summary>
+  {% if commit.changes.rationale %}<p>备注：{{ commit.changes.rationale }}</p>{% endif %}
+  <ul>{% for item in commit.changes.actions %}<li>{{ item.action }} / {{ item.type }} #{{ item.id }} {% if item.after %}{{ item.before.name }} → {{ item.after.name }}{% else %}{{ item.name }}{% endif %}</li>{% endfor %}</ul>
+</details>
+{% endfor %}
+
+<script>
+const BRANDS_META = {{ brands_meta|safe }};
+const PROJECTS_META = {{ projects_meta|safe }};
+const DOLLS_META = {{ dolls_meta|safe }};
+const PROJECTS_TAGS = {{ projects_tags_json|safe }};
+const DOLLS_TAGS = {{ dolls_tags_json|safe }};
+const TARGET_TAGS = {{ target_tags_json|safe }};
+let TAGS_BY_TYPE = {{ tags_by_type_json|safe }};
+const TAGS_JSON_URL = "{% url 'review-tags' %}?format=json";
+
+function addExtraRow(rowId) {
+  const box = document.getElementById('extra-box-' + rowId);
+  const div = document.createElement('div');
+  div.className = 'row';
+  div.style.marginBottom = '6px';
+  div.innerHTML = `<input type="text" name="r${rowId}-extra_label" placeholder="参数名" style="flex:1">
+    <input type="text" name="r${rowId}-extra_value" placeholder="参数值" style="flex:2">
+    <button type="button" class="ghost" onclick="this.parentElement.remove()">删</button>`;
+  box.appendChild(div);
+}
+
+function toggleAllMetrics(rowId, btn) {
+  const rows = document.querySelectorAll('#metrics-table-' + rowId + ' .extra-metric');
+  const hidden = Array.from(rows).some(r => r.classList.contains('hidden'));
+  rows.forEach(r => r.classList.toggle('hidden', !hidden));
+  btn.textContent = hidden ? '收起未填项' : '展开全部 24 项';
+}
+
+function decisionValue(rowId) {
+  const checked = document.querySelector(`input[name="r${rowId}-decision"]:checked`);
+  return checked ? checked.value : 'pending';
+}
+
+function renderTagCheckboxes(pool, items, tagName, recName, selectedTags, selectedRecTags) {
+  if (!pool) return;
+  if (!items.length) { pool.innerHTML = '<span class="muted">暂无可选标签，请先到标签库添加</span>'; return; }
+  const selSet = new Set((selectedTags || []).map(String));
+  const recSet = new Set((selectedRecTags || []).map(String));
+  pool.innerHTML = items.map(t => `<span class="chip">
+    <label><input type="checkbox" name="${tagName}" value="${t.id}" ${selSet.has(String(t.id)) || recSet.has(String(t.id)) ? 'checked' : ''}> ${t.name} (${t.category})</label>
+    <label style="margin-left:4px;font-size:.8em;color:#64748b"><input type="checkbox" name="${recName}" value="${t.id}" ${recSet.has(String(t.id)) ? 'checked' : ''}> 推</label>
+  </span>`).join('');
+  pool.querySelectorAll('.chip').forEach(chip => {
+    const tcb = chip.querySelector(`input[name="${tagName}"]`);
+    const rcb = chip.querySelector(`input[name="${recName}"]`);
+    if (!tcb || !rcb) return;
+    rcb.addEventListener('change', () => { if (rcb.checked) tcb.checked = true; });
+    tcb.addEventListener('change', () => { if (!tcb.checked) rcb.checked = false; });
+  });
+}
+
+function currentCheckedIds(pool, name) {
+  return pool ? Array.from(pool.querySelectorAll(`input[name="${name}"]:checked`)).map(x => Number(x.value)) : [];
+}
+
+function renderTagPool(rowId, targetType, forcePreserve) {
+  const pool = document.getElementById('tag-pool-' + rowId);
+  if (!pool) return;
+  const tagName = `r${rowId}-tags`;
+  const recName = `r${rowId}-rec_tags`;
+  const sel = forcePreserve ? currentCheckedIds(pool, tagName) : JSON.parse(pool.dataset.selectedTags || '[]');
+  const rec = forcePreserve ? currentCheckedIds(pool, recName) : JSON.parse(pool.dataset.selectedRecTags || '[]');
+  renderTagCheckboxes(pool, TAGS_BY_TYPE[targetType] || [], tagName, recName, sel, rec);
+}
+
+function renderTargetTagPools(forcePreserve, ev) {
+  const projSel = document.getElementById('id_project');
+  const dollSel = document.getElementById('id_doll');
+  const projPool = document.getElementById('project-tag-pool');
+  const dollPool = document.getElementById('doll-tag-pool');
+  let pSel = TARGET_TAGS.project.tag_ids, pRec = TARGET_TAGS.project.rec_tag_ids;
+  let dSel = TARGET_TAGS.doll.tag_ids, dRec = TARGET_TAGS.doll.rec_tag_ids;
+  if (forcePreserve) {
+    pSel = currentCheckedIds(projPool, 'project_tags');
+    pRec = currentCheckedIds(projPool, 'project_rec_tags');
+    dSel = currentCheckedIds(dollPool, 'doll_tags');
+    dRec = currentCheckedIds(dollPool, 'doll_rec_tags');
+  } else {
+    if (ev && ev.target === projSel && projSel.value && PROJECTS_TAGS[projSel.value]) {
+      pSel = PROJECTS_TAGS[projSel.value].tags; pRec = PROJECTS_TAGS[projSel.value].rec_tags;
+    }
+    if (ev && ev.target === dollSel && dollSel.value && DOLLS_TAGS[dollSel.value]) {
+      dSel = DOLLS_TAGS[dollSel.value].tags; dRec = DOLLS_TAGS[dollSel.value].rec_tags;
+    }
+  }
+  renderTagCheckboxes(projPool, TAGS_BY_TYPE.project || [], 'project_tags', 'project_rec_tags', pSel, pRec);
+  renderTagCheckboxes(dollPool, TAGS_BY_TYPE.doll || [], 'doll_tags', 'doll_rec_tags', dSel, dRec);
+}
+
+async function refreshTagPools() {
+  const res = await fetch(TAGS_JSON_URL, {cache: 'no-store'});
+  if (!res.ok) return;
+  TAGS_BY_TYPE = await res.json();
+  document.querySelectorAll('[data-row-id]').forEach(el => {
+    const id = el.dataset.rowId;
+    if (_rowTagType[id]) renderTagPool(id, _rowTagType[id], true);
+  });
+  renderTargetTagPools(true);
+}
+
+function syncRowUI(rowId) {
+  const val = decisionValue(rowId);
+  const partBox = document.querySelector(`[data-part-fields="${rowId}"]`);
+  const specBox = document.querySelector(`[data-spec-fields="${rowId}"]`);
+  if (!partBox) return;
+  partBox.classList.toggle('hidden', !['part', 'doll', 'project', 'independent'].includes(val));
+  specBox.classList.toggle('hidden', ['pending', 'evidence'].includes(val));
+  const ttype = val === 'as_project' ? 'project' : (val === 'as_doll' ? 'doll' : 'part');
+  if (poolNeedsRefresh(rowId, ttype)) renderTagPool(rowId, ttype);
+}
+
+const _rowTagType = {};
+function poolNeedsRefresh(rowId, ttype) {
+  if (_rowTagType[rowId] === ttype) return false;
+  _rowTagType[rowId] = ttype;
+  return true;
+}
+
+function syncTargetUI(ev) {
+  const brandSel = document.getElementById('id_brand');
+  const brandRename = document.getElementById('id_brand_rename');
+  const newBrand = document.getElementById('id_new_brand');
+  const projSel = document.getElementById('id_project');
+  const projRename = document.getElementById('id_project_rename');
+  const newProj = document.getElementById('id_new_project');
+  const dollSel = document.getElementById('id_doll');
+  const dollRename = document.getElementById('id_doll_rename');
+  const newDoll = document.getElementById('id_new_doll');
+  const dollMeta = document.getElementById('new-doll-meta');
+  const projHint = document.getElementById('project-brand-hint');
+  const dollHint = document.getElementById('doll-project-hint');
+
+  if (ev && ev.target === dollSel && dollSel.value && DOLLS_META[dollSel.value]) {
+    const meta = DOLLS_META[dollSel.value];
+    dollRename.value = meta.name;
+    if (meta.project_id) {
+      projSel.value = String(meta.project_id);
+      newProj.value = '';
+    }
+  }
+  if ((ev && (ev.target === projSel || ev.target === dollSel)) && projSel.value && PROJECTS_META[projSel.value]) {
+    const meta = PROJECTS_META[projSel.value];
+    projRename.value = meta.name;
+    if (meta.brand_id) {
+      brandSel.value = String(meta.brand_id);
+      newBrand.value = '';
+    }
+  }
+  if ((ev && (ev.target === brandSel || ev.target === projSel || ev.target === dollSel)) && brandSel.value && BRANDS_META[brandSel.value]) {
+    brandRename.value = BRANDS_META[brandSel.value].name;
+  }
+
+  const hasExistingDoll = Boolean(dollSel.value);
+  const hasExistingProj = Boolean(projSel.value);
+  const hasExistingBrand = Boolean(brandSel.value);
+
+  dollMeta.classList.toggle('hidden', !newDoll.value.trim() || hasExistingDoll);
+  newDoll.disabled = hasExistingDoll;
+  dollRename.disabled = !hasExistingDoll;
+  if (hasExistingDoll) { newDoll.value = ''; } else { dollRename.value = ''; }
+
+  newProj.disabled = hasExistingProj;
+  projRename.disabled = !hasExistingProj;
+  if (hasExistingProj) { newProj.value = ''; } else { projRename.value = ''; }
+
+  newBrand.disabled = hasExistingBrand;
+  brandRename.disabled = !hasExistingBrand;
+  if (hasExistingBrand) { newBrand.value = ''; } else { brandRename.value = ''; }
+
+  projHint.textContent = hasExistingProj && PROJECTS_META[projSel.value]
+    ? (PROJECTS_META[projSel.value].brand_name ? '当前品牌：' + PROJECTS_META[projSel.value].brand_name : '该企划暂无品牌')
+    : '';
+  dollHint.textContent = hasExistingDoll && DOLLS_META[dollSel.value]
+    ? (DOLLS_META[dollSel.value].project_name ? '当前企划：' + DOLLS_META[dollSel.value].project_name : '该人偶暂无企划')
+    : '';
+  if (!ev || ev.target === projSel || ev.target === dollSel) {
+    renderTargetTagPools(false, ev);
+  }
+}
+
+document.querySelectorAll('[data-row-id]').forEach(el => {
+  const id = el.dataset.rowId;
+  el.querySelectorAll(`input[name="r${id}-decision"]`).forEach(r => {
+    r.addEventListener('change', () => syncRowUI(id));
+  });
+  el.querySelectorAll('[data-dict-group]').forEach(group => {
+    const boxes = Array.from(group.querySelectorAll('input[type="checkbox"]'));
+    boxes.forEach(cb => cb.addEventListener('change', () => {
+      if (!cb.checked) return;
+      const isSpecial = ['pending', 'na'].includes(cb.dataset.dictCode);
+      boxes.forEach(other => {
+        if (other === cb) return;
+        if (isSpecial || ['pending', 'na'].includes(other.dataset.dictCode)) other.checked = false;
+      });
+    }));
+  });
+  syncRowUI(id);
+});
+['id_brand','id_new_brand','id_project','id_new_project','id_doll','id_new_doll'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', syncTargetUI), el.addEventListener('change', syncTargetUI);
+});
+syncTargetUI();
+</script>
 {% endblock %}

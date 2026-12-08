@@ -108,13 +108,10 @@ class WikiTests(TestCase):
         m.Doll.objects.create(project=project, name='Extra', is_extra=True)
         m.Doll.objects.create(project=project, name='Hidden', is_enabled=False)
         spec = m.EntitySpec.objects.create(target_type='project', target_id=project.pk)
-        small = m.SpecVariant.objects.create(spec=spec, name='small')
-        large = m.SpecVariant.objects.create(spec=spec, name='large')
-        m.SpecMeasurement.objects.create(variant=small, metric_code='chest', value_mm=100)
-        m.SpecMeasurement.objects.create(variant=large, metric_code='waist', value_mm=60)
+        m.SpecMeasurement.objects.create(spec=spec, metric_code='chest', value_mm=100)
         params = {'size': ['chest:95:105', 'waist:60:60']}
         self.assertEqual(self.guest.get('/api/v1/projects/', params).data['count'], 0)
-        m.SpecMeasurement.objects.create(variant=small, metric_code='waist', value_mm=60)
+        m.SpecMeasurement.objects.create(spec=spec, metric_code='waist', value_mm=60)
         self.assertEqual(self.guest.get('/api/v1/projects/', params).data['count'], 1)
         target = {'target_type': 'project', 'target_id': project.pk}
         for expected in (201, 200):

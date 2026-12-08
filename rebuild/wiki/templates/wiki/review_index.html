@@ -1,6 +1,44 @@
-{% extends 'wiki/review_base.html' %}{% block content %}
-<h1>从旧部件找人偶</h1><p>旧记录共 {{ total_rows }} 条，待确认 {{ pending_rows }} 条。分组是候选，不代表同一人偶或企划。</p>
-<form method="get" class="panel row"><input name="q" value="{{ q }}" placeholder="搜索旧 ID、标签、款名或原文"><select name="state"><option value="pending" {% if state == 'pending' %}selected{% endif %}>待确认</option><option value="done" {% if state == 'done' %}selected{% endif %}>已处理</option><option value="all" {% if state == 'all' %}selected{% endif %}>全部</option></select><button>筛选</button></form>
-<div class="panel"><table><thead><tr><th>候选组</th><th>待确认 / 总数</th><th>分组依据</th></tr></thead><tbody>{% for case in page %}<tr><td><a href="{% url 'review-detail' case.pk %}">{{ case.title }}</a></td><td>{{ case.pending }} / {{ case.total }}</td><td class="muted">{{ case.rationale }}</td></tr>{% empty %}<tr><td colspan="3">没有符合条件的候选组。若还未初始化，见 REVIEW.md。</td></tr>{% endfor %}</tbody></table></div>
-<p class="row">{% if page.has_previous %}<a href="?q={{ q|urlencode }}&state={{ state|urlencode }}&page={{ page.previous_page_number }}">上一页</a>{% endif %} 第 {{ page.number }} / {{ page.paginator.num_pages }} 页 {% if page.has_next %}<a href="?q={{ q|urlencode }}&state={{ state|urlencode }}&page={{ page.next_page_number }}">下一页</a>{% endif %}</p>
+{% extends 'wiki/review_base.html' %}
+{% block content %}
+<h1>旧数据重录台</h1>
+<div class="box-info">
+  <strong>操作说明：</strong>旧表把「品牌、企划、人偶、部件」全混在了一起。请点进下方任意一组，对照左侧原文与图片，在右侧把它们重新归类并录入新库（可同时修改规格、尺寸和备注）。
+</div>
+<div class="panel">
+  <div class="row" style="justify-content:space-between">
+    <span>总进度：已重录 <strong>{{ done_rows }}</strong> / {{ total_rows }} 条（待处理 {{ pending_rows }} 条）</span>
+    <strong>{{ pct }}%</strong>
+  </div>
+  <div class="progress-track"><div class="progress-fill" style="width:{{ pct }}%"></div></div>
+</div>
+<form method="get" class="panel row">
+  <div style="flex:1;min-width:220px"><input type="text" name="q" value="{{ q }}" placeholder="搜索旧编号、原标签（如 甜蜜幻想）、款名（如 雪见）或原文"></div>
+  <div style="width:150px"><select name="state">
+    <option value="pending" {% if state == 'pending' %}selected{% endif %}>待处理</option>
+    <option value="done" {% if state == 'done' %}selected{% endif %}>已处理</option>
+    <option value="all" {% if state == 'all' %}selected{% endif %}>全部</option>
+  </select></div>
+  <button type="submit">筛选</button>
+</form>
+<div class="panel">
+  <table>
+    <thead><tr><th>候选组名称</th><th>待处理 / 总条数</th><th>系统线索提示</th></tr></thead>
+    <tbody>
+    {% for case in page %}
+      <tr>
+        <td><a href="{% url 'review-detail' case.pk %}"><strong>{{ case.title }}</strong></a></td>
+        <td>{% if case.pending == 0 %}<span class="badge ok">已完成 ({{ case.total }})</span>{% else %}<span class="badge warn">待处理 {{ case.pending }} / {{ case.total }}</span>{% endif %}</td>
+        <td class="muted">{{ case.rationale }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="3">没有符合条件的候选组。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="row">
+  {% if page.has_previous %}<a class="btn ghost" href="?q={{ q|urlencode }}&state={{ state|urlencode }}&page={{ page.previous_page_number }}">上一页</a>{% endif %}
+  <span class="muted">第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
+  {% if page.has_next %}<a class="btn ghost" href="?q={{ q|urlencode }}&state={{ state|urlencode }}&page={{ page.next_page_number }}">下一页</a>{% endif %}
+</p>
 {% endblock %}

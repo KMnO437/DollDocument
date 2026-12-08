@@ -2,6 +2,8 @@ import re
 import unicodedata
 from collections import defaultdict
 
+from django.core.exceptions import ValidationError
+
 from . import models as m
 
 
@@ -20,6 +22,59 @@ KIND_HINTS = {
     'sculpted': '建模头记录不是整娃；旧款名可用于寻找候选人偶。',
     'face': '面妆来源可能以整娃为标题；判断是否应保留单独头部部件。',
 }
+KIND_LABELS = {
+    'body': '素体',
+    'special': '特体',
+    'skin': '特殊肤色',
+    'rooted': '植发头',
+    'sculpted': '建模头',
+    'face': '面妆',
+}
+DETAIL_LABELS = [
+    ('size', '尺寸分类'),
+    ('gender', '性别'),
+    ('mechanism', '关节/结构'),
+    ('special', '特体说明'),
+    ('parts', '附带部件'),
+    ('skin', '肤色'),
+    ('type', '妆面类型'),
+    ('eye', '眼珠'),
+    ('hair', '头发'),
+    ('color', '发色'),
+    ('front', '前发'),
+    ('back', '后发'),
+    ('colorDetail', '发色补充'),
+    ('material', '材质'),
+    ('head', '头围(cm)'),
+    ('note', '旧备注'),
+]
+OLD_METRIC_LABELS = {
+    'height': '旧身高(不含头/cm)',
+    'heightWithHead': '旧含头身高(cm)',
+    'arm': '旧臂长(不含手/cm)',
+    'armWithHand': '旧臂长(含手/cm)',
+    'head': '旧头围(cm)',
+    'chest': '旧胸围(cm)',
+    'armCircumference': '旧臂围(cm)',
+}
+ATTR_LABELS = [
+    ('body_type', '体型'),
+    ('joint', '关节类型'),
+    ('body_material', '主体材质'),
+    ('hair_material', '头发材质'),
+    ('clothing_material', '服饰/配饰材质'),
+    ('eye_material', '眼珠材质'),
+    ('eye_color', '瞳色'),
+    ('hair_color', '发色'),
+]
+BOOL_FIELDS = [
+    ('open_eyes', '开眼'),
+    ('rooted_hair', '植发'),
+    ('special_body', '特体'),
+    ('makeup', '有妆'),
+    ('complex_eye_color', '复杂瞳色'),
+    ('complex_hair_color', '复杂发色'),
+]
 
 
 def normalized(value):
@@ -65,7 +120,6 @@ def prepare_review():
     m.Part.objects.filter(pk__in=old_ids).update(is_enabled=False)
     m.Project.objects.all().update(is_enabled=False)
     m.Brand.objects.all().update(is_enabled=False)
-    # The original suggestion remains in LegacyRecord.payload.source_project_id.
     m.ProjectPart.objects.filter(part_id__in=old_ids).delete()
     groups = drafts(records)
     for key, items in groups.items():
@@ -75,3 +129,141 @@ def prepare_review():
         m.ReviewRow.objects.bulk_create([m.ReviewRow(case=case, source=source, part=parts[source.old_id], hints=flags)
                                          for source, _, _, flags in items])
     return len(groups), len(records)
+
+
+def readable_source(row):
+    payload = row.source.payload or {}
+    details = payload.get('details') if isinstance(payload.get('details'), dict) else {}
+    items = []
+    for key, label in DETAIL_LABELS:
+        val = details.get(key)
+        if val in (None, '', [], '未记录'):
+            continue
+        if isinstance(val, list):
+            val = '、'.join(str(x) for x in val)
+        if key == 'head' and details.get('headReference'):
+            val = f'{val}（仅系列参考，非实测）'
+        items.append((label, str(val)))
+    unmapped = []
+    metrics = details.get('metrics') if isinstance(details.get('metrics'), dict) else {}
+    for old_key, raw_val in metrics.items():
+        if isinstance(raw_val, str) and '/' in raw_val:
+            unmapped.append((old_key, OLD_METRIC_LABELS.get(old_key, old_key), str(raw_val)))
+    if details.get('head') is not None and details.get('headReference'):
+        unmapped.append(('head_ref', '旧参考头围(cm)', str(details.get('head'))))
+    return {
+        'kind_label': KIND_LABELS.get(payload.get('kind', ''), payload.get('kind', '')),
+        'detail_items': items,
+        'unmapped': unmapped,
+        'raw_note': details.get('note', '') if isinstance(details.get('note'), str) else '',
+    }
+
+
+SIZE_TO_BODY_CODE = {
+    '小六分': 'small6',
+    '标准六分': 'std6',
+    '胖六分': 'fat6',
+    '八分': 'std8',
+    '十二分': 'std12',
+    '特六': 'spe6',
+}
+
+
+def suggested_body_type_codes(row):
+    payload = row.source.payload or {}
+    details = payload.get('details') if isinstance(payload.get('details'), dict) else {}
+    raw = details.get('size')
+    if not isinstance(raw, str) or not raw.strip():
+        return []
+    codes = []
+    for part in re.split(r'[/、,，\s]+', raw.strip()):
+        code = SIZE_TO_BODY_CODE.get(part.strip())
+        if code and code not in codes:
+            codes.append(code)
+    return codes
+
+
+def suggested_extra_params(row):
+    payload = row.source.payload or {}
+    details = payload.get('details') if isinstance(payload.get('details'), dict) else {}
+    out = []
+    matched_size = bool(suggested_body_type_codes(row))
+    for key in ('size', 'gender', 'mechanism', 'special', 'parts', 'skin', 'note'):
+        if key == 'size' and matched_size:
+            continue
+        val = details.get(key)
+        if isinstance(val, str) and val.strip():
+            label = dict(DETAIL_LABELS).get(key, key)
+            out.append({'label': label, 'value': val.strip()})
+    return out
+
+
+def parse_bool_choice(raw):
+    if raw == 'true':
+        return True
+    if raw == 'false':
+        return False
+    return None
+
+
+def save_spec_and_measurements(target_type, target_id, *, spec_flags, term_ids_by_attr, extra_params,
+                                 measurements):
+    spec, _ = m.EntitySpec.objects.get_or_create(target_type=target_type, target_id=target_id)
+    changed = False
+    for field, _ in BOOL_FIELDS:
+        val = spec_flags.get(field)
+        if val in m.SpecStatus.values and getattr(spec, field) != val:
+            setattr(spec, field, val)
+            changed = True
+    if extra_params:
+        existing = {(x['label'], x['value']) for x in spec.extra_params if isinstance(x, dict) and 'label' in x and 'value' in x}
+        merged = list(spec.extra_params)
+        for item in extra_params:
+            pair = (item['label'], item['value'])
+            if pair not in existing:
+                merged.append(item)
+                existing.add(pair)
+        spec.extra_params = merged
+        changed = True
+    if changed:
+        spec.full_clean()
+        spec.save()
+
+    for attr_type, term_ids in term_ids_by_attr.items():
+        if not term_ids:
+            continue
+        for tid in term_ids:
+            term = m.DictEntry.objects.filter(pk=tid, dict_type=m.ATTR_TYPES[attr_type]).first()
+            if not term:
+                raise ValidationError(f'无效的字典选项 #{tid}')
+            m.SpecTerm.objects.get_or_create(spec=spec, attr_type=attr_type, term=term)
+
+    if measurements:
+        if target_type == 'part':
+            for code, (val_mm, note) in measurements.items():
+                m.PartMeasurement.objects.update_or_create(
+                    part_id=target_id, metric_code=code,
+                    defaults={'value_mm': val_mm, 'note': note},
+                )
+        else:
+            for code, (val_mm, note) in measurements.items():
+                m.SpecMeasurement.objects.update_or_create(
+                    spec=spec, metric_code=code,
+                    defaults={'value_mm': val_mm, 'note': note},
+                )
+
+
+def save_entity_tags(target_type, target_id, *, tag_ids, recommended_tag_ids):
+    rec_set = set(recommended_tag_ids)
+    selected = set(tag_ids) | rec_set
+    for tid in selected:
+        tag = m.Tag.objects.filter(pk=tid, target_type=target_type).first()
+        if not tag:
+            raise ValidationError(f'无效的标签 #{tid}（不适用于 {target_type}）')
+        link, created = m.EntityTag.objects.get_or_create(
+            target_type=target_type, target_id=target_id, tag=tag,
+            defaults={'is_recommended': tid in rec_set},
+        )
+        if not created and link.is_recommended != (tid in rec_set):
+            link.is_recommended = (tid in rec_set)
+            link.save(update_fields=['is_recommended'])

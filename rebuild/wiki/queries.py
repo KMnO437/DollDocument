@@ -42,11 +42,11 @@ def matches_metrics(qs, model, raw):
             qs = qs.filter(Exists(m.PartMeasurement.objects.filter(
                 part_id=OuterRef('pk'), metric_code=metric, value_mm__range=(low, high))))
         return qs
-    variants = m.SpecVariant.objects.filter(spec__target_type=model._meta.model_name, spec__target_id=OuterRef('pk'))
+    specs = m.EntitySpec.objects.filter(target_type=model._meta.model_name, target_id=OuterRef('pk'))
     for metric, low, high in conditions:
-        variants = variants.filter(Exists(m.SpecMeasurement.objects.filter(
-            variant_id=OuterRef('pk'), metric_code=metric, value_mm__range=(low, high))))
-    return qs.filter(Exists(variants))
+        specs = specs.filter(Exists(m.SpecMeasurement.objects.filter(
+            spec_id=OuterRef('pk'), metric_code=metric, value_mm__range=(low, high))))
+    return qs.filter(Exists(specs))
 
 
 def parts_of(target_type, target_id):
@@ -82,8 +82,7 @@ def specification(kind, pk):
     out['terms'] = [{'attribute': x.attr_type, **term_data(x.term)}
                     for x in spec.terms.select_related('term').order_by('attr_type', 'term__sort_order', 'id')]
     if kind != 'part':
-        out['variants'] = [{'id': x.pk, 'name': x.name, 'measurements': measurements(x)}
-                           for x in spec.variants.order_by('pk').prefetch_related('measurements')]
+        out['measurements'] = measurements(spec)
     return out
 
 

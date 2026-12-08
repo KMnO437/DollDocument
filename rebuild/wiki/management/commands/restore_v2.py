@@ -20,8 +20,10 @@ from wiki.storage import ObjectStore, cleanup, save_image
 
 PART_TYPES = {'body': 'body', 'special': 'body', 'skin': 'body', 'rooted': 'head', 'sculpted': 'head', 'face': 'head'}
 METRIC_MAP = {
-    'heightWithHead': 'height_with_head', 'head': 'head_circumference', 'neck': 'neck_circumference',
+    'height': 'height_without_head', 'heightWithHead': 'height_with_head',
+    'head': 'head_circumference', 'neck': 'neck_circumference',
     'neckWidth': 'neck_width', 'shoulder': 'shoulder_width', 'hand': 'hand_length', 'wrist': 'wrist',
+    'arm': 'arm_without_hand', 'armWithHand': 'arm_with_hand',
     'armCircumference': 'arm_circumference', 'chest': 'chest', 'waist': 'waist', 'hip': 'hip',
     'thighCircumference': 'thigh_circumference', 'calfCircumference': 'calf_circumference',
     'leg': 'leg_length', 'thighLength': 'thigh_length', 'calfLength': 'calf_length',
@@ -47,7 +49,7 @@ def timestamp(value):
 
 def ensure_empty():
     entities = (get_user_model(), Group, m.Profile, *m.FAVORITABLE.values(), m.Image, m.LegacyRecord,
-                m.LegacyIdentifier, m.WarehouseItem, m.EntitySpec, m.Tag)
+                m.LegacyIdentifier, m.WarehouseItem, m.EntitySpec, m.EntityTag)
     if any(model.objects.exists() for model in entities):
         raise CommandError('Restore requires a newly migrated target with no users, groups, media or business data.')
 
@@ -135,11 +137,11 @@ class Restore:
                 raise ValueError('Malformed v2 part details.')
             spec = {'target_type': 'part', 'target_id': pk}
             if kind == 'special':
-                spec['special_body'] = True
+                spec['special_body'] = m.SpecStatus.YES
             if kind == 'rooted':
-                spec['rooted_hair'] = True
+                spec['rooted_hair'] = m.SpecStatus.YES
             if kind == 'face' and details.get('type') in ('印妆', '开眼'):
-                spec['makeup' if details['type'] == '印妆' else 'open_eyes'] = True
+                spec['makeup' if details['type'] == '印妆' else 'open_eyes'] = m.SpecStatus.YES
             if len(spec) > 2:
                 m.EntitySpec.objects.create(**spec)
             readings = dict(details.get('metrics', {}))

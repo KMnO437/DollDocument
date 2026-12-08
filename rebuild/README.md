@@ -57,6 +57,13 @@ Linux/macOS 把环境变量设置改成 `export WIKI_DEBUG=1`。开发数据库�
 - `WIKI_SECRET_KEY`：长随机密钥。`WIKI_ALLOWED_HOSTS`：逗号分隔的域名；生产不打开 `WIKI_DEBUG`。
 - `WIKI_STATE_DIR`：预先创建、独立于代码的可写状态目录，存放 SQLite 和 `collectstatic` 输出。
 - `WIKI_S3_BUCKET`：私有桶；`WIKI_S3_REGION` 和 `WIKI_S3_ENDPOINT` 按供应商配置。Boto3 使用标准 AWS 凭据链；只授予该环境所需的对象读写和恢复清理权限。图库由应用读取并返回，不直接公开桶。
+
+## 给 AI 协作者的约定
+
+- 需求唯一权威来源是仓库根目录的 `docs/DBDoc.md`；修改表结构或接口时需同步更新该文档与迁移。
+- 规格客观特征使用非空枚举（`pending / yes / no / na / other`），规格字典属性内置 `pending`（待补充）和 `na`（不可用）选项，不另设 `NULL` 或独立状态表。
+- 人偶/企划尺寸直接关联 `EntitySpec -> SpecMeasurement`，不再使用 `SpecVariant`；多版本素体/替换件作为独立 `Part` 录入并通过 `parts.related_part_ids` 关联。
+- 实体页面不允许自定义标签；所有标签分类和标签均在 `/review/tags/`（或 `/admin/`）的标签库统一维护，实体录入时只选择已有标签并可标记推荐。
 - 使用生产 WSGI 服务挂载 `dollwiki.wsgi:application`，执行 `python manage.py collectstatic`。若由反向代理终止 HTTPS，仅在代理会覆盖客户端的 `X-Forwarded-Proto` 时启用 `WIKI_TRUST_PROXY_HTTPS=1`；按需用 `WIKI_CSRF_TRUSTED_ORIGINS` 设置空格分隔的 HTTPS 来源。
 - 必须**同时备份 SQLite 与对象桶**（最好启用版本控制），并抽查恢复。替换或删除引用不会立即物理清除对象；如要清理孤立图片，先做引用核对与备份。发布前应使用独立桶/前缀演练上传、读取、回滚和私有图片鉴权；应用不提供生产部署或切流脚本。
 
