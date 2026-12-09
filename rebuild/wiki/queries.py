@@ -1,3 +1,5 @@
+from decimal import Decimal, InvalidOperation
+
 from django.db.models import Exists, OuterRef, Q, Subquery
 from rest_framework.exceptions import ValidationError
 
@@ -22,6 +24,22 @@ def visible(model, user=None):
     return qs
 
 
+def parse_mm_to_tenth(raw):
+    try:
+        d = Decimal(raw.strip())
+    except InvalidOperation as exc:
+        raise ValueError from exc
+    if not d.is_finite() or d < 0:
+        raise ValueError
+    scaled = d * 10
+    if scaled != scaled.to_integral_value():
+        raise ValueError
+    val = int(scaled)
+    if not 0 <= val <= 2147483647:
+        raise ValueError
+    return val
+
+
 def matches_metrics(qs, model, raw):
     if not raw:
         return qs
@@ -31,21 +49,22 @@ def matches_metrics(qs, model, raw):
     for expression in raw:
         try:
             metric, low, high = expression.split(':')
-            low, high = int(low) if low else 0, int(high) if high else 2147483647
+            low = parse_mm_to_tenth(low) if low else 0
+            high = parse_mm_to_tenth(high) if high else 2147483647
             if metric not in m.METRICS or not 0 <= low <= high <= 2147483647:
                 raise ValueError
         except ValueError as exc:
-            raise ValidationError({'size': 'Use metric:min:max (integer mm; either bound may be empty).'}) from exc
+            raise ValidationError({'size': 'Use metric:min:max (mm, up to 0.1mm precision; either bound may be empty).'}) from exc
         conditions.append((metric, low, high))
     if model is m.Part:
         for metric, low, high in conditions:
             qs = qs.filter(Exists(m.PartMeasurement.objects.filter(
-                part_id=OuterRef('pk'), metric_code=metric, value_mm__range=(low, high))))
+                part_id=OuterRef('pk'), metric_code=metric, value_tenth_mm__range=(low, high))))
         return qs
     specs = m.EntitySpec.objects.filter(target_type=model._meta.model_name, target_id=OuterRef('pk'))
     for metric, low, high in conditions:
         specs = specs.filter(Exists(m.SpecMeasurement.objects.filter(
-            spec_id=OuterRef('pk'), metric_code=metric, value_mm__range=(low, high))))
+            spec_id=OuterRef('pk'), metric_code=metric, value_tenth_mm__range=(low, high))))
     return qs.filter(Exists(specs))
 
 
@@ -87,7 +106,7 @@ def specification(kind, pk):
 
 
 def measurements(obj):
-    return sorted([{'metric_code': x.metric_code, 'value_mm': x.value_mm, 'note': x.note}
+    return sorted([{'metric_code': x.metric_code, 'value_mm': x.api_value_mm(), 'note': x.note}
                    for x in obj.measurements.all()], key=lambda x: x['metric_code'])
 
 

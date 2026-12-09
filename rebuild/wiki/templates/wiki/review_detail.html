@@ -150,16 +150,16 @@
 
           <div style="margin-top:10px">
             <div class="row" style="justify-content:space-between;margin-bottom:6px">
-              <span class="lbl" style="margin:0">尺寸表（单位：毫米 mm，整数）</span>
+              <span class="lbl" style="margin:0">尺寸表（单位：毫米 mm，精确到 0.1mm）</span>
               <button type="button" class="ghost" onclick="toggleAllMetrics({{ row.pk }}, this)">展开全部 24 项</button>
             </div>
             <table id="metrics-table-{{ row.pk }}">
-              <thead><tr><th style="width:30%">测量项</th><th style="width:28%">数值 (mm)</th><th>备注（如 0.1mm 精度说明）</th></tr></thead>
+              <thead><tr><th style="width:30%">测量项</th><th style="width:28%">数值 (mm)</th><th>备注</th></tr></thead>
               <tbody>
               {% for mr in ctx.metric_rows %}
                 <tr class="metric-row {% if not mr.value_mm and not mr.note %}extra-metric hidden{% endif %}">
                   <td>{{ mr.label }}</td>
-                  <td><input type="number" min="0" name="r{{ row.pk }}-m_{{ mr.code }}" value="{{ mr.value_mm }}" placeholder="mm"></td>
+                  <td><input type="number" min="0" step="0.1" name="r{{ row.pk }}-m_{{ mr.code }}" value="{{ mr.value_mm }}" placeholder="mm (如 71 或 45.5)"></td>
                   <td><input type="text" name="r{{ row.pk }}-mn_{{ mr.code }}" value="{{ mr.note }}" placeholder="备注"></td>
                 </tr>
               {% endfor %}
@@ -284,6 +284,8 @@ const DOLLS_TAGS = {{ dolls_tags_json|safe }};
 const TARGET_TAGS = {{ target_tags_json|safe }};
 let TAGS_BY_TYPE = {{ tags_by_type_json|safe }};
 const TAGS_JSON_URL = "{% url 'review-tags' %}?format=json";
+const PART_TYPE_CODES = {{ part_type_codes_json|safe }};
+const AUTO_NA_RULES = {{ auto_na_rules_json|safe }};
 
 function addExtraRow(rowId) {
   const box = document.getElementById('extra-box-' + rowId);
@@ -375,6 +377,62 @@ async function refreshTagPools() {
   renderTargetTagPools(true);
 }
 
+function applyAutoNa(rowId) {
+  const rowEl = document.querySelector(`[data-row-id="${rowId}"]`);
+  if (!rowEl) return;
+
+  rowEl.querySelectorAll('select[data-auto-na="1"]').forEach(sel => {
+    if (sel.value === 'na') sel.value = 'pending';
+    delete sel.dataset.autoNa;
+  });
+  rowEl.querySelectorAll('[data-dict-group][data-auto-na="1"]').forEach(group => {
+    const naBox = group.querySelector('input[data-dict-code="na"]');
+    const pendingBox = group.querySelector('input[data-dict-code="pending"]');
+    if (naBox && naBox.checked && pendingBox) {
+      naBox.checked = false;
+      pendingBox.checked = true;
+    }
+    delete group.dataset.autoNa;
+  });
+
+  const decision = decisionValue(rowId);
+  let rule = null;
+  if (decision === 'as_project') {
+    rule = AUTO_NA_RULES.as_project;
+  } else if (decision === 'as_doll') {
+    rule = AUTO_NA_RULES.as_doll;
+  } else if (['part', 'doll', 'project', 'independent'].includes(decision)) {
+    const ptSel = document.getElementById(`id_r${rowId}-part_type`);
+    const ptCode = ptSel ? PART_TYPE_CODES[ptSel.value] : '';
+    rule = (AUTO_NA_RULES.part_by_type && AUTO_NA_RULES.part_by_type[ptCode]) || null;
+  }
+  if (!rule) return;
+
+  (rule.bools || []).forEach(field => {
+    const sel = rowEl.querySelector(`select[name="r${rowId}-${field}"]`);
+    if (sel && sel.value === 'pending') {
+      sel.value = 'na';
+      sel.dataset.autoNa = '1';
+    }
+  });
+
+  (rule.attrs || []).forEach(attr => {
+    const group = rowEl.querySelector(`[data-dict-group="r${rowId}-${attr}"]`);
+    if (!group) return;
+    const checked = Array.from(group.querySelectorAll('input[type="checkbox"]:checked'));
+    const onlyPendingOrEmpty = checked.length === 0 || (checked.length === 1 && checked[0].dataset.dictCode === 'pending');
+    if (onlyPendingOrEmpty) {
+      const pendingBox = group.querySelector('input[data-dict-code="pending"]');
+      const naBox = group.querySelector('input[data-dict-code="na"]');
+      if (naBox) {
+        if (pendingBox) pendingBox.checked = false;
+        naBox.checked = true;
+        group.dataset.autoNa = '1';
+      }
+    }
+  });
+}
+
 function syncRowUI(rowId) {
   const val = decisionValue(rowId);
   const partBox = document.querySelector(`[data-part-fields="${rowId}"]`);
@@ -384,6 +442,7 @@ function syncRowUI(rowId) {
   specBox.classList.toggle('hidden', ['pending', 'evidence'].includes(val));
   const ttype = val === 'as_project' ? 'project' : (val === 'as_doll' ? 'doll' : 'part');
   if (poolNeedsRefresh(rowId, ttype)) renderTagPool(rowId, ttype);
+  applyAutoNa(rowId);
 }
 
 const _rowTagType = {};
@@ -460,9 +519,15 @@ document.querySelectorAll('[data-row-id]').forEach(el => {
   el.querySelectorAll(`input[name="r${id}-decision"]`).forEach(r => {
     r.addEventListener('change', () => syncRowUI(id));
   });
+  const ptSel = document.getElementById(`id_r${id}-part_type`);
+  if (ptSel) ptSel.addEventListener('change', () => applyAutoNa(id));
+  el.querySelectorAll('select').forEach(sel => {
+    sel.addEventListener('change', () => { delete sel.dataset.autoNa; });
+  });
   el.querySelectorAll('[data-dict-group]').forEach(group => {
     const boxes = Array.from(group.querySelectorAll('input[type="checkbox"]'));
     boxes.forEach(cb => cb.addEventListener('change', () => {
+      delete group.dataset.autoNa;
       if (!cb.checked) return;
       const isSpecial = ['pending', 'na'].includes(cb.dataset.dictCode);
       boxes.forEach(other => {

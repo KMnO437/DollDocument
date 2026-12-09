@@ -278,12 +278,22 @@ METRICS = dict(zip(
 
 class Measurement(models.Model):
     metric_code = models.CharField(max_length=32, choices=list(METRICS.items()))
-    value_mm = models.PositiveIntegerField()
+    value_tenth_mm = models.PositiveIntegerField()
     note = models.TextField(blank=True)
+
+    def format_mm(self):
+        if self.value_tenth_mm % 10 == 0:
+            return str(self.value_tenth_mm // 10)
+        return f'{self.value_tenth_mm / 10:.1f}'
+
+    def api_value_mm(self):
+        if self.value_tenth_mm % 10 == 0:
+            return self.value_tenth_mm // 10
+        return round(self.value_tenth_mm / 10, 1)
 
     class Meta:
         abstract = True
-        indexes = [models.Index(fields=['metric_code', 'value_mm'], name='%(class)s_range')]
+        indexes = [models.Index(fields=['metric_code', 'value_tenth_mm'], name='%(class)s_range')]
 
 
 class PartMeasurement(Measurement):

@@ -61,7 +61,7 @@
 
 #### 2. 尺寸记录
 
-尺寸统一以 **毫米 (`mm`)** 为单位（整数存储，如有 `0.1 mm` 等更精细的区分可在备注中说明），所有测量项目均允许留空。
+尺寸统一以 **毫米 (`mm`)** 为单位展示与录入（整数显示整数，有小数显示一位小数），数据库以 `0.1 mm` 为精度单位整数存储（`value_tenth_mm`），所有测量项目均允许留空。
 
 - **部件尺寸 (`part_measurements`)**：直接关联部件，记录测量项目与数值。
 - **人偶 / 企划尺寸 (`spec_measurements`)**：直接关联 `entity_specs`，记录人偶或企划的直属测量项目与数值。多版本部件（如兽脚、兽掌、平胸/大胸素体等）作为独立部件录入并通过 `parts.related_part_ids` 互相关联，不再使用单独的尺寸版本表。
@@ -86,7 +86,7 @@
 - **颜色**：红、金、绿、蓝、紫、粉、黑、白、棕、其他
 - **部件类型**：眼珠、头发、手型、素体、头部、服饰、装备、道具、其他
 - **主体材质**：PVC、ABS、树脂、硅胶、软胶、其他
-- **头发材质**：高温丝、牛奶丝、蛋白丝、其他
+- **头发材质**：高温丝、牛奶丝、蛋白丝、建模头、其他
 - **服饰／配饰材质**：布料、毛绒、皮革、金属、木材、PVC、ABS、树脂、其他
 - **眼珠材质**：玻璃、树脂、亚克力、其他
 
@@ -141,7 +141,7 @@ erDiagram
 
 4. **规格、尺寸与字典**
    - `entity_specs` 通过 `(target_type, target_id)` 唯一关联企划、人偶或部件；6 项客观特征使用非空状态枚举（`pending | yes | no | na | other`，默认 `pending`），`extra_params` 使用 `JSONField`（默认空数组 `[]`），存储 `[{"label": "...", "value": "..."}]` 键值对数组，校验每项包含非空 `label` 与 `value`。
-   - `part_measurements` 按 `(part_id, metric_code)` 唯一；`spec_measurements` 直接关联 `entity_specs`，按 `(spec_id, metric_code)` 唯一。两者均建立 `(metric_code, value_mm)` 索引以支持区间范围查询。
+   - `part_measurements` 按 `(part_id, metric_code)` 唯一；`spec_measurements` 直接关联 `entity_specs`，按 `(spec_id, metric_code)` 唯一。两者均以 `value_tenth_mm`（`0.1 mm` 整数单位）存储并建立 `(metric_code, value_tenth_mm)` 索引以支持区间范围查询。
    - `sys_dicts` 按 `(dict_type, dict_code)` 唯一，停用字典项时保留历史关联的可读性。`spec_terms` 按 `(spec_id, attr_type, dict_id)` 去重。
 
 5. **标签与收藏**

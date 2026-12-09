@@ -108,10 +108,10 @@ class WikiTests(TestCase):
         m.Doll.objects.create(project=project, name='Extra', is_extra=True)
         m.Doll.objects.create(project=project, name='Hidden', is_enabled=False)
         spec = m.EntitySpec.objects.create(target_type='project', target_id=project.pk)
-        m.SpecMeasurement.objects.create(spec=spec, metric_code='chest', value_mm=100)
-        params = {'size': ['chest:95:105', 'waist:60:60']}
+        m.SpecMeasurement.objects.create(spec=spec, metric_code='chest', value_tenth_mm=1005)
+        params = {'size': ['chest:95.5:105', 'waist:60:60']}
         self.assertEqual(self.guest.get('/api/v1/projects/', params).data['count'], 0)
-        m.SpecMeasurement.objects.create(spec=spec, metric_code='waist', value_mm=60)
+        m.SpecMeasurement.objects.create(spec=spec, metric_code='waist', value_tenth_mm=600)
         self.assertEqual(self.guest.get('/api/v1/projects/', params).data['count'], 1)
         target = {'target_type': 'project', 'target_id': project.pk}
         for expected in (201, 200):
@@ -125,6 +125,10 @@ class WikiTests(TestCase):
         detail = self.guest.get(f'/api/v1/projects/{project.pk}/').data
         self.assertEqual((detail['doll_count'], detail['extra_doll_count'], detail['favorite_count']), (1, 1, 1))
         self.assertEqual(detail['tags'][0]['score'], -1)
+        self.assertEqual(detail['spec']['measurements'], [
+            {'metric_code': 'chest', 'value_mm': 100.5, 'note': ''},
+            {'metric_code': 'waist', 'value_mm': 60, 'note': ''},
+        ])
         self.assertEqual(self.mine.delete(vote).status_code, 204)
         with self.assertRaises(IntegrityError), transaction.atomic():
             m.WarehouseItem.objects.create(user=self.owner, target_type='custom', quantity=1)

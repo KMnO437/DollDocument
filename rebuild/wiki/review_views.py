@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal, InvalidOperation
 
 from django import forms
 from django.contrib.auth.decorators import user_passes_test
@@ -16,6 +17,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from . import models as m
 from .review_logic import (
     ATTR_LABELS,
+    AUTO_NA_RULES,
     BOOL_FIELDS,
     parse_bool_choice,
     readable_source,
@@ -111,12 +113,18 @@ def parse_row_extras(post, row):
         raw_note = post.get(prefix + 'mn_' + code, '').strip()
         if raw_val:
             try:
-                val_mm = int(raw_val)
-                if not 0 <= val_mm <= 2_147_483_647:
+                d = Decimal(raw_val)
+                if not d.is_finite() or d < 0:
                     raise ValueError
-            except ValueError as exc:
-                raise ValidationError(f'记录 #{row.source.old_id} 的 {m.METRICS[code]} 必须是 0 或正整数(mm)。') from exc
-            measurements[code] = (val_mm, raw_note)
+                scaled = d * 10
+                if scaled != scaled.to_integral_value():
+                    raise ValueError
+                val_tenth_mm = int(scaled)
+                if not 0 <= val_tenth_mm <= 2_147_483_647:
+                    raise ValueError
+            except (InvalidOperation, ValueError) as exc:
+                raise ValidationError(f'记录 #{row.source.old_id} 的 {m.METRICS[code]} 必须是 0 或正数(mm，最多一位小数)。') from exc
+            measurements[code] = (val_tenth_mm, raw_note)
 
     tag_ids = [int(x) for x in post.getlist(prefix + 'tags') if x.isdecimal()]
     rec_tag_ids = [int(x) for x in post.getlist(prefix + 'rec_tags') if x.isdecimal()]
@@ -426,7 +434,7 @@ def build_row_context(row, post=None):
         if terms:
             dict_groups.append({'attr_type': attr_type, 'label': attr_label, 'terms': terms})
 
-    meas_by_code = {x.metric_code: {'value_mm': str(x.value_mm), 'note': x.note} for x in row.part.measurements.all()}
+    meas_by_code = {x.metric_code: {'value_mm': x.format_mm(), 'note': x.note} for x in row.part.measurements.all()}
     metric_rows = []
     filled_count = 0
     for code, label in m.METRICS.items():
@@ -553,6 +561,10 @@ def detail(request, pk):
             if et.is_recommended:
                 entry['rec_tags'].append(et.tag_id)
         target_tags_init = parse_target_tags(request.POST) if posted else {'project': {'tag_ids': [], 'rec_tag_ids': []}, 'doll': {'tag_ids': [], 'rec_tag_ids': []}}
+        part_type_codes = {
+            str(d.pk): d.dict_code
+            for d in m.DictEntry.objects.filter(dict_type=m.DictType.PART)
+        }
         return render(request, 'wiki/review_detail.html', {
             'case': case, 'entries': entries, 'form': form, 'preview': preview,
             'preview_token': preview_token,
@@ -563,6 +575,8 @@ def detail(request, pk):
             'projects_tags_json': json.dumps(projects_tags, ensure_ascii=False),
             'dolls_tags_json': json.dumps(dolls_tags, ensure_ascii=False),
             'target_tags_json': json.dumps(target_tags_init, ensure_ascii=False),
+            'part_type_codes_json': json.dumps(part_type_codes, ensure_ascii=False),
+            'auto_na_rules_json': json.dumps(AUTO_NA_RULES, ensure_ascii=False),
             'spec_status_choices': m.SpecStatus.choices,
         })
 

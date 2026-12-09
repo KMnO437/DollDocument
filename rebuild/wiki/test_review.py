@@ -24,7 +24,7 @@ class ReviewTests(TestCase):
             old_id=5, table='catalog_v2_part',
             payload={'name': '', 'kind': 'body', 'series': '妮崽1.5-甜蜜幻想', 'details': {'size': '十二分', 'metrics': {'chest': 7.1}}},
         )
-        m.PartMeasurement.objects.create(part_id=5, metric_code='chest', value_mm=71)
+        m.PartMeasurement.objects.create(part_id=5, metric_code='chest', value_tenth_mm=715)
         self.assertEqual(prepare_review(), (2, 3))
         self.case = m.ReviewCase.objects.get(source_key='name:雪见')
         self.proj_case = m.ReviewCase.objects.get(source_key='series:妮崽1.5-甜蜜幻想')
@@ -69,6 +69,12 @@ class ReviewTests(TestCase):
         self.assertTrue(any(t['code'] == 'pending' and t['checked'] for t in joint_group['terms']))
         self.assertFalse(any(ep['label'] == '尺寸分类' for ep in ctx_row['extra_params']))
 
+        # 校验小数与整数尺寸回显格式（715 -> 71.5）
+        self.assertEqual(next(r['value_mm'] for r in ctx_row['metric_rows'] if r['code'] == 'chest'), '71.5')
+        # 校验头发材质包含「建模头」
+        hair_mat_group = next(g for g in ctx_row['dict_groups'] if g['attr_type'] == 'hair_material')
+        self.assertTrue(any(t['code'] == 'sculpted' and t['name'] == '建模头' for t in hair_mat_group['terms']))
+
         joint_bjd = m.DictEntry.objects.get(dict_type=m.DictType.JOINT, dict_code='bjd')
         form = {
             'new_brand': 'SIMONTOYS',
@@ -77,8 +83,8 @@ class ReviewTests(TestCase):
             f'r{row.pk}-decision': 'as_project',
             f'r{row.pk}-open_eyes': 'no',
             f'r{row.pk}-term_joint': [str(joint_bjd.pk)],
-            f'r{row.pk}-m_chest': '71',
-            f'r{row.pk}-mn_chest': '旧数据：7.1 cm',
+            f'r{row.pk}-m_chest': '71.5',
+            f'r{row.pk}-mn_chest': '旧数据：7.15 cm',
             f'r{row.pk}-m_height_without_head': '100',
         }
         preview = self.client.post(self.proj_url, {**form, 'stage': 'preview'})
@@ -94,8 +100,8 @@ class ReviewTests(TestCase):
         spec = m.EntitySpec.objects.get(target_type='project', target_id=project.pk)
         self.assertEqual(spec.open_eyes, m.SpecStatus.NO)
         self.assertTrue(m.SpecTerm.objects.filter(spec=spec, attr_type='joint', term=joint_bjd).exists())
-        self.assertEqual(m.SpecMeasurement.objects.get(spec=spec, metric_code='chest').value_mm, 71)
-        self.assertEqual(m.SpecMeasurement.objects.get(spec=spec, metric_code='height_without_head').value_mm, 100)
+        self.assertEqual(m.SpecMeasurement.objects.get(spec=spec, metric_code='chest').value_tenth_mm, 715)
+        self.assertEqual(m.SpecMeasurement.objects.get(spec=spec, metric_code='height_without_head').value_tenth_mm, 1000)
         self.assertEqual(self.client.get('/api/v1/projects/').json()['count'], 1)
         self.assertEqual(self.client.get('/api/v1/parts/').json()['count'], 0)
 
@@ -141,6 +147,17 @@ class ReviewTests(TestCase):
         self.assertFalse(m.Part.objects.get(pk=first.part_id).is_enabled)
         spec = m.EntitySpec.objects.get(target_type='doll', target_id=doll.pk)
         self.assertEqual(spec.rooted_hair, m.SpecStatus.YES)
-        self.assertEqual(m.SpecMeasurement.objects.get(spec=spec, metric_code='head_circumference').value_mm, 115)
+        self.assertEqual(m.SpecMeasurement.objects.get(spec=spec, metric_code='head_circumference').value_tenth_mm, 1150)
         self.assertTrue(m.EntityTag.objects.get(target_type='doll', target_id=doll.pk, tag=roma_tag).is_recommended)
         self.assertTrue(m.EntityTag.objects.get(target_type='doll', target_id=doll.pk, tag=doll_tag).is_recommended)
+
+    def test_auto_na_rules_context_exposed_on_detail_page(self):
+        import json
+        self.client.force_login(self.admin)
+        page = self.client.get(self.url)
+        rules = json.loads(page.context['auto_na_rules_json'])
+        pt_codes = json.loads(page.context['part_type_codes_json'])
+        self.assertIn('hair_color', rules['as_project']['attrs'])
+        self.assertEqual(rules['as_doll'], {'bools': [], 'attrs': []})
+        self.assertIn('open_eyes', rules['part_by_type']['body']['bools'])
+        self.assertEqual(pt_codes[str(self.part_type.pk)], 'head')

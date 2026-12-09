@@ -75,6 +75,54 @@ BOOL_FIELDS = [
     ('complex_eye_color', '复杂瞳色'),
     ('complex_hair_color', '复杂发色'),
 ]
+AUTO_NA_RULES = {
+    'as_project': {
+        'bools': ['open_eyes', 'rooted_hair', 'makeup', 'complex_eye_color', 'complex_hair_color'],
+        'attrs': ['hair_material', 'clothing_material', 'eye_material', 'eye_color', 'hair_color'],
+    },
+    'as_doll': {
+        'bools': [],
+        'attrs': [],
+    },
+    'part_by_type': {
+        'body': {
+            'bools': ['open_eyes', 'rooted_hair', 'makeup', 'complex_eye_color', 'complex_hair_color'],
+            'attrs': ['hair_material', 'clothing_material', 'eye_material', 'eye_color', 'hair_color'],
+        },
+        'head': {
+            'bools': ['special_body'],
+            'attrs': ['joint', 'clothing_material'],
+        },
+        'hair': {
+            'bools': ['open_eyes', 'special_body', 'makeup', 'complex_eye_color'],
+            'attrs': ['joint', 'body_material', 'clothing_material', 'eye_material', 'eye_color'],
+        },
+        'eyes': {
+            'bools': ['open_eyes', 'rooted_hair', 'special_body', 'makeup', 'complex_hair_color'],
+            'attrs': ['joint', 'body_material', 'hair_material', 'clothing_material', 'hair_color'],
+        },
+        'hands': {
+            'bools': ['open_eyes', 'rooted_hair', 'makeup', 'complex_eye_color', 'complex_hair_color'],
+            'attrs': ['hair_material', 'clothing_material', 'eye_material', 'eye_color', 'hair_color'],
+        },
+        'clothing': {
+            'bools': ['open_eyes', 'rooted_hair', 'special_body', 'makeup', 'complex_eye_color', 'complex_hair_color'],
+            'attrs': ['joint', 'body_material', 'hair_material', 'eye_material', 'eye_color', 'hair_color'],
+        },
+        'equipment': {
+            'bools': ['open_eyes', 'rooted_hair', 'special_body', 'makeup', 'complex_eye_color', 'complex_hair_color'],
+            'attrs': ['joint', 'hair_material', 'eye_material', 'eye_color', 'hair_color'],
+        },
+        'props': {
+            'bools': ['open_eyes', 'rooted_hair', 'special_body', 'makeup', 'complex_eye_color', 'complex_hair_color'],
+            'attrs': ['joint', 'hair_material', 'eye_material', 'eye_color', 'hair_color'],
+        },
+        'other': {
+            'bools': [],
+            'attrs': [],
+        },
+    },
+}
 
 
 def normalized(value):
@@ -240,16 +288,16 @@ def save_spec_and_measurements(target_type, target_id, *, spec_flags, term_ids_b
 
     if measurements:
         if target_type == 'part':
-            for code, (val_mm, note) in measurements.items():
+            for code, (val_tenth_mm, note) in measurements.items():
                 m.PartMeasurement.objects.update_or_create(
                     part_id=target_id, metric_code=code,
-                    defaults={'value_mm': val_mm, 'note': note},
+                    defaults={'value_tenth_mm': val_tenth_mm, 'note': note},
                 )
         else:
-            for code, (val_mm, note) in measurements.items():
+            for code, (val_tenth_mm, note) in measurements.items():
                 m.SpecMeasurement.objects.update_or_create(
                     spec=spec, metric_code=code,
-                    defaults={'value_mm': val_mm, 'note': note},
+                    defaults={'value_tenth_mm': val_tenth_mm, 'note': note},
                 )
 
 

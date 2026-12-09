@@ -174,15 +174,16 @@ class Restore:
             issues.append('unmapped_measurement:' + old_name)
             return
         try:
-            exact = Decimal(str(value)) * 10
-            if not exact.is_finite() or not 0 <= exact <= 2_147_483_647:
+            exact_tenth = Decimal(str(value)) * 100
+            if not exact_tenth.is_finite() or not 0 <= exact_tenth <= 2_147_483_647:
                 raise ValueError
-            rounded = int(exact.quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+            rounded = int(exact_tenth.quantize(Decimal('1'), rounding=ROUND_HALF_UP))
         except (InvalidOperation, TypeError, ValueError):
             issues.append('invalid_measurement:' + old_name)
             return
-        note = f'旧数据：{value} cm（{exact.normalize():f} mm）' if exact != rounded else ''
-        m.PartMeasurement.objects.create(part=part, metric_code=metric, value_mm=rounded, note=note)
+        exact_mm = (Decimal(str(value)) * 10).normalize()
+        note = f'旧数据：{value} cm（{exact_mm:f} mm）' if exact_tenth != rounded else ''
+        m.PartMeasurement.objects.create(part=part, metric_code=metric, value_tenth_mm=rounded, note=note)
         self.summary['measurements'] += 1
 
     def copy_plans(self):
