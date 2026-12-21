@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DollDocument</string>
+    <string name="title_activity_main">DollDocument</string>
+    <string name="package_name">app.dolldocument.wiki</string>
+    <string name="custom_url_scheme">app.dolldocument.wiki</string>
+</resources>

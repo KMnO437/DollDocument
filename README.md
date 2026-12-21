@@ -1,6 +1,20 @@
 # DollDocument · 人偶 Wiki
 
-单服务器 Django / DRF 后端。SQLite 和图片在 Git 工作树之外，无需 S3。游客可浏览上架目录；编辑使用 Django Admin。当前不包含前端。
+`client/` 是移动优先的人偶图鉴客户端，`backend/` 是单服务器 Django / DRF 后端。SQLite 和图片在 Git 工作树之外，无需 S3。游客可查询上架资料，当前维护仍使用内部 Django Admin。
+
+**[第一版交接说明、验证结果与备份恢复](docs/Client-v0.1.md)**
+
+## 运行客户端
+
+按下节启动后端后，在另一个终端运行：
+
+```powershell
+cd client
+npm ci
+npm run dev
+```
+
+使用 Node.js 22.12+，默认访问 `http://127.0.0.1:5173`。Vite 将 `/api/` 代理到 `http://127.0.0.1:8000`，可用 `WIKI_PROXY` 指定本地后端。正式 Web 部署使用同源 API；原生端配置、测试和打包见交接说明。
 
 ## 本地启动（PowerShell，Python 3.12–3.14）
 

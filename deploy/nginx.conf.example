@@ -9,7 +9,12 @@ location ^~ /_objects/ {
     add_header Cache-Control "private, no-store" always;
     add_header X-Content-Type-Options nosniff always;
 }
+# Copy client/dist/ to /var/www/dolldocument/ after npm run build.
 location / {
+    root /var/www/dolldocument;
+    try_files $uri $uri/ /index.html;
+}
+location ~ ^/(api|admin|auth)(/|$) {
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_pass http://127.0.0.1:8001;

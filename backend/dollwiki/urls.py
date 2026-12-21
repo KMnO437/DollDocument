@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import SimpleRouter
-from wiki import api
+from wiki import api, catalog
 
 router = SimpleRouter()
 for prefix, view in [('brands', api.BrandView), ('projects', api.ProjectView), ('dolls', api.DollView),
@@ -13,6 +13,7 @@ for prefix, view in [('brands', api.BrandView), ('projects', api.ProjectView), (
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('auth/', include('rest_framework.urls')),
+    path('api/v1/catalog/', catalog.catalog),
     path('api/v1/', include(router.urls)),
     path('api/v1/plans/<int:plan_id>/items/', api.PlanPartView.as_view({'get': 'list', 'post': 'create'})),
     path('api/v1/plans/<int:plan_id>/items/<int:pk>/', api.PlanPartView.as_view(

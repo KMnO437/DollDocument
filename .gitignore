@@ -7,3 +7,9 @@ objects/
 snapshots/
 backups/
 *.log
+node_modules/
+dist/
+.env.*
+!.env.example
+playwright-report/
+test-results/

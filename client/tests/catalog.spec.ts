@@ -1,0 +1,91 @@
+import { test, expect, type Page } from "@playwright/test";
+const current = (p: Page) =>
+  p.locator(".ion-page:not(.ion-page-hidden):not(.ion-page-invisible)").last();
+const shot = async (p: Page, name: string) => {
+  if (process.env.SCREEN_DIR)
+    await p.screenshot({ path: process.env.SCREEN_DIR + "/" + name + ".png" });
+};
+test("真实搜索、同名区分、关系跳转和返回", async ({ page: p }) => {
+  await p.goto("/");
+  await p.getByRole("searchbox").fill("小小兔兽体");
+  await p.getByRole("searchbox").press("Enter");
+  await expect(p).toHaveURL(/catalog/);
+  await expect(
+    current(p).locator(".row strong", { hasText: "小小兔兽体" }).first(),
+  ).toBeVisible();
+  await shot(p, "search");
+  await current(p).locator(".row a", { hasText: "街头出游" }).first().click();
+  await expect(current(p).getByText("17.3", { exact: true })).toBeVisible();
+  await shot(p, "part");
+  await current(p).locator(".parents a", { hasText: "街头出游" }).click();
+  await expect(
+    current(p).getByRole("heading", { name: "关联部件" }),
+  ).toBeVisible();
+  await current(p).getByRole("button", { name: "返回" }).click();
+  await expect(current(p).getByText("17.3", { exact: true })).toBeVisible();
+  await current(p).getByRole("button", { name: "返回" }).click();
+  await expect(current(p).getByRole("searchbox")).toHaveValue("小小兔兽体");
+});
+test("筛选、对比、清除和最近浏览", async ({ page: p }) => {
+  await p.goto("/");
+  await p.getByRole("link", { name: "肩宽" }).click();
+  await current(p).getByLabel("最小值").fill("16");
+  await current(p).getByLabel("最大值").fill("20");
+  await current(p).getByText("查看结果").click();
+  await expect(current(p).locator(".metric").first()).toContainText("肩宽");
+  for (const n of [0, 1]) {
+    await current(p).locator(".row a").nth(n).click();
+    await current(p).getByRole("button", { name: "加入对比" }).click();
+    await current(p).getByRole("button", { name: "返回" }).click();
+    await expect(current(p).locator(".chip")).toContainText("16");
+  }
+  await current(p).getByRole("link", { name: "尺寸对比" }).click();
+  await expect(current(p).locator("thead th")).toHaveCount(3);
+  await expect(current(p).locator("td .high").first()).toBeVisible();
+  await shot(p, "compare");
+  await current(p).locator("thead button").first().click();
+  await expect(current(p).locator("td .high")).toHaveCount(0);
+  await current(p).locator('nav a[href="/recent"]').click();
+  await expect(current(p).locator(".row")).toHaveCount(2);
+  await current(p).getByText("清空").click();
+  await p.getByText("确认清空").click();
+  await expect(current(p).getByText("还没有浏览记录")).toBeVisible();
+});
+test("图鉴类型、筛选浮层与弱网缓存", async ({ page: p }) => {
+  await p.goto("/");
+  await p.getByRole("link", { name: "人偶", exact: true }).click();
+  await expect(current(p).locator(".row")).toHaveCount(6);
+  await current(p).getByRole("button", { name: "部件" }).click();
+  await expect(current(p).locator(".count")).toContainText("201");
+  await current(p).getByRole("button", { name: "筛选" }).click();
+  await p.getByRole("combobox").selectOption("waist");
+  await p.getByLabel("最大值").fill("60");
+  await p.getByRole("button", { name: "查看结果" }).click();
+  await expect(current(p).locator(".chip")).toContainText("腰围");
+  await p.route("**/api/**", (route) => route.abort());
+  await p.reload();
+  await expect(current(p).locator(".row").first()).toBeVisible();
+  await expect(current(p).getByText(/正在浏览缓存/)).toBeVisible();
+});
+test("同企划的多套部件规格并列展示", async ({ page: p }) => {
+  await p.goto("/");
+  await p.locator(".row a", { hasText: "mini茶饮" }).first().click();
+  await expect(current(p).locator("h3", { hasText: "素体规格" })).toBeVisible();
+  await expect(current(p).locator("thead th")).toHaveCount(3);
+});
+for (const width of [320, 390, 768, 820, 1280])
+  test(`首页 ${width}`, async ({ page: p }) => {
+    await p.setViewportSize({ width, height: 850 });
+    await p.goto("/");
+    await expect(p.locator(".portraits img")).toHaveCount(3);
+    await p
+      .locator(".portraits img")
+      .evaluateAll((els) =>
+        Promise.all(els.map((e) => (e as HTMLImageElement).decode())),
+      );
+    await expect(p.locator("main")).toBeVisible();
+    expect(
+      await p.locator("main").evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBe(0);
+    await shot(p, "home" + width);
+  });
