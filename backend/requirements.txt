@@ -1,5 +1,4 @@
 Django==5.2.20
-django-unfold==0.111.0
 djangorestframework==3.17.2
 Pillow==12.3.0
-gunicorn==26.2.0; platform_system != "Windows"
+gunicorn>=23,<27; sys_platform == 'linux'
