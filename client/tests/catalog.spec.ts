@@ -45,7 +45,10 @@ test("筛选、对比、清除和最近浏览", async ({ page: p }) => {
   await shot(p, "compare");
   await current(p).locator("thead button").first().click();
   await expect(current(p).locator("td .high")).toHaveCount(0);
-  await current(p).locator('nav a[href="/recent"]').click();
+  await current(p).getByRole("button", { name: "返回" }).click();
+  await current(p).getByRole("button", { name: "返回" }).click();
+  await current(p).locator('nav a[href="/me"]').click();
+  await current(p).getByText("最近浏览").click();
   await expect(current(p).locator(".row")).toHaveCount(2);
   await current(p).getByText("清空").click();
   await p.getByText("确认清空").click();
@@ -54,11 +57,12 @@ test("筛选、对比、清除和最近浏览", async ({ page: p }) => {
 test("图鉴类型、筛选浮层与弱网缓存", async ({ page: p }) => {
   await p.goto("/");
   await p.getByRole("link", { name: "人偶", exact: true }).click();
-  await expect(current(p).locator(".row")).toHaveCount(6);
-  await current(p).getByRole("button", { name: "部件" }).click();
+  await expect(current(p).locator(".entity-grid .related-card")).toHaveCount(6);
+  await current(p).getByRole("button", { name: "返回" }).click();
+  await current(p).getByRole("link", { name: "部件", exact: true }).click();
   await expect(current(p).locator(".count")).toContainText("201");
   await current(p).getByRole("button", { name: "筛选" }).click();
-  await p.getByRole("combobox").selectOption("waist");
+  await p.getByRole("dialog").getByRole("combobox").selectOption("waist");
   await p.getByLabel("最大值").fill("60");
   await p.getByRole("button", { name: "查看结果" }).click();
   await expect(current(p).locator(".chip")).toContainText("腰围");
@@ -69,7 +73,7 @@ test("图鉴类型、筛选浮层与弱网缓存", async ({ page: p }) => {
 });
 test("同企划的多套部件规格并列展示", async ({ page: p }) => {
   await p.goto("/");
-  await p.locator(".row a", { hasText: "mini茶饮" }).first().click();
+  await p.locator(".related-card", { hasText: "mini茶饮" }).first().click();
   await expect(current(p).locator("h3", { hasText: "素体规格" })).toBeVisible();
   await expect(current(p).locator("thead th")).toHaveCount(3);
 });
@@ -77,9 +81,15 @@ for (const width of [320, 390, 768, 820, 1280])
   test(`首页 ${width}`, async ({ page: p }) => {
     await p.setViewportSize({ width, height: 850 });
     await p.goto("/");
-    await expect(p.locator(".portraits img")).toHaveCount(3);
+    await expect(p.locator(".categories a")).toHaveCount(4);
+    await expect(p.locator(".related-track")).toHaveCount(2);
+    await expect(p.locator(".card-brand .thumb")).toHaveCount(10);
+    await expect(p.locator(".card-project .thumb")).toHaveCount(10);
+    await expect(
+      p.locator(".card-brand .thumb :is(img,svg)").first(),
+    ).toBeVisible();
     await p
-      .locator(".portraits img")
+      .locator(".card-brand img")
       .evaluateAll((els) =>
         Promise.all(els.map((e) => (e as HTMLImageElement).decode())),
       );

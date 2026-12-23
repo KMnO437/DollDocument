@@ -1,0 +1,140 @@
+.action-dock,
+.action-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.action-dock {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  background: white;
+  border-top: 1px solid var(--line);
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+}
+.action-dock > button {
+  flex: 1;
+  max-width: 210px;
+  padding-inline: 6px;
+}
+.save-action {
+  padding-inline: 6px;
+  gap: 4px;
+}
+.save-action[aria-pressed="true"] {
+  color: var(--rose);
+}
+.save-action[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.brand-save {
+  position: absolute;
+  top: calc(7px + env(safe-area-inset-top));
+  right: 20px;
+  z-index: 3;
+}
+@media (min-width: 741px) {
+  .brand-save {
+    position: static;
+    display: flex;
+    justify-content: end;
+    margin-bottom: 8px;
+  }
+}
+article:has(.action-dock) {
+  padding-bottom: 85px;
+}
+article:has(.action-dock) .floating-edit {
+  bottom: calc(80px + env(safe-area-inset-bottom));
+}
+.card-wrap {
+  position: relative;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.quick-trigger {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  background: #ffffffed;
+  color: var(--sub);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+@media (hover: hover) {
+  .quick-trigger {
+    opacity: 0;
+  }
+  .card-wrap:hover .quick-trigger,
+  .quick-trigger:focus-visible {
+    opacity: 1;
+  }
+}
+.action-menu {
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.action-toast {
+  position: fixed;
+  z-index: 5010;
+  bottom: 110px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: 12px;
+  color: white;
+  background: var(--ink);
+  white-space: nowrap;
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.plan-pick {
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 0;
+  min-width: 0;
+}
+.plan-pick label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+}
+.plan-pick > div {
+  max-height: 40dvh;
+  overflow: auto;
+}
+.plan-pick > input,
+.plan-pick select {
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+  width: 100%;
+}
+.plan-pick select {
+  width: auto;
+}
+.plan-pick button:not([data-slot]) {
+  text-align: left;
+  color: var(--rose);
+}
+.plan-pick input[type="checkbox"] {
+  accent-color: var(--rose);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}

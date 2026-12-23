@@ -59,6 +59,7 @@ class Illustrated(models.Model):
 
 
 class Brand(Published, Illustrated):
+    description = models.TextField(blank=True)
     established_at = models.DateTimeField(null=True, blank=True)
 
 
@@ -154,6 +155,14 @@ class Plan(Published):
     description = models.TextField(blank=True)
     is_public = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class PlanLike(models.Model):
+    plan = models.ForeignKey(Plan, on_delete=models.CASCADE, related_name='likes')
+    user = models.ForeignKey(USER, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['plan', 'user'], name='one_like_per_plan')]
 
 
 class PlanPart(models.Model):
@@ -371,6 +380,37 @@ class Favorite(models.Model):
         constraints = [models.UniqueConstraint(fields=['user', 'target_type', 'target_id'], name='favorite_unique'),
                        models.CheckConstraint(condition=Q(target_type__in=FAVORITABLE, target_id__gt=0), name='favorite_target_valid')]
         indexes = [models.Index(fields=['target_type', 'target_id'])]
+
+
+class LoginTicket(models.Model):
+    digest = models.CharField(max_length=64, primary_key=True)
+    user = models.ForeignKey(USER, on_delete=models.CASCADE)
+    password_stamp = models.CharField(max_length=128)
+    expires_at = models.DateTimeField(db_index=True)
+
+
+class EditUpload(models.Model):
+    owner = models.ForeignKey(USER, on_delete=models.CASCADE)
+    image = models.ForeignKey(Image, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Revision(models.Model):
+    kind = models.CharField(max_length=12)
+    target_id = models.PositiveBigIntegerField(default=0)
+    base = models.CharField(max_length=64)
+    before = models.JSONField()
+    data = models.JSONField()
+    summary = models.CharField(max_length=500, blank=True)
+    author = models.ForeignKey(USER, on_delete=models.PROTECT, related_name='submissions')
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=12, default='pending', db_index=True)
+    reviewer = models.ForeignKey(USER, null=True, on_delete=models.PROTECT, related_name='reviews')
+    reviewed_at = models.DateTimeField(null=True)
+    comment = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['kind', 'target_id', 'status'])]
 
 
 class LegacyIdentifier(models.Model):

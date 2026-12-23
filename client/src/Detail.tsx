@@ -1,7 +1,11 @@
+import { Actions } from "./Actions";
+import { RelatedCarousel } from "./RelatedCarousel";
+import { BrandAvatar, Introduction, BrandDetail } from "./BrandDetail";
+import { FloatingEditButton } from "./ui/FloatingEditButton";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useIonViewDidEnter } from "@ionic/react";
-import { Rows, href } from "./Browse";
+import { href } from "./Browse";
 import {
   asset,
   kinds,
@@ -11,6 +15,7 @@ import {
   visit,
   type Catalog,
   type Entry,
+  type Detail,
 } from "./catalog";
 import { Button } from "./ui/button";
 import { I, Sheet } from "./ui/elements";
@@ -99,7 +104,26 @@ function Specs({
   notes?: Record<string, string>;
 }) {
   const keys = Object.keys(item.fields);
-  const dims = Object.keys(c.metrics).filter((k) => k in item.fields);
+  const primary =
+    item.kind !== "part"
+      ? ["height_with_head", "head_circumference"]
+      : item.type === "头部"
+        ? ["head_circumference"]
+        : item.type === "手型"
+          ? ["hand_length"]
+          : item.type === "素体"
+            ? [
+                "height_without_head",
+                "shoulder_width",
+                "chest",
+                "waist",
+                "hip",
+                "foot_length",
+              ]
+            : [];
+  const dims = Object.keys(c.metrics).filter(
+    (k) => k in item.fields || primary.includes(k),
+  );
   const attr = keys.filter((k) => !(k in c.metrics));
   function field(k: string) {
     const raw = item.fields[k],
@@ -109,7 +133,7 @@ function Specs({
       <div key={k}>
         <dt>{c.metrics[k] || labels[k] || k.replace(/^extra:/, "")}</dt>
         <dd>
-          {value}
+          {value ?? <span className="brand-muted">暂无资料</span>}
           {source && <Link to={href(source)}>继承至{source.name}</Link>}
           {notes[k] && <small>{notes[k]}</small>}
         </dd>
@@ -118,16 +142,23 @@ function Specs({
   }
   return (
     <>
-      {!!dims.length && (
+      {
         <section>
           <div className="between">
             <h2>尺寸</h2>
-            <small>mm</small>
+            <div className="lineup">
+              <small>mm</small>
+              <CompareAction item={item} c={c} />
+            </div>
           </div>
-          <dl className="fields numbers">{dims.map(field)}</dl>
+          {dims.length ? (
+            <dl className="fields numbers">{dims.map(field)}</dl>
+          ) : (
+            <p className="related-empty">暂无资料</p>
+          )}
         </section>
-      )}
-      {!!attr.length && (
+      }
+      {attr.length ? (
         <section>
           <h2>规格</h2>
           <dl className="fields">
@@ -143,6 +174,11 @@ function Specs({
               </dl>
             </details>
           )}
+        </section>
+      ) : (
+        <section>
+          <h2>规格</h2>
+          <p className="related-empty">暂无资料</p>
         </section>
       )}
     </>
@@ -171,65 +207,55 @@ function DetailView({ c, item }: { c: Catalog; item: Entry }) {
   const key = item.key;
   const detail = useDetail(key);
   const data = detail.data;
-  const selected = useKeys("compare");
-  const active = selected.includes(key);
-  const hasSize = Object.keys(c.metrics).some((k) => k in item.fields);
   useEffect(() => {
     visit(key);
   }, [key]);
   useIonViewDidEnter(() => {
     visit(key);
   }, [key]);
-  const ancestors = c.ancestors(item);
-  const desc = c.descendants(item);
-  const related = c.resolve(
-    (data?.related_part_ids ?? []).map((i) => "part/" + i),
-  );
-  const notes = Object.fromEntries(
-    (data?.measurements ?? data?.spec?.measurements ?? []).map((m) => [
-      m.metric_code,
-      m.note,
-    ]),
-  );
-  const facts = [
-    ["成立", data?.established_at?.slice(0, 10)],
-    ["披露", data?.disclosed_at?.slice(0, 10)],
-    ["开售", data?.sale_at?.slice(0, 10)],
-    ["隐藏款", data?.is_secret == null ? "" : data.is_secret ? "是" : "否"],
-    ["吊卡", data?.is_carded == null ? "" : data.is_carded ? "是" : "否"],
-  ].filter((pair) => pair[1]);
-  const variants = c.resolve(item.variants ?? []);
   if (detail.error?.message === "这条资料已下架")
     return <p className="empty">这条资料已下架</p>;
   return (
     <article>
-      <div className="hero lineup">
-        {item.image && <Photo url={item.image} name={item.name} />}
-        <div className="min-w-0">
-          <small>
-            {item.type || kinds[item.kind]}
-            {item.extra ? " · " + (data?.extra_type || "额外款") : ""}
-          </small>
-          <h1>{item.name}</h1>
-          <div className="parents">
-            {ancestors.map((p) => (
-              <Link key={p.key} to={href(p)}>
-                {p.name}
-                <I name="chevron-right" size={14} />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
+      <Actions c={c} item={item} />
+      <FloatingEditButton to={"/work/" + key} />
       {detail.isError && (
         <button className="notice" onClick={() => detail.refetch()}>
           详情未能刷新，点此重试
         </button>
       )}
+      {item.kind === "brand" ? (
+        <BrandDetail
+          c={c}
+          item={item}
+          data={data}
+          loading={detail.isPending}
+          rows={c.descendants(item)}
+        />
+      ) : (
+        <CatalogDetail
+          c={c}
+          item={item}
+          data={data}
+          loading={detail.isPending}
+        />
+      )}
+    </article>
+  );
+}
+function CompareAction({ item, c }: { item: Entry; c: Catalog }) {
+  const key = item.key;
+  const selected = useKeys("compare");
+  const active = selected.includes(key);
+  const hasSize = Object.keys(c.metrics).some((k) => k in item.fields);
+
+  return (
+    <>
+      {" "}
       {hasSize && (
-        <div className="lineup mb-5">
+        <>
           <Button
-            variant={active ? "outline" : "default"}
+            variant={active ? "outline" : "ghost"}
             disabled={!active && selected.length === 4}
             onClick={() =>
               update(
@@ -250,84 +276,247 @@ function DetailView({ c, item }: { c: Catalog; item: Entry }) {
               <Link to="/compare">查看对比 · {selected.length}</Link>
             </Button>
           )}
-        </div>
+        </>
       )}
-      {data?.description && <p className="description">{data.description}</p>}
-      {data?.detail_images?.map((x) => (
-        <Photo key={x.image_url} url={x.image_url} name={item.name} />
-      ))}
-      {data?.accounts
-        ?.filter((a) => /^https?:\/\//.test(a.url))
-        .map((a) => (
-          <a
-            className="more"
-            href={a.url}
-            target="_blank"
-            rel="noreferrer"
-            key={a.url}
-          >
-            {a.platform}
-            <I name="arrow-up-right" />
-          </a>
-        ))}
-      {!!facts.length && (
-        <dl className="fields">
-          {facts.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
+    </>
+  );
+}
+type ProfileProps = {
+  c: Catalog;
+  item: Entry;
+  data?: Detail;
+  loading: boolean;
+};
+function CatalogDetail(props: ProfileProps) {
+  const { c, item, data, loading } = props;
+  const missing = loading ? (
+    <span className="brand-loading" aria-label="加载中" />
+  ) : (
+    <span className="brand-muted">{data ? "暂无资料" : "未能加载"}</span>
+  );
+  const parents = c.ancestors(item),
+    children = c.descendants(item);
+  const from = (kind: string) =>
+    parents.filter((p) => p.kind === kind && p.name !== "标签未定义");
+  const links = (kind: string) =>
+    from(kind).length
+      ? from(kind).map((p) => (
+          <Link key={p.key} to={href(p)}>
+            {p.name} ›
+          </Link>
+        ))
+      : missing;
+  const flag = (v?: boolean) =>
+    v == null ? (data ? "未知" : missing) : v ? "是" : "否";
+  const dolls = children.filter((x) => x.kind === "doll"),
+    parts = children.filter((x) => x.kind === "part");
+  const extra = dolls.filter((d) => d.extra).length;
+  const stats =
+    item.kind === "part"
+      ? [
+          ["来源人偶", from("doll").length],
+          ["来源企划", from("project").length],
+        ]
+      : item.kind === "project"
+        ? [
+            ["人偶", extra ? dolls.length - extra + "+" + extra : dolls.length],
+            ["部件", parts.length],
+          ]
+        : [["组成部件", parts.length]];
+  const notes = Object.fromEntries(
+    (data?.measurements ?? data?.spec?.measurements ?? []).map((m) => [
+      m.metric_code,
+      m.note,
+    ]),
+  );
+  const specifications = (
+    <>
+      <Specs c={c} item={item} notes={notes} />
+      {!!item.variants?.length && (
+        <section>
+          <h2>不同规格</h2>
+          {c.resolve(item.variants).map((p) => (
+            <div key={p.key} className="variant">
+              <Link to={href(p)}>{p.name} ↗</Link>
+              <Specs c={c} item={p} />
             </div>
           ))}
-        </dl>
+        </section>
       )}
-      {data?.tags?.length ? (
+    </>
+  );
+  const relations =
+    item.kind === "project" ? (
+      <ProjectRelations c={c} dolls={dolls} parts={parts} />
+    ) : item.kind === "doll" ? (
+      <DollRelations {...props} parts={parts} />
+    ) : (
+      <PartRelations {...props} />
+    );
+  return (
+    <>
+      <section className="brand-profile">
+        <BrandAvatar item={item} />
+        <div className="min-w-0">
+          <h1>{item.name}</h1>
+          <dl className="brand-facts parents">
+            {item.kind === "project" ? (
+              <>
+                <dt>所属品牌</dt>
+                <dd>{links("brand")}</dd>
+                <dt>披露时间</dt>
+                <dd>{data?.disclosed_at?.slice(0, 10) || missing}</dd>
+                <dt>开售时间</dt>
+                <dd>{data?.sale_at?.slice(0, 10) || missing}</dd>
+              </>
+            ) : item.kind === "doll" ? (
+              <>
+                <dt>所属品牌</dt>
+                <dd>{links("brand")}</dd>
+                <dt>所属企划</dt>
+                <dd>{links("project")}</dd>
+                <dt>款式</dt>
+                <dd>{item.extra ? data?.extra_type || "额外款" : "常规款"}</dd>
+                <dt>隐藏款</dt>
+                <dd>{flag(data?.is_secret)}</dd>
+                <dt>吊卡</dt>
+                <dd>{flag(data?.is_carded)}</dd>
+              </>
+            ) : (
+              <>
+                <dt>部件类型</dt>
+                <dd>{item.type || missing}</dd>
+                <dt>来源人偶</dt>
+                <dd>{links("doll")}</dd>
+                <dt>来源企划</dt>
+                <dd>{links("project")}</dd>
+              </>
+            )}
+          </dl>
+        </div>
+        <dl className="brand-stats">
+          {stats.map(([name, count]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{count}</dd>
+            </div>
+          ))}
+          <div>
+            <dt>收藏</dt>
+            <dd>{data?.favorite_count ?? "—"}</dd>
+          </div>
+        </dl>
+        {item.kind === "doll" && (
+          <div className="brand-intro">
+            <strong>人偶简介</strong>
+            {data?.description ? (
+              <Introduction description={data.description} />
+            ) : (
+              missing
+            )}
+          </div>
+        )}
+      </section>
+      {!!data?.tags?.length && (
         <div className="tags">
-          {data.tags.map((tag) => (
-            <span key={tag.id}>#{tag.name}</span>
+          {data.tags.map((t) => (
+            <span key={t.id}>#{t.name}</span>
           ))}
         </div>
-      ) : null}
+      )}
       <div className="spread">
-        <div>
-          <Specs c={c} item={item} notes={notes} />
-          {variants.length > 0 && (
-            <section>
-              <h2>不同规格</h2>
-              {variants.map((p) => (
-                <div className="variant" key={p.key}>
-                  <Link to={href(p)}>{p.name} ↗</Link>
-                  <Specs c={c} item={p} />
-                </div>
-              ))}
-            </section>
-          )}
-        </div>
-        <div>
-          {Object.entries(kinds).map(([kind, label]) => {
-            const rows = desc.filter((x) => x.kind === kind);
-            const extra = rows.filter((x) => x.extra).length;
-            return rows.length ? (
-              <section key={kind}>
-                <div className="between">
-                  <h2>关联{label}</h2>
-                  <small>
-                    {extra ? `${rows.length - extra} + ${extra}` : rows.length}
-                  </small>
-                </div>
-                <Rows c={c} items={rows} />
-                {kind === "part" && <PartSpecs c={c} rows={rows} />}
-              </section>
-            ) : null;
-          })}
-          {!!related.length && (
-            <section>
-              <h2>相关版本</h2>
-              <Rows c={c} items={related} />
-            </section>
-          )}
-        </div>
+        <div>{item.kind === "part" ? specifications : relations}</div>
+        <div>{item.kind === "part" ? relations : specifications}</div>
       </div>
-    </article>
+    </>
+  );
+}
+function ProjectRelations({
+  c,
+  dolls,
+  parts,
+}: {
+  c: Catalog;
+  dolls: Entry[];
+  parts: Entry[];
+}) {
+  return (
+    <>
+      <RelatedCarousel c={c} kind="doll" rows={dolls} />
+      <RelatedCarousel c={c} kind="part" rows={parts} />
+      <PartSpecs c={c} rows={parts} />
+    </>
+  );
+}
+function DollRelations({
+  c,
+  item,
+  data,
+  parts,
+  loading,
+}: ProfileProps & { parts: Entry[] }) {
+  const peers = c
+    .ancestors(item)
+    .filter((x) => x.kind === "project" && x.name !== "标签未定义")
+    .flatMap((p) => c.below(p).filter((x) => x.kind === "doll" && x !== item));
+  return (
+    <>
+      <RelatedCarousel c={c} kind="part" heading="组成部件" rows={parts} />
+      <PartSpecs c={c} rows={parts} />
+      <RelatedCarousel c={c} heading="同系列人偶" rows={peers} kind="doll" />
+      <section>
+        <h2>详情图片</h2>
+        {data?.detail_images?.length ? (
+          <div className="lineup">
+            {data.detail_images.map((x) => (
+              <Photo key={x.image_url} url={x.image_url} name={item.name} />
+            ))}
+          </div>
+        ) : (
+          <p className="related-empty">
+            {loading ? "加载中…" : data ? "暂无图片" : "未能加载"}
+          </p>
+        )}
+      </section>
+    </>
+  );
+}
+function PartRelations({ c, item, data, loading }: ProfileProps) {
+  const all = c.ancestors(item).filter((i) => i.name !== "标签未定义");
+  return (
+    <>
+      <RelatedCarousel
+        c={c}
+        kind="doll"
+        heading="来源人偶"
+        rows={all.filter((i) => i.kind === "doll")}
+      />
+      <RelatedCarousel
+        c={c}
+        kind="project"
+        heading="来源企划"
+        rows={all.filter((i) => i.kind === "project")}
+      />
+      {data ? (
+        <RelatedCarousel
+          c={c}
+          kind="part"
+          heading="相关版本"
+          rows={c.resolve(
+            (data.related_part_ids || []).map((i) => "part/" + i),
+          )}
+        />
+      ) : (
+        <section>
+          <h2>相关版本</h2>
+          {loading ? "加载中…" : "未能加载"}
+        </section>
+      )}
+      <Link className="more" to={"/looks?part=" + item.key.slice(5)}>
+        相关方案
+        <I name="chevron-right" />
+      </Link>
+    </>
   );
 }
 

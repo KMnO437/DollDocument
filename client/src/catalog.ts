@@ -34,6 +34,7 @@ export interface Detail {
   tags?: { id: number; name: string }[];
   accounts?: { platform: string; url: string }[];
   established_at?: string;
+  favorite_count?: number;
   disclosed_at?: string;
   sale_at?: string;
   is_secret?: boolean;
@@ -159,7 +160,7 @@ export function build({ items, metrics }: Index) {
       ),
     ]),
   );
-  return { items, metrics, map, resolve, ancestors, descendants, search };
+  return { items, metrics, map, resolve, below, ancestors, descendants, search };
 }
 export type Catalog = ReturnType<typeof build>;
 export function normalize(s: string) {

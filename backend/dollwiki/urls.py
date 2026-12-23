@@ -1,16 +1,24 @@
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import SimpleRouter
-from wiki import api, catalog
+from wiki import accounts, api, catalog, maintenance, outfits
 
 router = SimpleRouter()
 for prefix, view in [('brands', api.BrandView), ('projects', api.ProjectView), ('dolls', api.DollView),
                      ('parts', api.PartView), ('plans', api.PlanView), ('warehouse', api.WarehouseView),
-                     ('favorites', api.FavoriteView)]:
+                     ('favorites', api.FavoriteView), ('outfits', outfits.OutfitView)]:
     view.lookup_value_regex = '[0-9]{1,19}'
     router.register(prefix, view, basename=prefix)
 
 urlpatterns = [
+    path('api/v1/account/register/', accounts.account, {'action': 'register'}),
+    path('api/v1/account/login/', accounts.account, {'action': 'login'}),
+    path('api/v1/account/logout/', accounts.logout),
+    path('api/v1/edits/source/<slug:kind>/<int:pk>/', maintenance.source),
+    path('api/v1/edits/images/', maintenance.upload),
+    path('api/v1/edits/images/<int:pk>/', maintenance.preview),
+    path('api/v1/edits/', maintenance.edits),
+    path('api/v1/edits/<int:pk>/', maintenance.review),
     path('admin/', admin.site.urls),
     path('auth/', include('rest_framework.urls')),
     path('api/v1/catalog/', catalog.catalog),

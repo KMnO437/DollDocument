@@ -21,4 +21,4 @@ nginx -t && systemctl reload nginx
 
 HSTS 默认仅作用于本站。`check --deploy` 会提示 W005 和 W021；仅当全部子域均长期支持 HTTPS，且域名负责人确认预加载策略后，才考虑启用包含子域及预加载选项。
 
-有 `wiki.add_image` 权限的 staff 可向 `/api/v1/staff/images/` 提交 multipart 图片（字段名 `upload`），随后在 Admin 选取图片。图片资产页显示目录引用和受限预览。相同内容共用文件，用户图片与目录图片分开登记。不要按单条引用手动删除共享文件。
+有 `wiki.add_image` 权限的 staff 可向 `/api/v1/staff/images/` 提交 multipart 图片（字段名 `upload`），作为内部资产留存。词条配图请在客户端提交，审核通过后才公开。Nginx 请同步示例的 14m 请求体限制及真实来源地址转发；应用内限流按进程计，公网部署还应在入口对注册、登录和图片上传统一限流。图片资产页显示目录引用和受限预览。相同内容共用文件，用户图片与目录图片分开登记。不要按单条引用手动删除共享文件。

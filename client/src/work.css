@@ -1,0 +1,47 @@
+.account-form {
+  display: grid;
+  max-width: 360px;
+  margin: 7vh auto;
+  gap: 16px;
+}
+.account-form label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.account-form input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 400;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.account-form [role="alert"],
+.work-area > [role="alert"] {
+  color: var(--rose);
+}
+.work-area {
+  max-width: 800px;
+  margin: auto;
+}
+.work-identity {
+  margin-bottom: 20px;
+}
+.work-identity strong {
+  overflow-wrap: anywhere;
+}
+.work-new {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 8px;
+}
+@media (max-width: 650px) {
+  .work-new {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

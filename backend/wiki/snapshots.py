@@ -50,7 +50,7 @@ def catalog():
 def manifest(folder, kind, payload, counts):
     info = {'format': kind, 'created': now().isoformat(), 'sha256': checksum(payload), 'counts': counts}
     if kind == VERSION:
-        info['schema'] = '0003_hairstyle_presets'
+        info['schema'] = '0005_brand_description'
     (folder / 'manifest.json').write_text(json.dumps(info, indent=2), encoding='utf8')
 
 
@@ -80,8 +80,11 @@ def import_catalog(folder):
     from django.contrib.auth import get_user_model
     initial = import_module('wiki.migrations.0002_dictionary').ENTRIES
     presets = import_module('wiki.migrations.0003_hairstyle_presets')
-    if 'schema' in info and info['schema'] != '0003_hairstyle_presets':
+    if 'schema' in info and info['schema'] not in ('0003_hairstyle_presets', '0005_brand_description'):
         raise CommandError('Unsupported catalog schema')
+    if info.get('schema') != '0005_brand_description':
+        for brand in rows['brand']:
+            brand.setdefault('description', '')
     hair_id = next(pk for pk, kind, code, *_ in initial if (kind, code) == ('tag_category', 'hair'))
     baseline_tags = [(kind, hair_id, name, name.casefold())
                      for kind in ('part', 'doll') for name in presets.HAIRSTYLES]

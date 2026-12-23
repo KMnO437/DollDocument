@@ -1,5 +1,5 @@
 # Include inside the HTTPS server block for the configured WIKI_ALLOWED_HOSTS.
-client_max_body_size 12m;
+client_max_body_size 14m;
 location ^~ /static/ {
     alias /var/lib/dolldocument/static/;
 }
@@ -16,6 +16,7 @@ location / {
 }
 location ~ ^/(api|admin|auth)(/|$) {
     proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_pass http://127.0.0.1:8001;
 }

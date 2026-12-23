@@ -1,0 +1,43 @@
+.floating-edit {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  right: max(24px, calc(50% - 516px), env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: white;
+  background: var(--ink);
+  box-shadow: 0 4px 14px #241f2330;
+  transition:
+    opacity 0.22s ease-out,
+    transform 0.22s ease-out;
+}
+.floating-edit:hover {
+  color: white;
+  background: #463b41;
+}
+.floating-edit:active {
+  transform: scale(0.94);
+}
+.floating-edit[data-hidden="true"]:not(:focus-visible) {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition-duration: 0.18s;
+}
+@media (max-width: 740px) {
+  .floating-edit {
+    bottom: calc(79px + env(safe-area-inset-bottom));
+    right: calc(16px + env(safe-area-inset-right));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-edit,
+  .floating-edit[data-hidden="true"]:not(:focus-visible) {
+    transition: none;
+    transform: none;
+  }
+}

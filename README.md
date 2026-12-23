@@ -1,8 +1,8 @@
 # DollDocument · 人偶 Wiki
 
-`client/` 是移动优先的人偶图鉴客户端，`backend/` 是单服务器 Django / DRF 后端。SQLite 和图片在 Git 工作树之外，无需 S3。游客可查询上架资料，当前维护仍使用内部 Django Admin。
+`client/` 是移动优先的人偶图鉴客户端，`backend/` 是单服务器 Django / DRF 后端。SQLite 和图片在 Git 工作树之外，无需 S3。游客可查询上架资料和公开方案。登录后可管理仓库、收藏资料，在「方案」或资料页创建方案，或从「我的 → 资料维护」新增词条。目录投稿由管理员审核，方案默认公开、直接发布。
 
-**[第一版交接说明、验证结果与备份恢复](docs/Client-v0.1.md)**
+**[v0.6 交互重构与 Agent 交接](docs/Client-v0.6.md)** · [v0.5 搭配与社区](docs/Client-v0.5.md) · [v0.4 只读部件视图](docs/Client-v0.4.md) · [v0.3 个人空间与仓库](docs/Client-v0.3.md) · [B 阶段资料维护与升级](docs/Client-v0.2.md) · [查询版与备份恢复](docs/Client-v0.1.md)
 
 ## 运行客户端
 
@@ -43,9 +43,9 @@ $p='.venv/Scripts/python.exe'
 & $p backend/manage.py runserver 127.0.0.1:8000
 ```
 
-访问 [管理后台](http://127.0.0.1:8000/admin/) 或 [人偶目录](http://127.0.0.1:8000/api/v1/dolls/)。登录使用 Django 会话；写请求须带 CSRF。测试：`& $p backend/manage.py test wiki`。
+访问 [管理后台](http://127.0.0.1:8000/admin/) 或 [人偶目录](http://127.0.0.1:8000/api/v1/dolls/)。管理后台使用 Django 会话与 CSRF，客户端使用独立的短期 Bearer 凭证。测试：`& $p backend/manage.py test wiki`。
 
-后台的部件、企划和人偶尺寸都以毫米录入（如 `12.3`），最多一位小数。未知尺寸不建记录，`0` 表示实测零值。API 返回 `value_mm`，目录列表及详情的 `favorite_count` 是当前对象的收藏数。
+客户端的部件、企划和人偶尺寸都以毫米录入（如 `12.3`），最多一位小数。未知尺寸不建记录，`0` 表示实测零值。API 返回 `value_mm`，目录列表及详情的 `favorite_count` 是当前对象的收藏数。
 
 **使用新数据库，不要将旧 v2 或校对库接到新迁移基线。** 旧源代码保留于 Git 提交 `2d5cb66`。新基线只接收目录快照，不兼容旧库的迁移历史。
 

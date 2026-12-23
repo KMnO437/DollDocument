@@ -1,0 +1,135 @@
+.brand-profile {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.brand-profile .thumb {
+  width: 88px;
+  height: 88px;
+  border-radius: 20px;
+  background: #f6f5f5;
+  color: var(--sub);
+}
+.brand-profile .thumb img {
+  object-fit: contain;
+  background: white;
+}
+.brand-profile .thumb svg {
+  width: 30px;
+  height: 30px;
+}
+.brand-profile h1 {
+  margin-bottom: 8px;
+}
+.brand-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  font-size: 14px;
+  line-height: 24px;
+}
+.brand-facts dt,
+.brand-stats dt,
+.brand-muted {
+  color: var(--sub);
+}
+.brand-facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.brand-facts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--rose);
+}
+.brand-facts a:hover {
+  text-decoration: underline;
+}
+.brand-stats {
+  display: flex;
+  min-width: 300px;
+  text-align: center;
+}
+.brand-stats div {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+.brand-stats div + div {
+  border-left: 1px solid var(--line);
+}
+.brand-stats dt {
+  font-size: 13px;
+}
+.brand-stats dd {
+  font-weight: 650;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.brand-intro {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.brand-intro button {
+  color: var(--rose);
+  margin-left: 6px;
+}
+.brand-loading {
+  display: inline-block;
+  width: 84px;
+  height: 16px;
+  background: var(--line);
+  border-radius: 4px;
+}
+@media (max-width: 840px) {
+  .brand-profile {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 22px 16px;
+    padding-bottom: 18px;
+    margin-bottom: 12px;
+  }
+  .brand-stats {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .brand-profile h1 {
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .brand-facts {
+    font-size: 13px;
+    gap: 3px 9px;
+  }
+  .brand-facts dd {
+    gap: 2px 8px;
+  }
+}
+@media (max-width: 400px) {
+  .brand-profile {
+    grid-template-columns: 70px 1fr;
+    column-gap: 12px;
+  }
+  .brand-profile .thumb {
+    width: 70px;
+    height: 70px;
+  }
+  .brand-profile h1 {
+    font-size: 20px;
+  }
+}

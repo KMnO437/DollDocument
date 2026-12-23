@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import UnoCSS from "unocss/vite";
 import { icons } from "@iconify-json/lucide";
 const names =
-  "search compass book-open history ruler sliders-horizontal chevron-right chevron-left x arrow-up-right layers store smile box check arrow-left trash-2 image-off scale".split(
+  "search compass book-open history ruler sliders-horizontal chevron-right chevron-left x arrow-up-right layers store smile box check arrow-left trash-2 image-off scale pencil pen-line plus user-round shirt heart bookmark arrow-up arrow-down".split(
     " ",
   );
 const proxy = {

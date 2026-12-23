@@ -1,4 +1,8 @@
+import base64
 from contextlib import contextmanager
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from rest_framework.parsers import FormParser, MultiPartParser
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -17,6 +21,7 @@ from rest_framework.response import Response
 
 from . import models as m, queries as q
 from .storage import MAX_BYTES, save_image
+from .maintenance import ImageJSON, image_preview
 
 
 def image_url(kind, obj, field='image_id'):
@@ -100,6 +105,7 @@ class CatalogSerializer(serializers.BaseSerializer):
             data.update(established_at=obj.established_at, project_count=projects.count(),
                         doll_count=q.visible(m.Doll).filter(project_id__in=projects).count())
             if self.detail:
+                data['description'] = obj.description
                 data['accounts'] = list(obj.accounts.order_by('id').values('platform', 'url'))
         elif kind == 'project':
             dolls = q.visible(m.Doll).filter(project_id=obj.pk)
@@ -165,6 +171,11 @@ class PlanSerializer(ImageWriteSerializer):
         fields = ['id', 'owner_id', 'name', 'description', 'is_public', 'updated_at', 'image_url', 'upload',
                   'remove_image', 'favorite_count']
         read_only_fields = ['owner_id', 'updated_at']
+
+    def create(self, values):
+        # Only new submissions default to public. Never change visibility during editing.
+        values.setdefault('is_public', True)
+        return super().create(values)
 
     def get_image_url(self, obj):
         return image_url('plan', obj)
@@ -232,6 +243,18 @@ class PlanPartView(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(plan=self.plan())
+        self.touch()
+
+    def perform_update(self, serializer):
+        serializer.save()
+        self.touch()
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        self.touch()
+
+    def touch(self):
+        m.Plan.objects.filter(pk=self.plan().pk).update(updated_at=timezone.now())
 
 
 class WarehouseSerializer(ImageWriteSerializer):
@@ -293,7 +316,25 @@ class ExpandSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(min_value=1, max_value=2147483647, default=1)
 
 
+class WarehouseJSON(ImageJSON):
+    def parse(self, stream, media_type=None, parser_context=None):
+        data = super().parse(stream, media_type, parser_context)
+        if 'image_content' in data:
+            try:
+                raw = base64.b64decode(data.pop('image_content'), validate=True)
+            except (ValueError, TypeError):
+                raise ValidationError('图片格式无效')
+            data['upload'] = SimpleUploadedFile('photo', raw)
+        return data
+
+
 class WarehouseView(viewsets.ModelViewSet):
+    parser_classes = [WarehouseJSON, MultiPartParser, FormParser]
+
+    @action(detail=True, methods=['get'])
+    def preview(self, request, pk=None):
+        return image_preview(self.get_object().custom_image)
+
     serializer_class = WarehouseSerializer
 
     def get_queryset(self):

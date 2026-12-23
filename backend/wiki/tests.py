@@ -60,7 +60,7 @@ class WikiTests(TestCase):
 
     def test_plans_private_in_lists_reverse_lookup_and_images(self):
         client = self.mine
-        res = client.post('/api/v1/plans/', {'name': 'Secret', 'upload': self.upload()}, format='multipart')
+        res = client.post('/api/v1/plans/', {'name': 'Secret', 'is_public': False, 'upload': self.upload()}, format='multipart')
         self.assertEqual(res.status_code, 201, res.data)
         data = res.data
         self.assertFalse(data['is_public'])
@@ -84,6 +84,97 @@ class WikiTests(TestCase):
         self.assertEqual(self.visitor.post(plan + 'items/', {'custom_name': 'unauthorized'}, format='json').status_code, 404)
         self.assertEqual(client.delete(plan).status_code, 204)
         self.assertEqual(client.get(item_image).status_code, 404)
+
+    def test_outfits_edit_privacy_and_reactions(self):
+        import base64
+        root = '/api/v1/outfits/'
+        content = base64.b64encode(png()).decode()
+        old = m.Plan.objects.create(owner=self.owner, name='old', is_public=False)
+        self.assertEqual(self.guest.get(root).data['count'], 0)
+        self.assertEqual(self.mine.get(root).data['count'], 0)
+        self.assertEqual(self.mine.get(root + '?scope=mine').data['count'], 1)
+        created = self.mine.post(root, {'name': 'Summer', 'image_content': content, 'items': [
+            {'part': self.part.pk}, {'part': self.part.pk, 'quantity': 2},
+            {'custom_name': 'Ribbon', 'image_content': content}]}, format='json')
+        self.assertEqual(created.status_code, 201, created.data)
+        url = f"{root}{created.data['id']}/"
+        plan = self.mine.get(url).data
+        self.assertTrue(plan['is_public'])
+        self.assertTrue(plan['mine'])
+        self.assertEqual(len(plan['items']), 3)
+        self.assertFalse(self.guest.get(url).data['mine'])
+        self.assertEqual(self.guest.get(root + f'?part={self.part.pk}').data['count'], 1)
+        self.assertEqual(self.visitor.put(url, plan, format='json').status_code, 404)
+        self.assertEqual(self.guest.post(url + 'react/', {}, format='json').status_code, 401)
+        for kind, count in [('like', 'like_count'), ('save', 'favorite_count')]:
+            for active in (True, True, False, True):
+                response = self.visitor.post(url + 'react/', {'kind': kind, 'active': active}, format='json')
+                self.assertEqual(response.data[count], int(active))
+        self.assertEqual(self.visitor.get(root + '?scope=saved').data['count'], 1)
+        self.assertFalse(self.mine.get(url).data['liked'])
+        items = list(reversed(plan['items']))
+        updated = {**plan, 'items': items, 'is_public': False}
+        self.assertEqual(self.mine.put(url, updated, format='json').status_code, 200)
+        self.assertEqual(self.mine.get(url).data['items'][0]['custom_name'], 'Ribbon')
+        self.assertEqual(self.mine.put(url, plan, format='json').status_code, 400)
+        self.assertEqual(self.visitor.get(root + '?scope=saved').data['count'], 0)
+        self.assertEqual(self.visitor.post(url + 'react/', {'kind': 'like', 'active': True}, format='json').status_code, 404)
+        for path in [url, plan['image_url'], items[0]['image_url'], url + 'photo/', url + f"photo/?item={items[0]['id']}"]:
+            self.assertEqual(self.visitor.get(path).status_code, 404)
+            self.assertEqual(self.mine.get(path).status_code, 200)
+        old.refresh_from_db()
+        self.assertFalse(old.is_public)
+
+    def test_append_to_several_plans_and_rank_popular(self):
+        root = '/api/v1/outfits/'
+        plans = [m.Plan.objects.create(owner=self.owner, name=str(n), is_public=True) for n in range(2)]
+        first = plans[0]
+        m.PlanPart.objects.create(plan=first, part=self.part, sort_order=8, description='original')
+        payload = {'plans': [p.pk for p in plans], 'parts': [self.part.pk]}
+        self.assertEqual(self.visitor.post(root + 'append/', payload, format='json').status_code, 400)
+        bad = {**payload, 'parts': [self.part.pk, 999999]}
+        self.assertEqual(self.mine.post(root + 'append/', bad, format='json').status_code, 400)
+        self.assertEqual(first.items.count(), 1)
+        self.assertEqual(self.mine.post(root + 'append/', payload, format='json').status_code, 204)
+        self.assertEqual(list(first.items.values_list('sort_order', flat=True)), [8, 9])
+        self.assertEqual(first.items.first().description, 'original')
+        self.assertEqual(plans[1].items.count(), 1)
+        self.visitor.post(f'{root}{first.pk}/react/', {'kind': 'like', 'active': True}, format='json')
+        top = self.guest.get(root + '?sort=popular').data['results'][0]
+        self.assertEqual(top['id'], first.pk)
+        self.assertNotIn('parts', top)
+        mine = self.mine.get(root + '?scope=mine&sort=popular').data['results'][0]
+        self.assertEqual(mine['parts'], [self.part.pk, self.part.pk])
+
+    def test_outfits_atomic_and_pre_migration(self):
+        from unittest.mock import patch
+        root = '/api/v1/outfits/'
+        bad = {'name': 'Incomplete', 'items': [{'custom_name': 'Hat'}, {'part': 999999}]}
+        self.assertEqual(self.mine.post(root, bad, format='json').status_code, 400)
+        self.assertFalse(m.Plan.objects.exists())
+        self.assertFalse(m.PlanPart.objects.exists())
+        plan = self.mine.post('/api/v1/plans/', {'name': 'New'}, format='json').data
+        self.assertTrue(plan['is_public'])
+        with patch('wiki.outfits.likes_ready', return_value=False):
+            self.assertIsNone(self.guest.get(root).data['results'][0]['like_count'])
+            res = self.mine.post(root + str(plan['id']) + '/react/', {'kind': 'like', 'active': True}, format='json')
+            self.assertEqual(res.status_code, 400)
+
+    def test_warehouse_json_photo_is_owner_only(self):
+        import base64
+        root = '/api/v1/warehouse/'
+        content = base64.b64encode(png()).decode()
+        result = self.mine.post(root, {'target_type': 'custom', 'custom_name': 'A',
+                                       'image_content': content}, format='json')
+        self.assertEqual(result.status_code, 201)
+        item = f"{root}{result.data['id']}/"
+        preview = item + 'preview/'
+        self.assertEqual(self.mine.get(preview).data['src'], 'data:image/png;base64,' + content)
+        self.assertEqual(self.visitor.get(preview).status_code, 404)
+        self.assertEqual(self.guest.get(result.data['image_url']).status_code, 404)
+        self.assertEqual(self.mine.patch(item, {'image_content': 'bad!'}, format='json').status_code, 400)
+        self.assertEqual(self.mine.patch(item, {'remove_image': True}, format='json').status_code, 200)
+        self.assertEqual(self.mine.get(preview).status_code, 404)
 
     def test_warehouse_privacy_quantity_and_batch_dedup(self):
         root = '/api/v1/warehouse/'
@@ -153,27 +244,16 @@ class WikiTests(TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             m.WarehouseItem.objects.create(user=self.owner, target_type='custom', quantity=1)
 
-    def test_measurement_admin_uses_mm(self):
+    def test_admin_cannot_bypass_catalog_review(self):
         self.owner.is_staff = self.owner.is_superuser = True
         self.owner.save()
         self.client.force_login(self.owner)
-        spec = m.EntitySpec.objects.create(target_type='doll', target_id=m.Doll.objects.create(name='D').pk)
-        for model, parent in [(m.PartMeasurement, {'part': self.part.pk}), (m.SpecMeasurement, {'spec': spec.pk})]:
-            root = f'/admin/wiki/{model._meta.model_name}/'
-            data = {**parent, 'metric_code': 'waist', 'value_mm': '12.3'}
-            self.assertEqual(self.client.post(root + 'add/', data).status_code, 302)
-            obj = model.objects.get()
-            self.assertEqual(obj.value_tenth_mm, 123)
-            url = f'{root}{obj.pk}/change/'
-            form = self.client.get(url).context['adminform'].form
-            self.assertNotIn('value_tenth_mm', form.fields)
-            self.assertEqual(form.initial['value_mm'], '12.3')
-            for value in ['1.23', '-1', '214748364.8']:
-                invalid = self.client.post(url, {**data, 'value_mm': value})
-                self.assertIn('value_mm', invalid.context['adminform'].form.errors)
-            self.assertEqual(self.client.post(url, {**data, 'value_mm': '15'}).status_code, 302)
-            obj.refresh_from_db()
-            self.assertEqual(obj.value_tenth_mm, 150)
+        for model in (m.Brand, m.Project, m.Doll, m.Part, m.PartMeasurement, m.SpecMeasurement,
+                      m.EntitySpec, m.SpecTerm, m.EntityTag, m.Revision):
+            url = f'/admin/wiki/{model._meta.model_name}/add/'
+            self.assertEqual(self.client.post(url, {}).status_code, 403)
+        url = f'/admin/wiki/part/{self.part.pk}/change/'
+        self.assertEqual(self.client.post(url, {'name': 'changed'}).status_code, 403)
 
     def test_favorite_counts_are_scoped_by_kind(self):
         doll = m.Doll.objects.create(pk=self.part.pk, name='D')

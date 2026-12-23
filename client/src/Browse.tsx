@@ -1,3 +1,4 @@
+import { EntityCard, RelatedCarousel } from "./RelatedCarousel";
 import { useState } from "react";
 import { Link, useHistory, useLocation } from "react-router-dom";
 import {
@@ -42,7 +43,11 @@ export function Rows({
       {items.map((item) => {
         const parents = c.ancestors(item);
         const names = [
-          ...new Set(parents.map((p) => p.name).filter((n) => n !== item.name)),
+          ...new Set(
+            parents
+              .map((p) => p.name)
+              .filter((n) => n !== item.name && n !== "标签未定义"),
+          ),
         ];
         const children = item.kind === "project" ? c.descendants(item) : [];
         const dolls = children.filter((x) => x.kind === "doll"),
@@ -99,9 +104,11 @@ export function Rows({
   );
 }
 function Search({
+  preview,
   value = "",
   change,
 }: {
+  preview?: (s: string) => void;
   value?: string;
   change?: (s: string) => void;
 }) {
@@ -126,7 +133,10 @@ function Search({
         aria-label="搜索图鉴"
         placeholder="搜索人偶、企划、品牌或部件"
         value={change ? value : draft}
-        onChange={(e) => (change || set)(e.target.value)}
+        onChange={(e) => {
+          (change || set)(e.target.value);
+          preview?.(e.target.value);
+        }}
       />
       {!change && (
         <Button size="icon" aria-label="搜索">
@@ -137,23 +147,19 @@ function Search({
   );
 }
 export function Home({ c }: { c: Catalog }) {
-  const images = c.items.filter((i) => i.image).slice(0, 3);
-  const recent = c.resolve(useKeys("recent")).slice(0, 4);
-  const projects = c.items
-    .filter(
-      (i) =>
-        i.kind === "project" && i.parents.length && c.descendants(i).length,
-    )
-    .sort((a, b) => c.descendants(b).length - c.descendants(a).length)
-    .slice(0, 5);
+  const recent = c.resolve(useKeys("recent")).slice(0, 8);
+  const [text, preview] = useState("");
+  const matches = text.trim()
+    ? find(c, "", text, { metric: "", min: "", max: "" })
+    : [];
   return (
     <div className="home">
       <div className="intro">
-        <h1>探索图鉴</h1>
-        <Search />
+        <h1>图鉴</h1>
+        <Search preview={preview} />
         <div className="categories">
           {Object.entries(kinds).map(([kind, label]) => (
-            <Link key={kind} to={"/catalog?kind=" + kind}>
+            <Link key={kind} to={"/catalog/" + kind}>
               <span>
                 <I name={symbols[kind as Entry["kind"]]} size={23} />
               </span>
@@ -162,26 +168,30 @@ export function Home({ c }: { c: Catalog }) {
           ))}
         </div>
       </div>
-      <div className="spread">
-        <div>
-          {images.length > 0 && (
-            <section>
-              <div className="between">
-                <h2>图鉴选页</h2>
-                <Link className="more" to="/catalog">
-                  全部图鉴 <I name="chevron-right" size={16} />
-                </Link>
-              </div>
-              <div className="portraits">
-                {images.map((i) => (
-                  <Link key={i.key} to={href(i)}>
-                    <Thumb item={i} />
-                    <strong>{i.name}</strong>
-                    <small>{i.type || kinds[i.kind]}</small>
-                  </Link>
-                ))}
-              </div>
-            </section>
+      {text.trim() ? (
+        <>
+          <Rows c={c} items={matches.slice(0, 8)} />
+          {matches.length ? (
+            <Link
+              className="more"
+              to={"/catalog?q=" + encodeURIComponent(text)}
+            >
+              全部结果 · {matches.length} ›
+            </Link>
+          ) : (
+            <p className="empty">没有找到匹配的资料</p>
+          )}
+        </>
+      ) : (
+        <>
+          {!!recent.length && (
+            <RelatedCarousel
+              c={c}
+              rows={recent}
+              kind="doll"
+              heading="最近浏览"
+              more="/recent"
+            />
           )}
           <section>
             <div className="between">
@@ -205,37 +215,22 @@ export function Home({ c }: { c: Catalog }) {
               ))}
             </div>
           </section>
-        </div>
-        <div>
-          {recent.length > 0 && (
-            <section>
-              <div className="between">
-                <h2>最近浏览</h2>
-                <Link className="more" to="/recent">
-                  全部记录 <I name="chevron-right" size={16} />
-                </Link>
-              </div>
-              <Rows c={c} items={recent} />
-            </section>
-          )}
-          <section>
-            <div className="between">
-              <h2>企划索引</h2>
-              <Link className="more" to="/catalog?kind=project">
-                全部企划 <I name="chevron-right" size={16} />
-              </Link>
-            </div>
-            <Rows
+
+          {(["brand", "project"] as const).map((kind) => (
+            <RelatedCarousel
+              key={kind}
+              kind={kind}
+              heading={kinds[kind]}
+              more={"/catalog/" + kind}
               c={c}
-              items={
-                projects.length
-                  ? projects
-                  : c.items.filter((x) => x.kind === "project").slice(0, 3)
-              }
+              rows={c.items
+                .filter((i) => i.kind === kind)
+                .sort((a, b) => Number(!!b.image) - Number(!!a.image))
+                .slice(0, 10)}
             />
-          </section>
-        </div>
-      </div>
+          ))}
+        </>
+      )}
     </div>
   );
 }
@@ -305,63 +300,107 @@ function Filter({
     </form>
   );
 }
-export function Library({ c }: { c: Catalog }) {
+export function Library({ c, category }: { c: Catalog; category?: string }) {
   const loc = useLocation(),
     history = useHistory(),
     params = new URLSearchParams(loc.search);
   const get = (k: string) => params.get(k) || "";
   const [limit, setLimit] = useState(32);
-  const kind = get("kind"),
+  const kind = category || get("kind"),
     q = get("q"),
     range = { metric: get("metric"), min: get("min"), max: get("max") };
-  const results = find(c, kind, q, range);
+  const compare = useKeys("compare");
+  const all = find(c, kind, q, range);
+  const type = get("type");
+  const results = all.filter((i) => !type || i.type === type);
+  const grid = category && !range.metric && !get("list");
   function change(data: Record<string, string>) {
     for (const [k, v] of Object.entries(data))
       if (v) params.set(k, v);
       else params.delete(k);
-    history.replace({ pathname: "/catalog", search: params.toString() });
+    history.replace({ pathname: loc.pathname, search: params.toString() });
     setLimit(32);
   }
   return (
     <>
-      <h1>图鉴</h1>
+      <div className="between">
+        <h1>{kinds[kind as Entry["kind"]] || "搜索图鉴"}</h1>
+        {!!compare.length && (
+          <Link className="more" to="/compare" aria-label="尺寸对比">
+            尺寸对比 · {compare.length}
+          </Link>
+        )}
+      </div>
       <div className="lineup">
         <Search value={q} change={(q) => change({ q })} />
-        <Sheet
-          title="按尺寸筛选"
-          trigger={
-            <Button
-              aria-label="筛选"
-              variant={range.metric ? "default" : "outline"}
-              size="icon"
-            >
-              <I name="sliders-horizontal" />
-            </Button>
-          }
-        >
-          {(close) => (
-            <Filter
-              c={c}
-              range={range}
-              apply={(r) => {
-                change({ ...r, filter: "" });
-                close();
-              }}
-            />
-          )}
-        </Sheet>
-      </div>
-      <div className="tabs">
-        {Object.entries({ "": "全部", ...kinds }).map(([id, label]) => (
-          <button
-            key={id}
-            aria-pressed={id === kind}
-            onClick={() => change({ kind: id })}
+        {kind !== "brand" && (
+          <Sheet
+            title="按尺寸筛选"
+            trigger={
+              <Button
+                aria-label="筛选"
+                variant={range.metric ? "default" : "outline"}
+                size="icon"
+              >
+                <I name="sliders-horizontal" />
+              </Button>
+            }
           >
-            {label}
-          </button>
-        ))}
+            {(close) => (
+              <Filter
+                c={c}
+                range={range}
+                apply={(r) => {
+                  change({ ...r, filter: "" });
+                  close();
+                }}
+              />
+            )}
+          </Sheet>
+        )}
       </div>
+      {category ? (
+        <div className="category-tools">
+          {category === "part" && (
+            <select
+              aria-label="部件类型"
+              value={type}
+              onChange={(e) => change({ type: e.target.value })}
+            >
+              <option value="">全部类型</option>
+              {Array.from(
+                new Set(
+                  c.items.filter((i) => i.kind === "part").map((i) => i.type),
+                ),
+              )
+                .filter(Boolean)
+                .map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+            </select>
+          )}
+          {!range.metric && (
+            <button
+              className="more"
+              onClick={() => change({ list: grid ? "1" : "" })}
+            >
+              {grid ? "列表" : "网格"}
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="tabs">
+          {Object.entries({ "": "全部", ...kinds }).map(([id, label]) => (
+            <button
+              key={id}
+              aria-pressed={id === kind}
+              onClick={() => change({ kind: id })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {get("filter") ? (
         <Filter
           c={c}
@@ -383,7 +422,27 @@ export function Library({ c }: { c: Catalog }) {
         {results.length} 条资料
       </small>
       <div className="results">
-        <Rows c={c} items={results.slice(0, limit)} metric={range.metric} />
+        {grid ? (
+          <div className={"entity-grid grid-" + kind}>
+            {results.slice(0, limit).map((item) => (
+              <EntityCard key={item.key} c={c} item={item} />
+            ))}
+          </div>
+        ) : !kind && q && !range.metric ? (
+          Object.entries(kinds).map(([k, name]) => {
+            const items = results
+              .slice(0, limit)
+              .filter((item) => item.kind === k);
+            return items.length ? (
+              <section key={k}>
+                <h2>{name}</h2>
+                <Rows c={c} items={items} />
+              </section>
+            ) : null;
+          })
+        ) : (
+          <Rows c={c} items={results.slice(0, limit)} metric={range.metric} />
+        )}
       </div>
       {results.length > limit && (
         <Button

@@ -10,13 +10,14 @@ import {
 } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
 import { Link, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Work } from "./Work";
 import { Server } from "./Server";
 import {
   customServer,
   serverKey,
   needsServer,
   useIndex,
-  useKeys,
   type Catalog,
 } from "./catalog";
 import { Home, Library, Recent } from "./Browse";
@@ -34,11 +35,13 @@ setupIonicReact({
 const query = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 60_000 } },
 });
+const Looks = lazy(() => import("./Looks"));
+const Personal = lazy(() => import("./Personal"));
 const nav = [
-  ["/", "探索", "compass"],
-  ["/catalog", "图鉴", "book-open"],
-  ["/compare", "对比", "scale"],
-  ["/recent", "最近", "history"],
+  ["/", "图鉴", "book-open"],
+  ["/warehouse", "仓库", "box"],
+  ["/looks", "方案", "shirt"],
+  ["/me", "我的", "user-round"],
 ];
 function Frame({
   path,
@@ -49,11 +52,10 @@ function Frame({
 }) {
   const index = useIndex();
   const router = useIonRouter();
-  const count = useKeys("compare").length;
-  const detail = path.startsWith("/entry");
+  const detail = !nav.some(([url]) => url === path);
   useIonViewWillEnter(() => {
     document.title =
-      (nav.find((n) => n[0] === path)?.[1] ||
+      (nav.find(([url]) => url === path)?.[1] ||
         index.data?.map.get(path.slice(7))?.name ||
         "图鉴") + " · DollDocument";
   }, [path, index.data]);
@@ -67,14 +69,22 @@ function Frame({
           {detail ? (
             <Button
               variant="ghost"
+              aria-label="返回"
               onClick={() =>
                 router.canGoBack()
                   ? router.goBack()
-                  : router.push("/catalog", "root", "replace")
+                  : router.push(
+                      path.startsWith("/looks/")
+                        ? "/looks"
+                        : path.startsWith("/stock/")
+                          ? "/warehouse"
+                          : "/",
+                      "root",
+                      "replace",
+                    )
               }
             >
               <I name="arrow-left" />
-              返回
             </Button>
           ) : (
             <Link className="logo lineup" to="/">
@@ -93,7 +103,7 @@ function Frame({
               DollDocument
             </Link>
           )}
-          <nav>
+          <nav className={detail ? "secondary-nav" : ""}>
             {nav.map(([to, title, icon]) => (
               <Link
                 key={to}
@@ -102,18 +112,14 @@ function Frame({
               >
                 <I name={icon} />
                 {title}
-                {to === "/compare" && count > 0 && <b>{count}</b>}
               </Link>
             ))}
           </nav>
-          <Link
-            className="mobile"
-            to={detail ? "/" : "/compare"}
-            aria-label={detail ? "探索" : "尺寸对比"}
-          >
-            <I name={detail ? "compass" : "scale"} />
-            {!detail && count > 0 && <small>{count}</small>}
-          </Link>
+          {path === "/" && (
+            <Link className="mobile" to="/recent" aria-label="最近浏览">
+              <I name="history" />
+            </Link>
+          )}
         </div>
       </header>
       <main tabIndex={-1} id={"main-" + path}>
@@ -173,9 +179,68 @@ function App() {
             />
             <Route
               exact
-              path="/catalog"
+              path="/catalog/:kind?"
+              render={({ match }) => (
+                <Frame
+                  path={match.url}
+                  render={(c) => <Library c={c} category={match.params.kind} />}
+                />
+              )}
+            />
+            <Route
+              exact
+              path="/looks"
               render={() => (
-                <Frame path="/catalog" render={(c) => <Library c={c} />} />
+                <Frame
+                  path="/looks"
+                  render={(c) => (
+                    <Suspense fallback={<p>加载中…</p>}>
+                      <Looks c={c} path="/looks" />
+                    </Suspense>
+                  )}
+                />
+              )}
+            />
+            <Route
+              exact
+              path="/looks/:id"
+              render={({ match }) => (
+                <Frame
+                  path={match.url}
+                  render={(c) => (
+                    <Suspense fallback={<p>加载中…</p>}>
+                      <Looks c={c} path={match.url} />
+                    </Suspense>
+                  )}
+                />
+              )}
+            />
+            <Route
+              exact
+              path={["/me", "/warehouse", "/favorites"]}
+              render={({ match }) => (
+                <Frame
+                  path={match.url}
+                  render={(c) => (
+                    <Suspense fallback={<p>加载中…</p>}>
+                      <Personal c={c} path={match.url} />
+                    </Suspense>
+                  )}
+                />
+              )}
+            />
+            <Route
+              exact
+              path="/stock/:kind/:id"
+              render={({ match }) => (
+                <Frame
+                  path={match.url}
+                  render={(c) => (
+                    <Suspense fallback={<p>加载中…</p>}>
+                      <Personal c={c} path={match.url} />
+                    </Suspense>
+                  )}
+                />
               )}
             />
             <Route
@@ -190,6 +255,23 @@ function App() {
               path="/compare"
               render={() => (
                 <Frame path="/compare" render={(c) => <Compare c={c} />} />
+              )}
+            />
+            <Route
+              exact
+              path="/work"
+              render={() => (
+                <Frame path="/work" render={(c) => <Work c={c} />} />
+              )}
+            />
+            <Route
+              exact
+              path="/work/:kind/:id"
+              render={({ match }) => (
+                <Frame
+                  path={match.url}
+                  render={(c) => <Work c={c} target={match.url.slice(6)} />}
+                />
               )}
             />
             <Route

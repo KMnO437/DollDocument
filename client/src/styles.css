@@ -469,12 +469,12 @@ small {
 .hero h1 {
   margin: 5px 0;
 }
-.parents {
+.parents:not(.brand-facts) {
   display: flex;
   flex-wrap: wrap;
   gap: 0 14px;
 }
-.parents a,
+.parents:not(.brand-facts) a,
 .variant > a {
   display: inline-flex;
   align-items: center;
@@ -637,12 +637,12 @@ th a {
     z-index: 2;
     background: white;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 0;
     padding: 7px 0 calc(7px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
   }
-  nav a[href="/compare"] {
+  nav.secondary-nav {
     display: none;
   }
   nav a {

@@ -1,0 +1,233 @@
+.looks {
+  max-width: 960px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.looks h1 {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 32px);
+}
+.looks h2 {
+  font-size: 19px;
+  margin: 16px 0 0;
+}
+.looks [role="alert"],
+.look-tools [aria-pressed="true"] {
+  color: var(--rose);
+}
+.look-context,
+.look-tabs,
+.look-tools,
+.look-social,
+.look-social span,
+.look-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.look-context {
+  margin-top: 12px;
+  justify-content: space-between;
+}
+.look-tabs {
+  gap: 24px;
+  margin-top: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.look-tabs button {
+  height: 46px;
+  border-bottom: 2px solid transparent;
+  color: var(--sub);
+  font-size: 15px;
+}
+.look-tabs button[aria-pressed="true"] {
+  border-color: var(--rose);
+  color: var(--rose);
+  font-weight: 600;
+}
+.look-search {
+  margin: 20px 0 26px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding-left: 14px;
+  flex-wrap: nowrap;
+}
+.look-search input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+}
+.look-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 208px), 1fr));
+  gap: 30px 20px;
+  margin-bottom: 24px;
+}
+.look-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5/4;
+  border-radius: 15px;
+  background: var(--blush);
+  color: var(--rose);
+  overflow: hidden;
+}
+.look-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 0;
+}
+.look-card strong,
+.look-line strong {
+  display: block;
+  margin: 10px 0 4px;
+}
+.look-card:hover strong,
+.look-line a:hover {
+  color: var(--rose);
+}
+.look-social {
+  font-size: 13px;
+  color: var(--sub);
+  gap: 16px;
+  margin-top: 8px;
+}
+.look-social span {
+  gap: 5px;
+}
+.look-detail,
+.composer {
+  max-width: 660px;
+  margin: auto;
+}
+.look-detail h1 {
+  margin-bottom: 8px;
+}
+.look-detail p {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+.look-detail > .look-tools {
+  margin: 18px 0 32px;
+}
+.look-cover img {
+  display: block;
+  width: 100%;
+  max-height: 54dvh;
+  object-fit: contain;
+  margin-bottom: 24px;
+  border-radius: 16px;
+}
+.look-line {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+.look-line .look-art,
+.look-preview {
+  width: 72px;
+  aspect-ratio: 1;
+}
+.look-line p {
+  margin: 4px 0;
+  color: var(--sub);
+  font-size: 14px;
+}
+.composer fieldset,
+.look-edit-row,
+.composer label {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.composer fieldset {
+  padding: 0;
+  border: 0;
+  margin: 24px 0;
+}
+.composer label {
+  font-size: 14px;
+  gap: 7px;
+}
+.composer :is(input:not([type="file"]), textarea, select),
+.look-picker input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px;
+  background: white;
+  color: var(--ink);
+}
+.composer textarea {
+  resize: vertical;
+}
+.composer .look-upload {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--rose);
+  position: relative;
+  cursor: pointer;
+}
+.look-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.look-upload:focus-within {
+  outline: 2px solid var(--rose);
+}
+.look-edit-row {
+  padding: 12px 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+.look-edit-row .look-tools {
+  gap: 0;
+  flex-shrink: 0;
+}
+.look-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  gap: 12px;
+}
+.look-picker input {
+  position: sticky;
+  top: 0;
+  margin: 12px 0;
+}
+.look-picker button {
+  display: grid;
+  text-align: left;
+  gap: 5px;
+  width: 100%;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  min-height: 46px;
+}
+@media (max-width: 520px) {
+  .look-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+  }
+  .look-card strong {
+    font-size: 15px;
+  }
+  .look-tools {
+    gap: 6px;
+  }
+  .look-tools button {
+    padding-inline: 10px;
+  }
+}
