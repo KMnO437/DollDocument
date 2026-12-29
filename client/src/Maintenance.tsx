@@ -1,6 +1,14 @@
+import { SaveBar } from "./ui/SaveBar";
+import { Loading } from "./ui/Loading";
+import {
+  ChoiceSheet,
+  choices as makeChoices,
+  type Choice,
+} from "./ui/ChoiceSheet";
+import { Thumb } from "./Browse";
 import { readImage } from "./readImage";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { kinds, type Catalog, type Kind } from "./catalog";
 import { Button } from "./ui/button";
 import { I, Sheet } from "./ui/elements";
@@ -45,7 +53,7 @@ const labels = {
   ...terms,
   name: "名称",
   image: "主图",
-  tags: "标签",
+  tags: "固定标签",
   established_at: "成立时间",
   accounts: "官方账号",
   brand: "所属品牌",
@@ -58,6 +66,8 @@ const labels = {
   is_secret: "隐藏款",
   is_carded: "吊卡",
   detail_images: "详情图",
+  projects: "所属企划",
+  dolls: "所属人偶",
   parts: "关联部件",
   part_type: "部件类型",
   related_part_ids: "相关版本",
@@ -93,6 +103,8 @@ type Fields = Record<keyof typeof states, keyof typeof specStatus> &
     is_secret: boolean | null;
     is_carded: boolean | null;
     detail_images: number[];
+    projects: number[];
+    dolls: number[];
     parts: number[];
     part_type: number | null;
     related_part_ids: number[];
@@ -100,6 +112,10 @@ type Fields = Record<keyof typeof states, keyof typeof specStatus> &
     extra_params: { label: string; value: string }[];
   };
 type Source = { base: string; data: Fields; choices: Choices };
+type TagEdit = Omit<Edit, "kind" | "data"> & {
+  kind: "tag";
+  data: { name: string; kind: Kind; target: string; category: string };
+};
 interface Edit {
   id: number;
   kind: Kind;
@@ -155,11 +171,7 @@ function Load<T>({
         {error} · 重试
       </button>
     );
-  return data === undefined ? (
-    <small role="status">加载中…</small>
-  ) : (
-    children(data)
-  );
+  return data === undefined ? <Loading /> : children(data);
 }
 
 function options(c: Catalog, choices: Choices, target: string): Choices {
@@ -181,6 +193,8 @@ function options(c: Catalog, choices: Choices, target: string): Choices {
     ...choices,
     brand: entries("brand"),
     project: entries("project"),
+    projects: entries("project"),
+    dolls: entries("doll"),
     parts,
     related_part_ids: parts,
   };
@@ -280,7 +294,35 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
   const [kind, id] = target.split("/");
   // A later fetch must never advance the revision underneath an open draft.
   const [base] = useState(source.base);
-  const [data, setData] = useState(source.data);
+  const { search } = useLocation();
+  const [data, setData] = useState(() => {
+    const data = source.data;
+    if (id !== "0") return data;
+    const from = new URLSearchParams(search).get("from");
+    const [entry] = from ? c.resolve([from]) : [];
+    if (!entry) return data;
+    const lineage = [entry, ...c.ancestors(entry)];
+    const idsFor = (type: Kind) =>
+      lineage
+        .filter((item) => item.kind === type && item.name !== "标签未定义")
+        .map((item) => Number(item.key.split("/")[1]));
+    const draft = { ...data };
+    const brands = idsFor("brand");
+    const projects = idsFor("project");
+    // A shared part can have multiple lineages. Never guess a single owner.
+    if (kind !== "brand" && brands.length === 1) draft.brand = brands[0];
+    if (kind === "doll" && projects.length === 1) draft.project = projects[0];
+    if (kind === "part") {
+      draft.projects = projects;
+      draft.dolls = idsFor("doll");
+    }
+    if (entry.kind === "part") {
+      const pk = Number(entry.key.split("/")[1]);
+      if (kind === "part") draft.related_part_ids = [pk];
+      if (kind === "project" || kind === "doll") draft.parts = [pk];
+    }
+    return draft;
+  });
   const [measures, setMeasures] = useState(() =>
     (source.data.measurements ?? []).map(
       ({ metric_code, value_tenth_mm, note }) => ({
@@ -353,18 +395,16 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
     return (
       <label>
         {labels[field]}
-        <select
+        <ChoiceSheet
+          label={labels[field]}
           value={String(data[field] ?? "")}
-          onChange={(e) =>
-            update({
-              [field]: e.target.value ? e.target.value === "true" : null,
-            })
-          }
-        >
-          {field !== "is_extra" && <option value="">待补充</option>}
-          <option value="true">是</option>
-          <option value="false">否</option>
-        </select>
+          options={makeChoices({
+            ...(field === "is_extra" ? {} : { "": "待补充" }),
+            true: "是",
+            false: "否",
+          })}
+          onChange={(v) => update({ [field]: v ? v === "true" : null })}
+        />
       </label>
     );
   }
@@ -373,6 +413,8 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
       | "brand"
       | "project"
       | "part_type"
+      | "projects"
+      | "dolls"
       | "parts"
       | "related_part_ids"
       | "tags"
@@ -381,38 +423,76 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
     const selected = data[field];
     const list = choices[field] ?? [];
     const multi = Array.isArray(selected);
-    if (multi && !list.length && !selected.length) return null;
+    const entity =
+      field === "brand" || field === "project"
+        ? field
+        : field === "projects"
+          ? "project"
+          : field === "dolls"
+            ? "doll"
+            : field === "parts" || field === "related_part_ids"
+              ? "part"
+              : undefined;
+    const rows: Choice[] = list.map(({ id, name }) => {
+      const item = entity && c.map.get(entity + "/" + id);
+      if (!item) return { value: String(id), label: name };
+      const parents = c.ancestors(item);
+      return {
+        value: String(id),
+        label: item.name,
+        detail: [item.type, ...parents.map((p) => p.name)]
+          .filter(Boolean)
+          .join(" · "),
+        image: <Thumb item={item} />,
+        search: c.search.get(item),
+        type: item.type,
+        brands: parents.filter((p) => p.kind === "brand").map((p) => p.key),
+      };
+    });
+    if (multi)
+      for (const id of selected)
+        if (!list.some((item) => item.id === id))
+          rows.push({ value: String(id), label: "#" + id });
+    const common = {
+      label: labels[field],
+      options: rows,
+      entity,
+      brands:
+        entity && entity !== "brand"
+          ? c.items
+              .filter((i) => i.kind === "brand")
+              .map((i) => ({
+                value: i.key,
+                label: i.name,
+                image: <Thumb item={i} />,
+              }))
+          : undefined,
+    } as const;
+    if (multi && !rows.length) return null;
     return (
       <div className="edit-choice" key={field}>
         <label>
           {labels[field]}
           {field === "part_type" && " *"}
-          <select
-            required={field === "part_type"}
-            value={multi ? "" : (selected ?? "")}
-            onChange={(e) => {
-              const value = Number(e.target.value);
-              update({ [field]: multi ? [...selected, value] : value || null });
-            }}
-          >
-            <option value="" disabled={multi}>
-              {multi ? `添加${labels[field]}` : "请选择"}
-            </option>
-            {!multi &&
-              selected &&
-              !list.some((item) => item.id === selected) && (
-                <option value={selected}>#{selected}</option>
-              )}
-            {list.map(({ id, name }) => (
-              <option
-                key={id}
-                value={id}
-                disabled={multi && selected.includes(id)}
-              >
-                {name}
-              </option>
-            ))}
-          </select>
+          {multi ? (
+            <ChoiceSheet
+              multiple
+              {...common}
+              value={selected.map(String)}
+              placeholder={
+                field === "tags" ? "选择固定标签" : "添加" + labels[field]
+              }
+              onChange={(ids: string[]) => update({ [field]: ids.map(Number) })}
+            />
+          ) : (
+            <ChoiceSheet
+              {...common}
+              required={field === "part_type"}
+              clearable={field !== "part_type"}
+              value={String(selected ?? "")}
+              onChange={(v: string) => update({ [field]: Number(v) || null })}
+            />
+          )}
         </label>
         {multi &&
           selected.map((id) => {
@@ -439,8 +519,10 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
     const ids =
       field === "image" ? (data.image ? [data.image] : []) : data.detail_images;
     const label = labels[field];
+    const main = field === "image";
+    const action = (main && ids.length ? "更换" : "上传") + label;
     return (
-      <div className="edit-images">
+      <div className={main ? "edit-images edit-cover" : "edit-images"}>
         {ids.map((id, i) => (
           <div className="lineup" key={id}>
             <Preview id={id} title={label} request={request} />
@@ -461,10 +543,19 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
             </Button>
           </div>
         ))}
-        <label className="edit-upload outlined">
-          {field === "image" && ids.length ? "更换" : "上传"}
-          {label}
+        <label
+          className={main ? "edit-upload cover-picker" : "edit-upload outlined"}
+        >
+          {main &&
+            (busy === label ? (
+              <Loading inline label="上传中" />
+            ) : (
+              <I name="image-plus" size={ids.length ? 22 : 32} />
+            ))}
+          <span>{action}</span>
+          {main && !ids.length && <small>JPG、PNG、WebP · 10 MB 以内</small>}
           <input
+            aria-label={action}
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={async (e) => {
@@ -490,7 +581,7 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
             }}
           />
         </label>
-        {busy === label && <small role="status">上传中…</small>}
+        {!main && busy === label && <Loading inline label="上传中" />}
         {uploadError?.field === field && (
           <small role="alert">{uploadError.message}</small>
         )}
@@ -499,7 +590,10 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
   }
   if (sent)
     return (
-      <p className="empty" role="status">
+      <p className="empty edit-receipt" role="status">
+        <span>
+          <I name="clock-3" size={32} />
+        </span>
         {data.name} 已提交，等待审核。
       </p>
     );
@@ -510,12 +604,9 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
         if (!busy) void submit();
       }}
     >
-      <h1>
-        {Number(id) ? "编辑" : "新增"}
-        {kinds[kind as Kind]}
-      </h1>
       <fieldset disabled={!!busy}>
         <section className="stack">
+          {images("image")}
           <label>
             名称 *
             <input
@@ -535,7 +626,14 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
               </div>
             </>
           )}
-          {kind === "part" && pick("part_type")}
+          {(kind === "doll" || kind === "part") && pick("brand")}
+          {kind === "part" && (
+            <>
+              {pick("part_type")}
+              {pick("projects")}
+              {pick("dolls")}
+            </>
+          )}
           {kind === "doll" && pick("project")}
           {(kind === "brand" || kind === "doll") && (
             <label>
@@ -565,7 +663,6 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
               </div>
             </>
           )}
-          {images("image")}
           {kind === "doll" && images("detail_images")}
           {pick("tags")}
           {kind !== "brand" &&
@@ -614,24 +711,18 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
                 <>
                   <label>
                     测量项
-                    <select
+                    <ChoiceSheet
+                      label="测量项"
                       required
                       value={item.metric_code}
-                      onChange={(e) => change({ metric_code: e.target.value })}
-                    >
-                      <option value="">请选择</option>
-                      {Object.entries(c.metrics).map(([code, name]) => (
-                        <option
-                          key={code}
-                          value={code}
-                          disabled={measures.some(
-                            (m) => m !== item && m.metric_code === code,
-                          )}
-                        >
-                          {name}
-                        </option>
-                      ))}
-                    </select>
+                      options={makeChoices(c.metrics).map((o) => ({
+                        ...o,
+                        disabled: measures.some(
+                          (m) => m !== item && m.metric_code === o.value,
+                        ),
+                      }))}
+                      onChange={(v) => change({ metric_code: v })}
+                    />
                   </label>
                   <label>
                     数值 (mm)
@@ -663,16 +754,12 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
                 {keys(states).map((key) => (
                   <label key={key}>
                     {states[key]}
-                    <select
+                    <ChoiceSheet
+                      label={states[key]}
                       value={data[key]}
-                      onChange={(e) => update({ [key]: e.target.value })}
-                    >
-                      {Object.entries(specStatus).map(([value, name]) => (
-                        <option key={value} value={value}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
+                      options={makeChoices(specStatus)}
+                      onChange={(v) => update({ [key]: v })}
+                    />
                   </label>
                 ))}
                 {keys(terms).map(pick)}
@@ -718,10 +805,18 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
             onChange={(e) => setSummary(e.target.value)}
           />
         </label>
-        {error && <p role="alert">{error}</p>}
-        <Button className="mt-4 w-full" type="submit">
-          {busy === "提交中…" ? busy : "提交审核"}
-        </Button>
+        <SaveBar error={error}>
+          <Button type="submit">
+            {busy === "提交中…" ? (
+              <Loading inline label="提交中" />
+            ) : (
+              <>
+                <I name="send" size={18} />
+                提交审核
+              </>
+            )}
+          </Button>
+        </SaveBar>
       </fieldset>
     </form>
   );
@@ -828,7 +923,7 @@ function Review({
   done,
   reload,
 }: {
-  edit: Edit;
+  edit: Edit | TagEdit;
   request: Request;
   done: (notice: string) => void;
   reload: () => void;
@@ -927,7 +1022,11 @@ function Records({ c, request, staff, refreshed }: Props) {
           {notice}
         </p>
       )}
-      <Load<Edit[]> key={version} path={`edits/${tab}`} request={request}>
+      <Load<(Edit | TagEdit)[]>
+        key={version}
+        path={`edits/${tab}`}
+        request={request}
+      >
         {(rows) =>
           !rows.length ? (
             <p className="empty">
@@ -936,6 +1035,7 @@ function Records({ c, request, staff, refreshed }: Props) {
           ) : (
             rows.map((edit) => {
               const open = expanded === edit.id;
+              const kind = edit.kind === "tag" ? edit.data.kind : edit.kind;
               return (
                 <article className="edit-record" key={edit.id}>
                   <button
@@ -946,7 +1046,8 @@ function Records({ c, request, staff, refreshed }: Props) {
                     <span className="min-w-0">
                       <small>
                         {edit.before?.name ? "编辑" : "新增"}
-                        {kinds[edit.kind]} · {edit.author}
+                        {edit.kind === "tag" ? "标签" : kinds[edit.kind]} ·{" "}
+                        {edit.author}
                       </small>
                       <strong>{edit.data.name}</strong>
                       <small>{formatDate(edit.created_at)}</small>
@@ -966,36 +1067,43 @@ function Records({ c, request, staff, refreshed }: Props) {
                           {edit.summary}
                         </div>
                       )}
-                      <Load<Source>
-                        path={`edits/source/${edit.kind}/0/`}
-                        request={request}
-                      >
-                        {({ choices }) => (
-                          <>
+                      {edit.kind === "tag" ? (
+                        <div className="edit-note">
+                          <small>
+                            {kinds[kind]} · {edit.data.target}
+                          </small>
+                          {edit.data.category} · #{edit.data.name}
+                        </div>
+                      ) : (
+                        <Load<Source>
+                          path={`edits/source/${edit.kind}/${edit.target_id}/`}
+                          request={request}
+                        >
+                          {({ choices }) => (
                             <Difference
                               edit={edit}
                               c={c}
                               choices={choices}
                               request={request}
                             />
-                            {staff && edit.status === "pending" && (
-                              <Review
-                                edit={edit}
-                                request={request}
-                                reload={reload}
-                                done={(message) => {
-                                  reload(message);
-                                  refreshed();
-                                }}
-                              />
-                            )}
-                          </>
-                        )}
-                      </Load>
+                          )}
+                        </Load>
+                      )}
+                      {staff && edit.status === "pending" && (
+                        <Review
+                          edit={edit}
+                          request={request}
+                          reload={reload}
+                          done={(message) => {
+                            reload(message);
+                            refreshed();
+                          }}
+                        />
+                      )}
                       {edit.target_id > 0 && (
                         <Button asChild variant="outline">
                           <Link
-                            to={`/${edit.status === "approved" ? "entry" : "work"}/${edit.kind}/${edit.target_id}`}
+                            to={`/${edit.status === "approved" ? "entry" : "work"}/${kind}/${edit.target_id}`}
                           >
                             {edit.status === "approved"
                               ? "查看词条"

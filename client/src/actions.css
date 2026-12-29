@@ -117,7 +117,7 @@ article:has(.action-dock) .floating-edit {
   overflow: auto;
 }
 .plan-pick > input,
-.plan-pick select {
+.plan-pick .choice-trigger {
   min-height: 44px;
   padding: 10px;
   border: 1px solid var(--line);
@@ -125,8 +125,13 @@ article:has(.action-dock) .floating-edit {
   min-width: 0;
   width: 100%;
 }
-.plan-pick select {
+.plan-pick .choice-trigger {
   width: auto;
+}
+.sheet .plan-pick > [data-slot="button"] {
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 8px 0 8px white;
 }
 .plan-pick button:not([data-slot]) {
   text-align: left;

@@ -6,6 +6,16 @@ declare const __icons__: Record<string, IconifyIcon>;
 export function I({ name, size = 20 }: { name: string; size?: number }) {
   return <Icon icon={__icons__[name]} width={size} height={size} aria-hidden />;
 }
+// Keep the selected content mounted while Radix plays its exit animation.
+export function useSheetState<T>(initial: T) {
+  const [state, set] = useState({ open: false, value: initial });
+  function select(value?: T | null) {
+    set((previous) =>
+      value == null ? { ...previous, open: false } : { value, open: true },
+    );
+  }
+  return [state.value, select, state.open] as const;
+}
 export function Sheet({
   trigger,
   title,

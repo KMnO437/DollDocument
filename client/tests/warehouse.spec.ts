@@ -19,6 +19,7 @@ test("详情入库、合并、筛选、公开与自定义移除", async ({ page 
   await modal.getByLabel("密码").fill("Test!" + randomUUID());
   await modal.getByText("注册并登录").click();
   await modal.getByLabel("数量").fill("2");
+  await expect(modal.getByText("确认入库")).toBeInViewport({ ratio: 1 });
   await modal.getByText("确认入库").click();
   await expect(modal).toHaveCount(0);
   await click("加入仓库");
@@ -58,11 +59,16 @@ test("详情入库、合并、筛选、公开与自定义移除", async ({ page 
         path: `${process.env.SCREEN_DIR}/stock-${width}.png`,
       });
   }
-  await view.getByLabel("分类", { exact: true }).selectOption("custom");
+  await view.getByLabel("分类", { exact: true }).click();
+  await page
+    .locator(".choice-row")
+    .getByText("自定义", { exact: true })
+    .click();
   await expect(view.getByText("1 条记录 · 共 1 件")).toBeVisible();
   await click("手作兔耳");
   await dialog.getByText("编辑记录").click();
-  await dialog.getByLabel("状态").selectOption("wanted");
+  await dialog.getByLabel("状态").click();
+  await page.locator(".choice-row").getByText("想要", { exact: true }).click();
   await dialog.getByText("保存修改").click();
   await expect(view.getByText("想要 · 1 件 · 公开")).toBeVisible();
   await click("手作兔耳");

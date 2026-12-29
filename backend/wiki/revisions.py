@@ -11,14 +11,14 @@ from .queries import visible
 
 MODELS = {'brand': m.Brand, **m.CATALOG}
 SCALARS = {'brand': ['established_at', 'description'], 'project': ['brand_id', 'disclosed_at', 'sale_at'],
-           'doll': ['project_id', 'description', 'is_extra', 'extra_type', 'is_secret', 'is_carded'],
-           'part': ['part_type_id', 'related_part_ids']}
+           'doll': ['brand_id', 'project_id', 'description', 'is_extra', 'extra_type', 'is_secret', 'is_carded'],
+           'part': ['brand_id', 'part_type_id', 'related_part_ids']}
 STATES = 'open_eyes rooted_hair special_body makeup complex_eye_color complex_hair_color'.split()
 DATES = ('established_at', 'disclosed_at', 'sale_at')
 
 
-def choices(kind):
-    result = {'tags': list(m.Tag.objects.filter(target_type=kind, category__is_enabled=True).values('id', 'name'))}
+def choices(kind, pk=0):
+    result = {'tags': list(m.Tag.objects.filter(target_type=kind, entitytag__target_id=pk, entitytag__target_type=kind).values('id', 'name'))}
     if kind != 'brand':
         for key, category in {**m.ATTR_TYPES, 'part_type': m.DictType.PART}.items():
             result[key] = list(m.DictEntry.objects.filter(dict_type=category, is_enabled=True)
@@ -26,12 +26,15 @@ def choices(kind):
     return result
 
 
-def snapshot(kind, pk):
+PART_OWNERS = [('projects', 'project', m.Project), ('dolls', 'doll', m.Doll)]
+
+
+def snapshot(kind, pk, *, legacy_owners=False):
     model = MODELS[kind]
     obj = get_object_or_404(visible(model), pk=pk) if pk else model()
     target = dict(target_type=kind, target_id=pk)
     data = {'name': obj.name, 'image': obj.image_id, 'tags': list(m.EntityTag.objects.filter(
-        **target).order_by('tag_id').values_list('tag_id', flat=True))}
+        **target, is_recommended=True).order_by('tag_id').values_list('tag_id', flat=True))}
     for field in SCALARS[kind]:
         value = getattr(obj, field)
         data[field.removesuffix('_id')] = value.isoformat() if field in DATES and value else value
@@ -41,6 +44,11 @@ def snapshot(kind, pk):
         if kind in ('project', 'doll'):
             data['parts'] = list(obj.part_links.filter(part__in=visible(m.Part)).order_by('part_id')
                                  .values_list('part_id', flat=True)) if pk else []
+        if kind == 'part':
+            for field, owner, model in PART_OWNERS:
+                links = getattr(obj, owner + '_links') if pk else None
+                data[field] = list(links.filter(**{owner + '_id__in': visible(model)}).order_by(
+                    owner + '_id').values_list(owner + '_id', flat=True)) if pk else []
         if kind == 'doll':
             data['detail_images'] = list(obj.detail_images.order_by('sort_order', 'id').values_list(
                 'image_id', flat=True)) if pk else []
@@ -59,6 +67,11 @@ def snapshot(kind, pk):
     version = data.copy()
     if kind == 'brand' and not version['description']:
         del version['description']
+    # Old revisions did not edit these relationships. Preserve their base digest.
+    if kind in ('doll', 'part') and version['brand'] is None:
+        del version['brand']
+    if kind == 'part' and (legacy_owners or not pk):
+        del version['projects'], version['dolls']
     raw = json.dumps([kind, pk, last, version], sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(raw.encode()).hexdigest(), data
 
@@ -106,7 +119,7 @@ def available_image(user, pk):
 def validate(kind, pk, data, before, user):
     require(isinstance(data, dict) and data.keys() == before.keys(), '字段有变化，请重新打开词条')
     string(data['name'], 200)
-    options = choices(kind)
+    options = choices(kind, pk)
     for key in ['tags', *(m.ATTR_TYPES if kind != 'brand' else [])]:
         ids(data[key], [opt['id'] for opt in options[key]] + before[key])
     for key in DATES:
@@ -120,6 +133,8 @@ def validate(kind, pk, data, before, user):
         if key in data:
             ids(data[key], visible(m.Part).values_list('pk', flat=True))
     if kind == 'part':
+        for field, _, model in PART_OWNERS:
+            ids(data[field], visible(model).values_list('pk', flat=True))
         require(pk not in data['related_part_ids'], '不能关联自身')
         require(valid_id(data['part_type']) and data['part_type'] in [before['part_type'], *[
             x['id'] for x in options['part_type']]], '请选择部件类型')
@@ -168,10 +183,9 @@ def publish(kind, pk, data, before):
         setattr(obj, field, data[field.removesuffix('_id')])
     obj.save()
     target = dict(target_type=kind, target_id=obj.pk)
-    removed = set(before['tags']) - set(data['tags'])
-    m.EntityTag.objects.filter(**target, tag_id__in=removed).delete()
-    for tag in set(data['tags']) - set(before['tags']):
-        m.EntityTag.objects.create(**target, tag_id=tag)
+    links = m.EntityTag.objects.filter(**target)
+    links.filter(tag_id__in=set(before['tags']) - set(data['tags'])).update(is_recommended=False)
+    links.filter(tag_id__in=data['tags']).update(is_recommended=True)
     if kind == 'brand':
         if data['accounts'] != before['accounts']:
             obj.accounts.all().delete()
@@ -182,6 +196,14 @@ def publish(kind, pk, data, before):
         obj.part_links.filter(part_id__in=set(before['parts']) - set(data['parts'])).delete()
         for part in set(data['parts']) - set(before['parts']):
             obj.part_links.create(part_id=part)
+    if kind == 'part':
+        for field, owner, _ in PART_OWNERS:
+            links = getattr(obj, owner + '_links')
+            removed = set(before[field]) - set(data[field])
+            if removed:
+                links.filter(**{owner + '_id__in': removed}).delete()
+            for parent_id in set(data[field]) - set(before[field]):
+                links.create(**{owner + '_id': parent_id})
     if kind == 'doll' and data['detail_images'] != before['detail_images']:
         obj.detail_images.all().delete()
         for order, image_id in enumerate(data['detail_images']):

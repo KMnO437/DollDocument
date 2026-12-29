@@ -22,7 +22,7 @@ test("公开方案、重复部件、照片、点赞收藏与转私密", async ({
   await view.getByLabel("密码").fill("Test!" + randomUUID());
   await click("注册并登录");
   await view.getByLabel("方案名称").fill(name);
-  await expect(view.getByLabel("可见范围")).toHaveValue("public");
+  await expect(view.getByLabel("可见范围")).toHaveText("公开");
   await view.getByLabel("介绍").fill("浅色蝴蝶结配米白裙子。");
   const image = {
     name: "a.png",
@@ -44,6 +44,9 @@ test("公开方案、重复部件、照片、点赞收藏与转私密", async ({
   await view.getByLabel("条目照片").setInputFiles(image);
   await view.getByLabel("数量").last().fill("2");
   await view.getByLabel("上移").last().click();
+  await expect(view.getByText("发布方案", { exact: true })).toBeInViewport({
+    ratio: 1,
+  });
   await shot("composer");
   await click("发布方案");
   await expect(view.getByRole("heading", { name })).toBeVisible();
@@ -73,7 +76,11 @@ test("公开方案、重复部件、照片、点赞收藏与转私密", async ({
   }
   await click(name);
   await click("编辑方案");
-  await view.getByLabel("可见范围").selectOption("private");
+  await view.getByLabel("可见范围").click();
+  await page
+    .locator(".choice-row")
+    .getByText("仅自己可见", { exact: true })
+    .click();
   await click("保存为私密");
   await expect(view.getByText(/· 仅自己可见/)).toBeVisible();
   await expect(view.locator(".look-cover img")).toHaveAttribute(

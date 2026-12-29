@@ -1,3 +1,6 @@
+import { SaveBar } from "./ui/SaveBar";
+import { Loading } from "./ui/Loading";
+import { ChoiceSheet, visibility } from "./ui/ChoiceSheet";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useIonRouter } from "@ionic/react";
@@ -248,7 +251,7 @@ function Feed({ c, part }: { c: Catalog; part: string | null }) {
         ))}
       </div>
       {loading ? (
-        <p role="status">加载中…</p>
+        <Loading />
       ) : error ? (
         <p role="alert">
           {error}
@@ -312,7 +315,7 @@ function Detail({ c, id }: { c: Catalog; id: string }) {
         </Button>
       </p>
     ) : (
-      <p role="status">加载中…</p>
+      <Loading />
     );
   if (editing)
     return (
@@ -761,25 +764,29 @@ function Composer({
         </div>
         <label>
           可见范围
-          <select
+          <ChoiceSheet
+            label="可见范围"
             value={plan.is_public ? "public" : "private"}
-            onChange={(e) => update({ is_public: e.target.value === "public" })}
-          >
-            <option value="public">公开</option>
-            <option value="private">仅自己可见</option>
-          </select>
+            onChange={(v) => update({ is_public: v === "public" })}
+            options={visibility}
+          />
         </label>
-        {error && <p role="alert">{error}</p>}
-        <div className="look-tools">
+        <SaveBar error={error}>
           <Button type="submit">
-            {busy ? "保存中…" : plan.is_public ? "发布方案" : "保存为私密"}
+            {busy ? (
+              <Loading inline label="保存中" />
+            ) : plan.is_public ? (
+              "发布方案"
+            ) : (
+              "保存为私密"
+            )}
           </Button>
           {cancel && (
             <Button type="button" variant="ghost" onClick={cancel}>
               取消
             </Button>
           )}
-        </div>
+        </SaveBar>
       </fieldset>
     </form>
   );

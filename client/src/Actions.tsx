@@ -1,3 +1,5 @@
+import { Loading } from "./ui/Loading";
+import { ChoiceSheet, visibility } from "./ui/ChoiceSheet";
 import { useState, lazy, Suspense } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,7 +14,7 @@ import {
   type Entry,
 } from "./catalog";
 import { Button } from "./ui/button";
-import { I } from "./ui/elements";
+import { I, useSheetState } from "./ui/elements";
 import { EntityCard } from "./RelatedCarousel";
 import "./actions.css";
 const QuickStock = lazy(() =>
@@ -63,7 +65,7 @@ export function Favorites({ c }: { c: Catalog }) {
       {list.isError ? (
         <Button onClick={() => list.refetch()}>加载失败，重试</Button>
       ) : list.isPending ? (
-        <p>加载中…</p>
+        <Loading />
       ) : rows.length ? (
         <div className="entity-grid">
           {rows.map((item) => (
@@ -104,7 +106,7 @@ export function Actions({
   quick = false,
 }: { quick?: boolean } & Props) {
   const user = useAccount();
-  const [mode, set] = useState<Mode>();
+  const [mode, set, sheetOpen] = useSheetState<Mode>("menu");
   const [notice, show] = useState("");
   const brand = item.kind === "brand";
   function done(msg: string) {
@@ -128,7 +130,7 @@ export function Actions({
   return (
     <>
       <Dialog.Root
-        open={!!mode}
+        open={sheetOpen}
         onOpenChange={(open) => {
           if (!open) set(undefined);
         }}
@@ -146,44 +148,38 @@ export function Actions({
         ) : (
           <div className={brand ? "brand-save" : "action-dock"}>{actions}</div>
         )}
-        {mode && (
-          <Dialog.Portal>
-            <Dialog.Overlay className="overlay" />
-            <Dialog.Content className="sheet" aria-describedby={undefined}>
-              <div className="between">
-                <Dialog.Title>{item.name}</Dialog.Title>
-                <Dialog.Close asChild>
-                  <Button size="icon" variant="ghost" aria-label="关闭">
-                    <I name="x" />
-                  </Button>
-                </Dialog.Close>
+        <Dialog.Portal>
+          <Dialog.Overlay className="overlay" />
+          <Dialog.Content className="sheet" aria-describedby={undefined}>
+            <div className="between">
+              <Dialog.Title>{item.name}</Dialog.Title>
+              <Dialog.Close asChild>
+                <Button size="icon" variant="ghost" aria-label="关闭">
+                  <I name="x" />
+                </Button>
+              </Dialog.Close>
+            </div>
+            {mode === "menu" ? (
+              <div className="action-menu">
+                {actions}
+                {!brand &&
+                  Object.keys(c.metrics).some((key) => key in item.fields) && (
+                    <QuickCompare item={item} />
+                  )}
               </div>
-              {mode === "menu" ? (
-                <div className="action-menu">
-                  {actions}
-                  {!brand &&
-                    Object.keys(c.metrics).some(
-                      (key) => key in item.fields,
-                    ) && <QuickCompare item={item} />}
-                </div>
-              ) : !user ? (
-                <Login />
-              ) : mode === "favorite" ? (
-                <FavoriteButton item={item} login={() => {}} />
-              ) : mode === "stock" ? (
-                <Suspense fallback={<p>加载中…</p>}>
-                  <QuickStock
-                    c={c}
-                    item={item}
-                    done={() => done("已加入仓库")}
-                  />
-                </Suspense>
-              ) : (
-                <PlanPicker item={item} c={c} done={done} />
-              )}
-            </Dialog.Content>
-          </Dialog.Portal>
-        )}
+            ) : !user ? (
+              <Login />
+            ) : mode === "favorite" ? (
+              <FavoriteButton item={item} login={() => {}} />
+            ) : mode === "stock" ? (
+              <Suspense fallback={<Loading />}>
+                <QuickStock c={c} item={item} done={() => done("已加入仓库")} />
+              </Suspense>
+            ) : (
+              <PlanPicker item={item} c={c} done={done} />
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
       </Dialog.Root>
       {notice && (
         <div role="status" className="action-toast">
@@ -353,7 +349,7 @@ export function PlanPicker({
           {list.isError ? (
             <button onClick={() => list.refetch()}>加载失败，重试</button>
           ) : list.isPending ? (
-            <p>正在读取方案…</p>
+            <Loading />
           ) : (
             <div>
               {list.data.map((p) => (
@@ -391,16 +387,15 @@ export function PlanPicker({
           />
           <label>
             可见范围
-            <select
+            <ChoiceSheet
+              label="可见范围"
               value={visible ? "public" : "private"}
-              onChange={(e) => publish(e.target.value === "public")}
-            >
-              <option value="public">公开</option>
-              <option value="private">仅自己可见</option>
-            </select>
+              onChange={(v) => publish(v === "public")}
+              options={visibility}
+            />
           </label>
           <Button disabled={!name.trim()} onClick={save}>
-            创建并加入
+            {busy ? <Loading inline label="创建中" /> : "创建并加入"}
           </Button>
         </>
       )}

@@ -18,8 +18,8 @@ def visible(model, user=None):
         return model.objects.filter(deleted_at__isnull=True).filter(
             (public & Q(is_enabled=True)) | Q(owner=user) if getattr(user, 'is_authenticated', False)
             else public & Q(is_enabled=True))
-    if model is m.Project:
-        return qs.filter(Q(brand__isnull=True) | Q(brand_id__in=enabled(m.Brand)))
+    if model in (m.Project, m.Doll, m.Part):
+        qs = qs.filter(Q(brand__isnull=True) | Q(brand_id__in=enabled(m.Brand)))
     if model is m.Doll:
         return qs.filter(Q(project__isnull=True) | Q(project_id__in=visible(m.Project)))
     return qs
@@ -114,11 +114,11 @@ def measurements(obj):
 
 
 def tags(kind, pk):
-    from django.db.models import F, Sum
     rows = (m.EntityTag.objects.filter(target_type=kind, target_id=pk)
-            .select_related('tag__category').annotate(score=Sum(F('votes__value') * F('votes__weight'))).order_by('id'))
+            .select_related('tag__category').annotate(supports=Count('votes', filter=Q(votes__value=1)))
+            .order_by('-is_recommended', '-supports', 'id'))
     return [{'id': x.pk, 'name': x.tag.name, 'category': term_data(x.tag.category),
-             'is_recommended': x.is_recommended, 'score': x.score or 0} for x in rows]
+             'is_recommended': x.is_recommended, 'supports': x.supports} for x in rows]
 
 
 def resolve_target(kind, pk, models, user=None):

@@ -57,6 +57,7 @@ export function EntityCard({
   );
 }
 export function RelatedCarousel({
+  source,
   heading,
   more,
   c,
@@ -65,6 +66,7 @@ export function RelatedCarousel({
 }: {
   c: Catalog;
   kind: Kind;
+  source?: Entry;
   heading?: string;
   more?: string;
   rows: Entry[];
@@ -149,9 +151,20 @@ export function RelatedCarousel({
           )
         )}
       </div>
-      {rows.length ? (
+      {rows.length || source ? (
         <div ref={track} className="related-track">
           {cards()}
+          {source && (
+            <Link
+              className="related-add"
+              to={`/work/${kind}/0?from=${encodeURIComponent(source.key)}`}
+            >
+              <span className="thumb">
+                <I name="plus" size={32} />
+              </span>
+              <strong>添加{kinds[kind]}</strong>
+            </Link>
+          )}
         </div>
       ) : (
         <p className="related-empty">暂无{title}</p>

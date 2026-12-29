@@ -1,0 +1,53 @@
+.save-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 3;
+  background: white;
+  border-top: 1px solid var(--line);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+.save-bar > div,
+.save-bar > p {
+  width: 100%;
+  max-width: var(--save-width, 740px);
+  margin: 0 auto;
+}
+.save-bar > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.save-bar > div > button[type="submit"] {
+  flex: 1;
+}
+.save-bar > p[role="alert"] {
+  color: var(--rose);
+  font-size: 14px;
+  max-height: 14dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+}
+.composer {
+  --save-width: 660px;
+}
+.stock-form {
+  --save-width: 480px;
+}
+main:has(.save-bar),
+.sheet:has(.save-bar) {
+  scroll-padding-bottom: calc(85px + env(safe-area-inset-bottom));
+}
+.page:has(.save-bar) {
+  animation: none;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+.page:has(.save-bar [role="alert"]) {
+  padding-bottom: calc(100px + 14dvh + env(safe-area-inset-bottom));
+}
+.sheet .save-bar {
+  position: sticky;
+  bottom: -1px;
+  padding: 10px 0 0;
+  z-index: 1;
+}

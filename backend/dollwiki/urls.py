@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import SimpleRouter
-from wiki import accounts, api, catalog, maintenance, outfits
+from wiki import accounts, api, catalog, maintenance, outfits, tags
 
 router = SimpleRouter()
 for prefix, view in [('brands', api.BrandView), ('projects', api.ProjectView), ('dolls', api.DollView),
@@ -29,6 +29,7 @@ urlpatterns = [
     path('api/v1/me/', api.my_profile),
     path('api/v1/users/<int:user_id>/', api.public_profile),
     path('api/v1/users/<int:user_id>/warehouse/', api.PublicWarehouseView.as_view({'get': 'list'})),
+    path('api/v1/tags/<slug:kind>/<int:pk>/', tags.manage),
     path('api/v1/entity-tags/<int:tag_id>/vote/', api.vote),
     path('api/v1/dictionaries/', api.dictionaries),
     path('api/v1/staff/images/', api.catalog_image_upload),

@@ -13,6 +13,7 @@ from rest_framework.parsers import BaseParser, JSONParser
 from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 
+from . import tags
 from .models import EditUpload, Revision
 from .revisions import MODELS, available_image, choices, publish, require, snapshot, string, valid_id, validate
 from .storage import save_image
@@ -83,7 +84,7 @@ def image_preview(image):
 def source(request, kind, pk):
     require(kind in MODELS and (not pk or valid_id(pk)))
     base, data = snapshot(kind, pk)
-    return Response(dict(base=base, data=data, choices=choices(kind)))
+    return Response(dict(base=base, data=data, choices=choices(kind, pk)))
 
 
 def record(row):
@@ -142,14 +143,25 @@ def review(request, pk):
     string(row.comment, 500, decision == 'approve')
     row.reviewed_at, row.reviewer = timezone.now(), request.user
     row.status = 'rejected'
-    if decision == 'approve':
+    if decision == 'approve' and row.kind == 'tag':
         try:
-            base, before = snapshot(row.kind, row.target_id)
+            tags.approve(row)
+        except (Http404, ValidationError):
+            row.status = 'conflict'
+            row.save()
+            return conflict()
+        row.status = 'approved'
+    elif decision == 'approve':
+        try:
+            legacy_owners = row.kind == 'part' and 'projects' not in row.before
+            base, before = snapshot(row.kind, row.target_id, legacy_owners=legacy_owners)
             require(base == row.base and row.author.is_active)
             # Older pending edits predate the optional brand description.
             data = row.data
             if row.kind == 'brand' and 'description' not in row.before:
                 data = {'description': '', **data}
+            if row.kind in ('doll', 'part') and 'brand' not in row.before:
+                data = {**before, **data}
             validate(row.kind, row.target_id, data, before, row.author)
         except (Http404, ValidationError):
             row.status = 'conflict'

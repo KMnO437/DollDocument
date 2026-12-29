@@ -27,11 +27,18 @@ export interface Entry {
   sources: Record<string, string>;
   variants?: string[];
 }
+export interface CommunityTag {
+  id: number;
+  name: string;
+  category: { id: number; name: string };
+  supports: number;
+  is_recommended: boolean;
+}
 export interface Detail {
   description?: string;
   related_part_ids?: number[];
   detail_images?: { image_url: string }[];
-  tags?: { id: number; name: string }[];
+  tags?: CommunityTag[];
   accounts?: { platform: string; url: string }[];
   established_at?: string;
   favorite_count?: number;
@@ -160,7 +167,16 @@ export function build({ items, metrics }: Index) {
       ),
     ]),
   );
-  return { items, metrics, map, resolve, below, ancestors, descendants, search };
+  return {
+    items,
+    metrics,
+    map,
+    resolve,
+    below,
+    ancestors,
+    descendants,
+    search,
+  };
 }
 export type Catalog = ReturnType<typeof build>;
 export function normalize(s: string) {

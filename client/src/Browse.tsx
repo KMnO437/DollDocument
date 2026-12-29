@@ -1,3 +1,4 @@
+import { ChoiceSheet, choices } from "./ui/ChoiceSheet";
 import { EntityCard, RelatedCarousel } from "./RelatedCarousel";
 import { useState } from "react";
 import { Link, useHistory, useLocation } from "react-router-dom";
@@ -255,18 +256,14 @@ function Filter({
     >
       <label>
         测量项目
-        <select
+        <ChoiceSheet
+          label="测量项目"
           value={r.metric}
-          onChange={(e) => set({ ...r, metric: e.target.value })}
+          onChange={(v) => set({ ...r, metric: v })}
+          options={choices(c.metrics)}
           required
-        >
-          <option value="">选择尺寸</option>
-          {Object.entries(c.metrics).map(([k, name]) => (
-            <option key={k} value={k}>
-              {name}
-            </option>
-          ))}
-        </select>
+          placeholder="选择尺寸"
+        />
       </label>
       <div className="lineup">
         {(["min", "max"] as const).map((key) => (
@@ -362,22 +359,21 @@ export function Library({ c, category }: { c: Catalog; category?: string }) {
       {category ? (
         <div className="category-tools">
           {category === "part" && (
-            <select
-              aria-label="部件类型"
+            <ChoiceSheet
+              label="部件类型"
               value={type}
-              onChange={(e) => change({ type: e.target.value })}
-            >
-              <option value="">全部类型</option>
-              {Array.from(
-                new Set(
-                  c.items.filter((i) => i.kind === "part").map((i) => i.type),
-                ),
-              )
-                .filter(Boolean)
-                .map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-            </select>
+              onChange={(v) => change({ type: v })}
+              options={[
+                { value: "", label: "全部类型" },
+                ...Array.from(
+                  new Set(
+                    c.items
+                      .filter((i) => i.kind === "part")
+                      .flatMap((i) => (i.type ? [i.type] : [])),
+                  ),
+                ).map((t) => ({ value: t, label: t })),
+              ]}
+            />
           )}
           {!range.metric && (
             <button

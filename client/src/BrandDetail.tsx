@@ -138,9 +138,9 @@ export function BrandDetail({
           ))}
         </div>
       ) : null}
-      <RelatedCarousel c={c} kind="project" rows={projects} />
-      <RelatedCarousel c={c} kind="doll" rows={dolls} />
-      <RelatedCarousel c={c} kind="part" rows={parts} />
+      <RelatedCarousel c={c} source={item} kind="project" rows={projects} />
+      <RelatedCarousel c={c} source={item} kind="doll" rows={dolls} />
+      <RelatedCarousel c={c} source={item} kind="part" rows={parts} />
     </div>
   );
 }

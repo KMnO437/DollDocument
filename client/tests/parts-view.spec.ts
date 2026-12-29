@@ -62,7 +62,7 @@ test("部件视图只读，保留来源，不展开企划或推测用量", async
   await expect(parts).toContainText("独立入库 · 已拥有 4 件");
   await expect(parts).toContainText("小鹿");
   await expect(parts).not.toContainText("企划赠品");
-  await expect(parts.getByRole("button")).toHaveCount(0);
+  await expect(parts.locator("button:not(.choice-trigger)")).toHaveCount(0);
   await expect(page.getByText("自定义入库")).toHaveCount(0);
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 820 });
@@ -76,9 +76,14 @@ test("部件视图只读，保留来源，不展开企划或推测用量", async
         path: `${process.env.SCREEN_DIR}/parts-${width}.png`,
       });
   }
-  await parts.getByLabel("部件来源").selectOption("doll");
+  await parts.getByLabel("部件来源").click();
+  await page
+    .locator(".choice-row")
+    .getByText("人偶内含", { exact: true })
+    .click();
   await expect(parts).not.toContainText("独立入库 ·");
-  await parts.getByLabel("来源状态").selectOption("wanted");
+  await parts.getByLabel("来源状态").click();
+  await page.locator(".choice-row").getByText("想要", { exact: true }).click();
   await expect(parts).not.toContainText("小兔");
   await expect(parts).toContainText("小熊");
   await parts.getByRole("searchbox").fill("不存在");

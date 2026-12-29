@@ -61,7 +61,7 @@ def catalog(request):
             row = rows[key] = dict(key=key, kind=kind, name=obj.name, parents=[], fields=fields[key], sources={})
             if obj.image_id:
                 row['image'] = reverse('reference-image', args=[kind, obj.pk])
-            if model == m.Project and obj.brand_id:
+            if model in (m.Project, m.Doll, m.Part) and obj.brand_id:
                 row['parents'].append(f'brand/{obj.brand_id}')
             if model == m.Doll:
                 row['extra'] = obj.is_extra

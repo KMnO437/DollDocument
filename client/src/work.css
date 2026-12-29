@@ -31,6 +31,9 @@
 .work-identity {
   margin-bottom: 20px;
 }
+.work-identity h1 {
+  margin: 0;
+}
 .work-identity strong {
   overflow-wrap: anywhere;
 }

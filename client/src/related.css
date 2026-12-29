@@ -11,7 +11,7 @@
   margin-top: 12px;
   min-height: 38px;
 }
-.category-tools select {
+.category-tools .choice-trigger {
   margin-right: auto;
   max-width: 70%;
   background: white;
@@ -32,9 +32,6 @@
 }
 .spread .related-track {
   grid-auto-columns: clamp(90px, 36%, 155px);
-}
-.brand-profile .brand-facts {
-  grid-template-columns: auto minmax(0, 1fr);
 }
 .related > .between {
   justify-content: flex-start;
@@ -80,12 +77,25 @@
 .related-track::-webkit-scrollbar {
   display: none;
 }
+.related-add {
+  align-self: start;
+  min-width: 0;
+  color: var(--rose);
+  scroll-snap-align: end;
+  outline-offset: -3px;
+}
+.related-add:hover .thumb,
+.related-add:focus-visible .thumb {
+  background: var(--blush);
+  border-color: var(--rose);
+}
 .related-card {
   display: block;
   min-width: 0;
   scroll-snap-align: start;
   outline-offset: -2px;
 }
+.related-add .thumb,
 .related-card .thumb {
   width: 100%;
   height: auto;
@@ -95,6 +105,13 @@
   color: #b7a7ad;
   margin-bottom: 10px;
 }
+.related-add .thumb {
+  display: grid;
+  place-items: center;
+  border: 1px dashed #dec4cc;
+  background: #fff9fa;
+  color: var(--rose);
+}
 .related-card .thumb svg {
   width: 28px;
   height: 28px;
@@ -102,6 +119,7 @@
 .related-card:hover .thumb img {
   transform: scale(1.04);
 }
+.related-add strong,
 .related-card strong,
 .related-card small {
   display: block;
@@ -109,6 +127,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.related-add strong,
 .related-card strong {
   font-size: 15px;
   font-weight: 600;
@@ -134,9 +153,11 @@
     gap: 12px;
     grid-auto-columns: min(36%, 154px);
   }
+  .related-add strong,
   .related-card strong {
     font-size: 14px;
   }
+  .related-add .thumb,
   .related-card .thumb {
     margin-bottom: 7px;
   }

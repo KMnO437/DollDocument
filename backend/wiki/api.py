@@ -8,7 +8,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as ModelError
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
@@ -103,7 +103,7 @@ class CatalogSerializer(serializers.BaseSerializer):
         if kind == 'brand':
             projects = q.visible(m.Project).filter(brand_id=obj.pk)
             data.update(established_at=obj.established_at, project_count=projects.count(),
-                        doll_count=q.visible(m.Doll).filter(project_id__in=projects).count())
+                        doll_count=q.visible(m.Doll).filter(Q(brand_id=obj.pk) | Q(project_id__in=projects)).count())
             if self.detail:
                 data['description'] = obj.description
                 data['accounts'] = list(obj.accounts.order_by('id').values('platform', 'url'))
@@ -117,7 +117,7 @@ class CatalogSerializer(serializers.BaseSerializer):
                 data.update(doll_ids=list(dolls.order_by('id').values_list('id', flat=True)),
                             part_ids=list(parts.order_by('id').values_list('id', flat=True)))
         elif kind == 'doll':
-            data.update(project_id=obj.project_id, brand_id=obj.project.brand_id if obj.project_id else None,
+            data.update(project_id=obj.project_id, brand_id=obj.brand_id or (obj.project.brand_id if obj.project_id else None),
                         is_extra=obj.is_extra, extra_type=obj.extra_type, is_secret=obj.is_secret, is_carded=obj.is_carded)
             if self.detail:
                 data.update(description=obj.description,
@@ -125,6 +125,7 @@ class CatalogSerializer(serializers.BaseSerializer):
                             detail_images=[{'id': x.pk, 'image_url': image_url('doll-detail', x), 'sort_order': x.sort_order}
                                            for x in obj.detail_images.order_by('sort_order', 'id')])
         elif kind == 'part':
+            data['brand_id'] = obj.brand_id
             data['part_type'] = q.term_data(obj.part_type)
             if self.detail:
                 ids = set(q.visible(m.Part).filter(id__in=obj.related_part_ids).values_list('id', flat=True))
@@ -471,7 +472,7 @@ def vote(request, tag_id):
             raise NotFound()
         s = VoteSerializer(data=request.data)
         s.is_valid(raise_exception=True)
-        weight = 2 if request.user.has_perm('wiki.weighted_tag_vote') else 1
+        weight = 1
         obj, _ = m.TagVote.objects.update_or_create(user=request.user, entity_tag=tag,
                                                    defaults={**s.validated_data, 'weight': weight})
     return Response({'value': obj.value, 'weight': obj.weight})

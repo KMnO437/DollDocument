@@ -38,6 +38,37 @@ class MaintenanceTests(TestCase):
         self.assertEqual(response.status_code, status, response.data)
         return response.data
 
+    def test_tag_review_votes_and_pinning(self):
+        path = f'/api/v1/tags/doll/{self.doll.pk}/'
+        category = m.DictEntry.objects.filter(dict_type=m.DictType.TAG).first()
+        body = {'name': ' New  Tag ', 'category_id': category.pk}
+        for _ in range(2):
+            self.assertEqual(self.client.post(path, body, format='json').status_code, 202)
+        row = m.Revision.objects.get(kind='tag')
+        self.assertFalse(m.EntityTag.objects.exists())
+        self.assertEqual(self.client.post(f'{ROOT}{row.pk}/', {'decision': 'approve'}).status_code, 403)
+        self.approve({'id': row.pk})
+        link = m.EntityTag.objects.get()
+        self.assertEqual(link.tag.name, 'New Tag')
+        self.assertEqual(link.votes.get().user, self.author)
+        vote = f'/api/v1/entity-tags/{link.pk}/vote/'
+        self.admin.put(vote, {'value': -1}, format='json')
+        detail = f'/api/v1/dolls/{self.doll.pk}/'
+        self.assertEqual(self.client.get(detail).data['tags'][0]['supports'], 1)
+        self.assertEqual(self.admin.get(path).data['votes'][link.pk], -1)
+        self.admin.put(vote, {'value': 1}, format='json')
+        self.assertEqual(self.client.get(detail).data['tags'][0]['supports'], 2)
+        for fixed in (True, False):
+            self.approve(self.submit('doll', self.doll.pk, {'tags': [link.tag_id] if fixed else []}))
+            link.refresh_from_db()
+            self.assertEqual(link.is_recommended, fixed)
+            self.assertEqual(link.votes.count(), 2)
+        another = m.Doll.objects.create(name='另一个')
+        self.submit('doll', another.pk, {'tags': [link.tag_id]}, status=400)
+        other = f'/api/v1/tags/doll/{another.pk}/'
+        self.assertEqual(self.client.post(other, {'tag_id': link.tag_id}, format='json').status_code, 201)
+        self.assertEqual(m.Revision.objects.filter(kind='tag').count(), 1)
+
     def test_accounts_and_logout(self):
         client = APIClient()
         credentials = dict(email='Writer@Example.org', password='Quality-Word-893!')
@@ -79,6 +110,27 @@ class MaintenanceTests(TestCase):
         self.assertEqual(m.Doll.objects.get().name, '甲')
         stale = m.Revision.objects.get(pk=second['id'])
         self.assertEqual((stale.status, stale.reviewer, stale.before['name']), ('conflict', self.staff, '原名'))
+
+    def test_direct_brand_and_part_owners(self):
+        brand = m.Brand.objects.create(name='品牌')
+        project = m.Project.objects.create(name='企划', brand=brand)
+        doll = self.approve(self.submit('doll', 0, dict(name='人偶', brand=brand.pk)))['target_id']
+        part_type = m.DictEntry.objects.filter(dict_type='part_type').first()
+        row = self.submit('part', 0, dict(name='部件', brand=brand.pk, part_type=part_type.pk,
+                                         projects=[project.pk], dolls=[doll]))
+        self.assertFalse(m.Part.objects.exists())
+        part = self.approve(row)['target_id']
+        index = {item['key']: item for item in self.client.get('/api/v1/catalog/').data['items']}
+        self.assertEqual(index[f'doll/{doll}']['parents'], [f'brand/{brand.pk}'])
+        self.assertCountEqual(index[f'part/{part}']['parents'],
+                              [f'brand/{brand.pk}', f'project/{project.pk}', f'doll/{doll}'])
+        self.assertEqual(self.client.get(f'/api/v1/brands/{brand.pk}/').data['doll_count'], 1)
+        self.submit('part', part, dict(dolls=[999999]), status=400)
+        stale = self.submit('part', part, dict(name='旧修改'))
+        self.approve(self.submit('doll', doll, dict(parts=[])))
+        self.approve(stale, status=409)
+        self.assertEqual(snapshot('part', part)[1]['projects'], [project.pk])
+        self.assertEqual(snapshot('part', part)[1]['dolls'], [])
 
     def test_brand_description_review(self):
         brand = m.Brand.objects.create(name='品牌')

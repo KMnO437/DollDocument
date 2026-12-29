@@ -76,6 +76,7 @@ class Project(Published, Illustrated):
 
 
 class Doll(Published, Illustrated):
+    brand = models.ForeignKey(Brand, null=True, blank=True, on_delete=models.PROTECT, related_name='dolls')
     project = models.ForeignKey(Project, null=True, blank=True, on_delete=models.PROTECT, related_name='dolls')
     description = models.TextField(blank=True)
     is_extra = models.BooleanField(default=False)
@@ -119,6 +120,7 @@ def dict_kind(instance, field, kind):
 
 
 class Part(Published, Illustrated):
+    brand = models.ForeignKey(Brand, null=True, blank=True, on_delete=models.PROTECT, related_name='parts')
     part_type = models.ForeignKey(DictEntry, on_delete=models.PROTECT, limit_choices_to={'dict_type': DictType.PART})
     related_part_ids = models.JSONField(default=list, blank=True)
 

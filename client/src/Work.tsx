@@ -1,3 +1,4 @@
+import { Loading } from "./ui/Loading";
 import { lazy, Suspense, useState, useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -140,7 +141,13 @@ export function Login({ onSuccess }: { onSuccess?: () => void } = {}) {
       {register && <small>至少 8 位，不能全是数字。</small>}
       {error && <p role="alert">{error}</p>}
       <Button disabled={busy}>
-        {busy ? "请稍候…" : register ? "注册并登录" : "登录"}
+        {busy ? (
+          <Loading inline label="登录中" />
+        ) : register ? (
+          "注册并登录"
+        ) : (
+          "登录"
+        )}
       </Button>
       <Button
         type="button"
@@ -164,32 +171,41 @@ export function Work({ c, target = "" }: { c: Catalog; target?: string }) {
   const [error, setError] = useState("");
   if (location.pathname !== (target ? "/work/" + target : "/work")) return null;
   if (!user) return <Login />;
+  const [kind, id] = target.split("/");
   return (
     <div className="work-area">
       <div className="between work-identity">
         {target ? (
-          <Button asChild variant="ghost">
-            <Link to="/work">
-              <I name="history" />
-              提交记录
-            </Link>
-          </Button>
+          <>
+            <h1>
+              {id === "0" ? "新增" : "编辑"}
+              {kinds[kind as keyof typeof kinds]}
+            </h1>
+            <Button asChild variant="ghost">
+              <Link to="/work">
+                <I name="history" />
+                提交记录
+              </Link>
+            </Button>
+          </>
         ) : (
-          <strong>{user.name}</strong>
+          <>
+            <strong>{user.name}</strong>
+            <Button
+              variant="ghost"
+              onClick={async () => {
+                try {
+                  await logout();
+                  setError("");
+                } catch (err) {
+                  setError((err as Error).message);
+                }
+              }}
+            >
+              退出登录
+            </Button>
+          </>
         )}
-        <Button
-          variant="ghost"
-          onClick={async () => {
-            try {
-              await logout();
-              setError("");
-            } catch (err) {
-              setError((err as Error).message);
-            }
-          }}
-        >
-          退出登录
-        </Button>
       </div>
       {error && <p role="alert">{error}</p>}
       {!target && (
@@ -213,9 +229,9 @@ export function Work({ c, target = "" }: { c: Catalog; target?: string }) {
           </Button>
         </>
       )}
-      <Suspense fallback={<p role="status">加载中…</p>}>
+      <Suspense fallback={<Loading />}>
         <Maintenance
-          key={target}
+          key={target + location.search}
           c={c}
           target={target}
           request={request}

@@ -154,7 +154,7 @@
   font-size: 14px;
   gap: 7px;
 }
-.composer :is(input:not([type="file"]), textarea, select),
+.composer :is(input:not([type="file"]), textarea, .choice-trigger),
 .look-picker input {
   width: 100%;
   min-width: 0;

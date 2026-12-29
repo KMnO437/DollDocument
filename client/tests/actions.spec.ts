@@ -34,7 +34,7 @@ test("原地登录、收藏、创建和重复追加方案，不写仓库", async
   await modal.getByText("注册并登录").click();
   await modal.getByText("新建方案").click();
   await modal.getByLabel("方案名称").fill(name);
-  await expect(modal.getByLabel("可见范围")).toHaveValue("public");
+  await expect(modal.getByLabel("可见范围")).toHaveText("公开");
   await modal.getByText("创建并加入").click();
   await expect(modal).toHaveCount(0);
   await dock.getByText("收藏").click();

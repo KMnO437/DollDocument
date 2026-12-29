@@ -1,3 +1,4 @@
+import { Loading } from "./ui/Loading";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -143,7 +144,7 @@ function Frame({
                   <Button onClick={() => index.refetch()}>重新加载</Button>
                 </>
               ) : (
-                "正在翻开图鉴…"
+                <Loading />
               )}
             </div>
           )}
@@ -194,7 +195,7 @@ function App() {
                 <Frame
                   path="/looks"
                   render={(c) => (
-                    <Suspense fallback={<p>加载中…</p>}>
+                    <Suspense fallback={<Loading />}>
                       <Looks c={c} path="/looks" />
                     </Suspense>
                   )}
@@ -208,7 +209,7 @@ function App() {
                 <Frame
                   path={match.url}
                   render={(c) => (
-                    <Suspense fallback={<p>加载中…</p>}>
+                    <Suspense fallback={<Loading />}>
                       <Looks c={c} path={match.url} />
                     </Suspense>
                   )}
@@ -222,7 +223,7 @@ function App() {
                 <Frame
                   path={match.url}
                   render={(c) => (
-                    <Suspense fallback={<p>加载中…</p>}>
+                    <Suspense fallback={<Loading />}>
                       <Personal c={c} path={match.url} />
                     </Suspense>
                   )}
@@ -236,7 +237,7 @@ function App() {
                 <Frame
                   path={match.url}
                   render={(c) => (
-                    <Suspense fallback={<p>加载中…</p>}>
+                    <Suspense fallback={<Loading />}>
                       <Personal c={c} path={match.url} />
                     </Suspense>
                   )}

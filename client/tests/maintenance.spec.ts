@@ -13,6 +13,114 @@ const shot = async (p: Page, name: string) => {
   if (process.env.SCREEN_DIR)
     await p.screenshot({ path: `${process.env.SCREEN_DIR}/${name}.png` });
 };
+test("四类词条主图在首项，支持上传、预览、更换和移除", async ({ page }) => {
+  const view = current(page);
+  await page.goto("/work");
+  await view
+    .getByLabel("邮箱或用户名")
+    .fill(process.env.WIKI_TEST_STAFF || "b_test_staff");
+  await view.getByLabel("密码").fill(process.env.WIKI_TEST_STAFF_PASSWORD!);
+  await view.getByRole("button", { name: "登录", exact: true }).click();
+  const image = {
+    name: "cover.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      "base64",
+    ),
+  };
+  for (const [kind, width] of [
+    ["品牌", 320],
+    ["人偶", 390],
+    ["企划", 768],
+    ["部件", 1440],
+  ] as const) {
+    await page.setViewportSize({ width, height: 820 });
+    await view.getByText("新增" + kind, { exact: true }).click();
+    const cover = view.locator(".edit-cover:first-child");
+    await expect(cover).toBeVisible();
+    await expect(view.getByText("退出登录")).toHaveCount(0);
+    const save = view.getByRole("button", { name: "提交审核" });
+    await expect(save.locator("svg")).toBeVisible();
+    await expect(save).toBeInViewport({ ratio: 1 });
+    await view.locator("main").evaluate((m) => (m.scrollTop = m.scrollHeight));
+    await expect(save).toBeInViewport({ ratio: 1 });
+    const bottom = await save.evaluate(
+      (b) => innerHeight - b.getBoundingClientRect().bottom,
+    );
+    expect(bottom).toBeLessThan(20);
+    expect(
+      await view
+        .getByLabel("修改说明")
+        .evaluate(
+          (e) =>
+            e.getBoundingClientRect().bottom <=
+            e
+              .closest("form")!
+              .querySelector(".save-bar")!
+              .getBoundingClientRect().top,
+        ),
+    ).toBeTruthy();
+    await view.locator("main").evaluate((m) => (m.scrollTop = 0));
+    await expect(cover.locator(".cover-picker")).toHaveCSS(
+      "border-top-style",
+      "dashed",
+    );
+    await cover.getByLabel("上传主图").setInputFiles(image);
+    await cover.getByLabel("预览主图").click();
+    await expect(page.getByRole("dialog").locator("img")).toBeVisible();
+    await page.getByRole("dialog").getByLabel("关闭").click();
+    await cover.getByLabel("更换主图").setInputFiles(image);
+    await cover.getByLabel("移除主图 1").click();
+    await expect(cover.getByLabel("上传主图")).toBeAttached();
+    await page.goBack();
+  }
+});
+test("词条搜索、嵌套返回和部件多选保留编辑内容", async ({ page }) => {
+  const view = current(page);
+  await page.goto("/work");
+  await view
+    .getByLabel("邮箱或用户名")
+    .fill(process.env.WIKI_TEST_STAFF || "b_test_staff");
+  await view.getByLabel("密码").fill(process.env.WIKI_TEST_STAFF_PASSWORD!);
+  await view.getByRole("button", { name: "登录", exact: true }).click();
+  await view.getByText("新增人偶", { exact: true }).click();
+  await view.getByLabel("名称 *").fill("保留输入");
+  await view.getByRole("button", { name: "所属企划" }).click();
+  await page.getByRole("button", { name: "品牌筛选" }).click();
+  await expect(
+    page.getByRole("searchbox", { name: "搜索品牌筛选" }),
+  ).toBeVisible();
+  await page.goBack();
+  const search = page.getByRole("searchbox", { name: "搜索所属企划" });
+  await search.fill("不存在的测试名称");
+  await expect(page.getByText("没有匹配的选项")).toBeVisible();
+  await search.clear();
+  await page.locator(".choice-row").first().click();
+  await expect(view.getByLabel("名称 *")).toHaveValue("保留输入");
+  const project = view.getByRole("button", { name: "所属企划" });
+  await expect(project.locator(".thumb")).toBeVisible();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    const centers = await project.evaluate((button) =>
+      Array.from(button.children, (child) => {
+        const rect = child.getBoundingClientRect();
+        return rect.top + rect.height / 2;
+      }),
+    );
+    expect(centers).toHaveLength(3);
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(2);
+  }
+  await view.getByRole("button", { name: "关联部件" }).click();
+  await page.locator(".choice-row").first().click();
+  await page.getByRole("searchbox").fill("不存在的测试名称");
+  await page.getByText("查看已选 (1)").click();
+  await expect(page.locator(".choice-row")).toHaveCount(1);
+  await page.getByText("完成 (1)").click();
+  await expect(view.getByRole("button", { name: "关联部件" })).toHaveText(
+    "已选 1 项",
+  );
+});
 test("注册、提交、审核发布与详情再编辑", async ({ page }) => {
   const id = randomUUID();
   const name = "测试品牌-" + id.slice(0, 8);
@@ -32,6 +140,7 @@ test("注册、提交、审核发布与详情再编辑", async ({ page }) => {
   await shot(page, "brand-edit");
   await button("提交审核").click();
   await expect(view.getByText(/已提交，等待审核/)).toBeVisible();
+  await expect(view.locator(".edit-receipt svg")).toBeVisible();
   const find = async () =>
     (await (await page.request.get("/api/v1/catalog/")).json()).items.find(
       (x: { name: string }) => x.name === name,

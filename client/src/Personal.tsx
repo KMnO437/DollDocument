@@ -1,3 +1,6 @@
+import { SaveBar } from "./ui/SaveBar";
+import { Loading } from "./ui/Loading";
+import { ChoiceSheet, choices } from "./ui/ChoiceSheet";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useIonRouter } from "@ionic/react";
@@ -45,12 +48,6 @@ type Stock = {
 };
 type Shelf = { rows: Stock[]; visible: boolean };
 const keyOf = (r: Stock) => `${r.target_type}/${r.target_id}`;
-const options = (values: Record<string, string>) =>
-  Object.entries(values).map(([k, v]) => (
-    <option key={k} value={k}>
-      {v}
-    </option>
-  ));
 
 async function loadShelf(): Promise<Shelf> {
   const [profile, first] = await Promise.all([
@@ -155,7 +152,7 @@ export function QuickStock({
       active = false;
     };
   }, []);
-  if (!shelf) return <p>{error || "正在打开仓库…"}</p>;
+  if (!shelf) return error ? <p>{error}</p> : <Loading />;
   const existing = shelf.rows.filter((row) => keyOf(row) === item.key);
   const owners =
     item.kind === "part"
@@ -214,7 +211,7 @@ function Warehouse({ c, target }: { c: Catalog; target: string }) {
         <Button onClick={() => reload(refresh + 1)}>重试</Button>
       </div>
     ) : (
-      <p role="status">正在打开仓库…</p>
+      <Loading />
     );
   const entry = c.map.get(target);
   if (target) {
@@ -361,22 +358,18 @@ function Warehouse({ c, target }: { c: Catalog; target: string }) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
-                <select
-                  aria-label="分类"
+                <ChoiceSheet
+                  label="分类"
                   value={kind}
-                  onChange={(e) => setKind(e.target.value)}
-                >
-                  <option value="">全部分类</option>
-                  {options(categories)}
-                </select>
-                <select
-                  aria-label="筛选状态"
+                  onChange={setKind}
+                  options={choices({ "": "全部分类", ...categories })}
+                />
+                <ChoiceSheet
+                  label="筛选状态"
                   value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                >
-                  <option value="">全部状态</option>
-                  {options(statuses)}
-                </select>
+                  onChange={setStatus}
+                  options={choices({ "": "全部状态", ...statuses })}
+                />
               </div>
               <small aria-live="polite">
                 {visible.length} 条记录 · 共{" "}
@@ -570,23 +563,22 @@ function PartsView({ c, rows }: { c: Catalog; rows: Stock[] }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <select
-          aria-label="部件来源"
+        <ChoiceSheet
+          label="部件来源"
           value={source}
-          onChange={(e) => setSource(e.target.value)}
-        >
-          <option value="">全部来源</option>
-          <option value="doll">人偶内含</option>
-          <option value="part">独立入库</option>
-        </select>
-        <select
-          aria-label="来源状态"
+          onChange={setSource}
+          options={choices({
+            "": "全部来源",
+            doll: "人偶内含",
+            part: "独立入库",
+          })}
+        />
+        <ChoiceSheet
+          label="来源状态"
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="">全部状态</option>
-          {options(statuses)}
-        </select>
+          onChange={setStatus}
+          options={choices({ "": "全部状态", ...statuses })}
+        />
       </div>
       <small aria-live="polite">{groups.size} 种部件 · 仅浏览</small>
       {Array.from(groups, ([part, sources]) => (
@@ -728,9 +720,12 @@ function Editor({
         <div className="stock-pair">
           <label>
             状态
-            <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              {options(statuses)}
-            </select>
+            <ChoiceSheet
+              label="状态"
+              value={status}
+              onChange={setStatus}
+              options={choices(statuses)}
+            />
           </label>
           <label>
             数量
@@ -812,8 +807,7 @@ function Editor({
             </details>
           </>
         )}
-        {error && <p role="alert">{error}</p>}
-        <div className="stock-actions">
+        <SaveBar error={error}>
           {row && (
             <Button
               type="button"
@@ -824,17 +818,19 @@ function Editor({
             </Button>
           )}
           <Button type="submit">
-            {busy
-              ? "保存中…"
-              : remove
-                ? "确认移除"
-                : merge
-                  ? "确认合并"
-                  : row
-                    ? "保存修改"
-                    : "确认入库"}
+            {busy ? (
+              <Loading inline label="保存中" />
+            ) : remove ? (
+              "确认移除"
+            ) : merge ? (
+              "确认合并"
+            ) : row ? (
+              "保存修改"
+            ) : (
+              "确认入库"
+            )}
           </Button>
-        </div>
+        </SaveBar>
       </fieldset>
     </form>
   );

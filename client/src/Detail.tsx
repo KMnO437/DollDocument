@@ -1,3 +1,5 @@
+import { Tags } from "./Tags";
+import { Loading } from "./ui/Loading";
 import { Actions } from "./Actions";
 import { RelatedCarousel } from "./RelatedCarousel";
 import { BrandAvatar, Introduction, BrandDetail } from "./BrandDetail";
@@ -302,7 +304,8 @@ function CatalogDetail(props: ProfileProps) {
     from(kind).length
       ? from(kind).map((p) => (
           <Link key={p.key} to={href(p)}>
-            {p.name} ›
+            {p.name}
+            <I name="chevron-right" size={13} />
           </Link>
         ))
       : missing;
@@ -347,7 +350,7 @@ function CatalogDetail(props: ProfileProps) {
   );
   const relations =
     item.kind === "project" ? (
-      <ProjectRelations c={c} dolls={dolls} parts={parts} />
+      <ProjectRelations c={c} item={item} dolls={dolls} parts={parts} />
     ) : item.kind === "doll" ? (
       <DollRelations {...props} parts={parts} />
     ) : (
@@ -386,6 +389,8 @@ function CatalogDetail(props: ProfileProps) {
               <>
                 <dt>部件类型</dt>
                 <dd>{item.type || missing}</dd>
+                <dt>所属品牌</dt>
+                <dd>{links("brand")}</dd>
                 <dt>来源人偶</dt>
                 <dd>{links("doll")}</dd>
                 <dt>来源企划</dt>
@@ -417,13 +422,7 @@ function CatalogDetail(props: ProfileProps) {
           </div>
         )}
       </section>
-      {!!data?.tags?.length && (
-        <div className="tags">
-          {data.tags.map((t) => (
-            <span key={t.id}>#{t.name}</span>
-          ))}
-        </div>
-      )}
+      {data && <Tags key={item.key} target={item.key} tags={data.tags ?? []} />}
       <div className="spread">
         <div>{item.kind === "part" ? specifications : relations}</div>
         <div>{item.kind === "part" ? relations : specifications}</div>
@@ -433,17 +432,19 @@ function CatalogDetail(props: ProfileProps) {
 }
 function ProjectRelations({
   c,
+  item,
   dolls,
   parts,
 }: {
   c: Catalog;
+  item: Entry;
   dolls: Entry[];
   parts: Entry[];
 }) {
   return (
     <>
-      <RelatedCarousel c={c} kind="doll" rows={dolls} />
-      <RelatedCarousel c={c} kind="part" rows={parts} />
+      <RelatedCarousel c={c} source={item} kind="doll" rows={dolls} />
+      <RelatedCarousel c={c} source={item} kind="part" rows={parts} />
       <PartSpecs c={c} rows={parts} />
     </>
   );
@@ -461,9 +462,21 @@ function DollRelations({
     .flatMap((p) => c.below(p).filter((x) => x.kind === "doll" && x !== item));
   return (
     <>
-      <RelatedCarousel c={c} kind="part" heading="组成部件" rows={parts} />
+      <RelatedCarousel
+        c={c}
+        source={item}
+        kind="part"
+        heading="组成部件"
+        rows={parts}
+      />
       <PartSpecs c={c} rows={parts} />
-      <RelatedCarousel c={c} heading="同系列人偶" rows={peers} kind="doll" />
+      <RelatedCarousel
+        c={c}
+        source={item}
+        heading="同系列人偶"
+        rows={peers}
+        kind="doll"
+      />
       <section>
         <h2>详情图片</h2>
         {data?.detail_images?.length ? (
@@ -474,7 +487,7 @@ function DollRelations({
           </div>
         ) : (
           <p className="related-empty">
-            {loading ? "加载中…" : data ? "暂无图片" : "未能加载"}
+            {loading ? <Loading inline /> : data ? "暂无图片" : "未能加载"}
           </p>
         )}
       </section>
@@ -488,12 +501,14 @@ function PartRelations({ c, item, data, loading }: ProfileProps) {
       <RelatedCarousel
         c={c}
         kind="doll"
+        source={item}
         heading="来源人偶"
         rows={all.filter((i) => i.kind === "doll")}
       />
       <RelatedCarousel
         c={c}
         kind="project"
+        source={item}
         heading="来源企划"
         rows={all.filter((i) => i.kind === "project")}
       />
@@ -501,6 +516,7 @@ function PartRelations({ c, item, data, loading }: ProfileProps) {
         <RelatedCarousel
           c={c}
           kind="part"
+          source={item}
           heading="相关版本"
           rows={c.resolve(
             (data.related_part_ids || []).map((i) => "part/" + i),
@@ -509,7 +525,7 @@ function PartRelations({ c, item, data, loading }: ProfileProps) {
       ) : (
         <section>
           <h2>相关版本</h2>
-          {loading ? "加载中…" : "未能加载"}
+          {loading ? <Loading inline /> : "未能加载"}
         </section>
       )}
       <Link className="more" to={"/looks?part=" + item.key.slice(5)}>

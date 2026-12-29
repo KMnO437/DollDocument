@@ -235,7 +235,7 @@ class WikiTests(TestCase):
             self.assertEqual(self.mine.put(vote, {'value': value}, format='json').status_code, 200)
         detail = self.guest.get(f'/api/v1/projects/{project.pk}/').data
         self.assertEqual((detail['doll_count'], detail['extra_doll_count'], detail['favorite_count']), (1, 1, 1))
-        self.assertEqual(detail['tags'][0]['score'], -1)
+        self.assertEqual(detail['tags'][0]['supports'], 0)
         self.assertEqual(detail['spec']['measurements'], [
             {'metric_code': 'chest', 'value_mm': 100.5, 'note': ''},
             {'metric_code': 'waist', 'value_mm': 60, 'note': ''},
