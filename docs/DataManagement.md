@@ -40,9 +40,22 @@ python scripts/sync_dev.py wiki-export@host:/srv/exports/catalog-001 --dev ../Do
 
 ## 完整备份与恢复
 
+Windows、macOS、Linux 均可从项目根目录运行。未激活虚拟环境时，脚本自动使用项目 `.venv`，找不到时使用当前 Python。所用环境须已安装后端依赖：
+
 ```sh
-python backend/manage.py wiki_data backup /srv/backups/wiki-001
-python backend/manage.py wiki_data restore /srv/backups/wiki-001 --destination /srv/recovery/wiki-001
+python scripts/backup.py
+```
+
+输入 `1` 备份、`2` 恢复、`0` 退出。所有手动输入的路径均相对于项目根目录，不用加引号。回车使用默认值，最后输入 `y` 确认，否则取消。
+
+- 备份：源目录默认取当前环境的 `WIKI_STATE_DIR`，未配置时使用 `../DollDocument-Data/dev`。确认来源后，自动压缩为单个 `../DollDocument-Data/backups/wiki-日期-时间.zip`，只需保存此文件。ZIP 未加密。
+- 恢复：按编号选择 ZIP 文件或旧版备份目录，也可手动输入相对路径。ZIP 自动解压至临时目录，校验后恢复，操作结束清理临时文件。请预留解压和恢复两份数据的空间。默认恢复到 `../DollDocument-Data/recovery/wiki-日期-时间/`，不覆盖、不自动切换。
+
+自动化任务仍可使用原目录格式命令（需配置 Django 环境，不自动压缩）：
+
+```sh
+python backend/manage.py wiki_data backup ../DollDocument-Data/backups/wiki-001
+python backend/manage.py wiki_data restore ../DollDocument-Data/backups/wiki-001 --destination ../DollDocument-Data/recovery/wiki-001
 ```
 
 完整备份含私有信息，须限制权限、加密异地保存，不能给开发人员代替目录快照。SQLite 在线备份建立一致性副本，然后复制数据库记录对应的不可变图片；期间不要手动清理文件。保留对应代码版本，另外安全保存环境配置。定期在隔离目录演练。
