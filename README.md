@@ -4,7 +4,21 @@
 
 **[v0.6 交互重构与 Agent 交接](docs/Client-v0.6.md)** · [v0.5 搭配与社区](docs/Client-v0.5.md) · [v0.4 只读部件视图](docs/Client-v0.4.md) · [v0.3 个人空间与仓库](docs/Client-v0.3.md) · [B 阶段资料维护与升级](docs/Client-v0.2.md) · [查询版与备份恢复](docs/Client-v0.1.md)
 
-## 运行客户端
+## 一键启动开发环境（Windows / macOS / Linux）
+
+首次使用需准备 Python 3.12–3.14、Node.js 22.12+、项目 `.venv` 和开发数据库（见下文），并在 `client` 目录运行一次 `npm ci`。macOS / Linux 创建虚拟环境用 `python3 -m venv .venv`，安装依赖用 `.venv/bin/python -m pip install -r backend/requirements.txt`。
+
+在项目根目录运行，无需激活虚拟环境：
+
+```sh
+python start-dev.py
+```
+
+macOS / Linux 可用 `python3 start-dev.py`，Windows 也可双击 `start-dev.cmd`。默认使用 `../DollDocument-Data/dev`，不读取外部 `WIKI_STATE_DIR`。可用 `--data-dir` 指定其他开发目录，用 `--no-open` 禁止自动打开浏览器。启动器不会执行迁移或初始化数据库。
+
+Django 从 8000、Vite 从 5173 开始分别查找可用端口（各最多 100 个），仅监听本机。前端代理自动跟随后端端口，以终端打印的访问地址为准。按 Ctrl+C 同时停止两个服务，不会结束其他占用端口的程序。
+
+## 单独运行客户端
 
 按下节启动后端后，在另一个终端运行：
 
