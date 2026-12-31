@@ -14,7 +14,7 @@
 python start-dev.py
 ```
 
-macOS / Linux 可用 `python3 start-dev.py`，Windows 也可双击 `start-dev.cmd`。默认使用 `../DollDocument-Data/dev`，不读取外部 `WIKI_STATE_DIR`。可用 `--data-dir` 指定其他开发目录，用 `--no-open` 禁止自动打开浏览器。启动器不会执行迁移或初始化数据库。
+macOS / Linux 可用 `python3 start-dev.py`，Windows 也可双击 `start-dev.cmd`。默认使用 `../DollDocument-Data/dev`，不读取外部 `WIKI_STATE_DIR`。可用 `--data-dir` 指定其他开发目录，用 `--no-open` 禁止自动打开浏览器。启动器会先检查数据库，发现待执行的迁移时列出计划并停止，不会自动迁移或初始化数据库。请先备份，确认 `WIKI_STATE_DIR` 指向提示中的开发库所在目录，再运行 `python backend/manage.py migrate` 并重新启动。
 
 Django 从 8000、Vite 从 5173 开始分别查找可用端口（各最多 100 个），仅监听本机。前端代理自动跟随后端端口，以终端打印的访问地址为准。按 Ctrl+C 同时停止两个服务，不会结束其他占用端口的程序。
 

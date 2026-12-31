@@ -50,14 +50,14 @@ test("标签支持、长按点踩、固定及新词审核", async ({ page }) => 
     .locator(".choice-row")
     .getByText(added.slice(1), { exact: true })
     .click();
-  await dialog.getByRole("button", {name: /^完成/}).click();
+  await dialog.getByRole("button", { name: /^完成/ }).click();
   await view.getByText("提交审核").click();
   await view.getByText("提交记录", { exact: true }).click();
-  await view.getByRole("button", { name: "待审核", exact: true }).click();
+  await view.getByRole("button", { name: "审核管理", exact: true }).click();
   await view.getByText(name, { exact: true }).click();
   await view.getByRole("button", { name: "通过", exact: true }).click();
   await expect(view.getByText("已通过", { exact: true }).first()).toBeVisible();
-  await view.locator(".edit-record").first().locator("button").first().click();
+  await view.locator(".edit-record").first().locator("a").first().click();
   await view.getByRole("button", { name: "通过", exact: true }).click();
   await expect(
     view.locator(".edit-record").filter({ hasText: "编辑部件" }),

@@ -36,7 +36,8 @@ test("品牌档案、独立横滑与编辑浮钮", async ({ page }) => {
     await page.locator("main").evaluate((el, y) => (el.scrollTop = y), y);
     await expect(edit).toHaveCSS("opacity", opacity);
   }
-  const projectCount = await tracks.first().getByRole("link").count();
+  const projectCount = await tracks.first().locator('a[href^="/entry/project/"]').count();
+  await expect(tracks.first().locator('a[href^="/work/project/0"]')).toHaveCount(1);
   await page.getByRole("button", { name: "全部企划" }).click();
   await expect(page.getByRole("dialog").getByRole("link")).toHaveCount(
     projectCount,

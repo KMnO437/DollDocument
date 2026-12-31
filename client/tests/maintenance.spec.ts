@@ -36,8 +36,12 @@ test("四类词条主图在首项，支持上传、预览、更换和移除", as
     ["部件", 1440],
   ] as const) {
     await page.setViewportSize({ width, height: 820 });
-    await view.getByText("新增" + kind, { exact: true }).click();
-    const cover = view.locator(".edit-cover:first-child");
+    await view.getByRole("button", { name: "新增", exact: true }).click();
+    await page
+      .getByRole("dialog")
+      .getByText("新增" + kind, { exact: true })
+      .click();
+    const cover = view.locator(".edit-cover");
     await expect(cover).toBeVisible();
     await expect(view.getByText("退出登录")).toHaveCount(0);
     const save = view.getByRole("button", { name: "提交审核" });
@@ -84,7 +88,8 @@ test("词条搜索、嵌套返回和部件多选保留编辑内容", async ({ pa
     .fill(process.env.WIKI_TEST_STAFF || "b_test_staff");
   await view.getByLabel("密码").fill(process.env.WIKI_TEST_STAFF_PASSWORD!);
   await view.getByRole("button", { name: "登录", exact: true }).click();
-  await view.getByText("新增人偶", { exact: true }).click();
+  await view.getByRole("button", { name: "新增", exact: true }).click();
+  await page.getByRole("dialog").getByText("新增人偶", { exact: true }).click();
   await view.getByLabel("名称 *").fill("保留输入");
   await view.getByRole("button", { name: "所属企划" }).click();
   await page.getByRole("button", { name: "品牌筛选" }).click();
@@ -133,7 +138,8 @@ test("注册、提交、审核发布与详情再编辑", async ({ page }) => {
   await view.getByLabel("邮箱").fill(`${id}@example.org`);
   await view.getByLabel("密码").fill("Test-Phrase!" + randomUUID().slice(0, 8));
   await button("注册并登录").click();
-  await view.getByText("新增品牌", { exact: true }).click();
+  await view.getByRole("button", { name: "新增", exact: true }).click();
+  await page.getByRole("dialog").getByText("新增品牌", { exact: true }).click();
   await view.getByLabel("名称 *").fill(name);
   const description = "品牌简介\n第二行";
   await view.getByLabel("品牌简介").fill(description);
@@ -148,13 +154,14 @@ test("注册、提交、审核发布与详情再编辑", async ({ page }) => {
   expect(await find()).toBeFalsy();
   await view.getByText("提交记录", { exact: true }).click();
   await expect(view.getByText(name, { exact: true })).toBeVisible();
-  await button("退出登录").click();
+  await page.reload();
   await view
     .getByLabel("邮箱或用户名")
     .fill(process.env.WIKI_TEST_STAFF || "b_test_staff");
   await view.getByLabel("密码").fill(process.env.WIKI_TEST_STAFF_PASSWORD!);
   await button("登录").click();
-  await button("待审核").click();
+  await button("审核管理").click();
+  await view.getByRole("searchbox").fill(name);
   await view.getByText(name, { exact: true }).click();
   await expect(button("通过")).toBeVisible();
   await shot(page, "review");
@@ -169,12 +176,11 @@ test("注册、提交、审核发布与详情再编辑", async ({ page }) => {
   ).toBeVisible();
   const entry = await find();
   expect(entry).toBeTruthy();
-  await view.getByText("选择已有词条").click();
+  await button("资料编辑").click();
   await view.getByRole("searchbox").fill(name);
   await view.getByRole("searchbox").press("Enter");
   await view.locator(".row a", { hasText: name }).first().click();
-  await expect(view.locator(".brand-intro")).toContainText(description);
-  await view.getByRole("link", { name: "编辑资料" }).click();
+  await expect(view.getByLabel("品牌简介")).toBeVisible();
   await expect(view.getByLabel("品牌简介")).toHaveValue(description);
   await expect(view.getByLabel("名称 *")).toHaveValue(name);
   await view.getByLabel("名称 *").fill(name + "改");

@@ -113,6 +113,9 @@ export function useIndex() {
     },
     initialData: () => read<Index>("index"),
     initialDataUpdatedAt: 0,
+    // The derived search Map is keyed by Entry identity. Don't reuse an old
+    // items array alongside a freshly built Map after publishing a revision.
+    structuralSharing: false,
     select: build,
   });
 }

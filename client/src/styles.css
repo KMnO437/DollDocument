@@ -13,6 +13,7 @@
   background: white;
 }
 * {
+  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
 }
 /* Radix scroll lock makes body the containing block for Ionic pages. */

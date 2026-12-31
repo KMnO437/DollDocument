@@ -1,3 +1,4 @@
+import { createDraft, uuid, drafts, prefix, type Draft } from "./workDraft";
 import { SaveBar } from "./ui/SaveBar";
 import { Loading } from "./ui/Loading";
 import {
@@ -7,15 +8,17 @@ import {
 } from "./ui/ChoiceSheet";
 import { Thumb } from "./Browse";
 import { readImage } from "./readImage";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Workbench, ReviewPage } from "./Workbench";
+import { useLocation } from "react-router-dom";
 import { kinds, type Catalog, type Kind } from "./catalog";
 import { Button } from "./ui/button";
 import { I, Sheet } from "./ui/elements";
 import "./maintenance.css";
 
 type Request = (path: string, body?: unknown) => Promise<any>;
-interface Props {
+export interface Props {
+  owner: string;
   c: Catalog;
   target: string;
   staff: boolean;
@@ -74,7 +77,8 @@ const labels = {
   measurements: "尺寸",
   extra_params: "其他参数",
 };
-const statuses = {
+export const statuses = {
+  withdrawn: "已撤回",
   pending: "待审核",
   approved: "已通过",
   rejected: "已驳回",
@@ -111,12 +115,14 @@ type Fields = Record<keyof typeof states, keyof typeof specStatus> &
     measurements: Measurement[];
     extra_params: { label: string; value: string }[];
   };
-type Source = { base: string; data: Fields; choices: Choices };
+export type Source = { base: string; data: Fields; choices: Choices };
 type TagEdit = Omit<Edit, "kind" | "data"> & {
   kind: "tag";
   data: { name: string; kind: Kind; target: string; category: string };
 };
+export type Revision = Edit | TagEdit;
 interface Edit {
+  mine: boolean;
   id: number;
   kind: Kind;
   target_id: number;
@@ -132,7 +138,7 @@ interface Edit {
 }
 
 // Private drafts, previews and reviews stay local to the mounted panel.
-function Load<T>({
+export function Load<T>({
   path,
   request,
   children,
@@ -290,12 +296,24 @@ function localTime(iso: string | null) {
     .slice(0, 19);
 }
 
-function Editor({ c, target, request, source }: Props & { source: Source }) {
+function Editor({
+  c,
+  target,
+  request,
+  source,
+  staff,
+  owner,
+  refreshed,
+  resume,
+}: Props & { source: Source; resume?: Edit }) {
   const [kind, id] = target.split("/");
-  // A later fetch must never advance the revision underneath an open draft.
-  const [base] = useState(source.base);
   const { search } = useLocation();
-  const [data, setData] = useState(() => {
+  const [storageKey] = useState(() => prefix(owner) + target + search);
+  const [saved] = useState(
+    () => drafts(owner).find((d) => d.key === storageKey)?.value,
+  );
+  const [base] = useState(saved?.base ?? source.base);
+  const [blank] = useState(() => {
     const data = source.data;
     if (id !== "0") return data;
     const from = new URLSearchParams(search).get("from");
@@ -323,16 +341,29 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
     }
     return draft;
   });
-  const [measures, setMeasures] = useState(() =>
-    (source.data.measurements ?? []).map(
-      ({ metric_code, value_tenth_mm, note }) => ({
-        metric_code,
-        mm: String(value_tenth_mm / 10),
-        note,
-      }),
-    ),
-  );
-  const [summary, setSummary] = useState("");
+  // Never restore untouched fields over changes published by another editor.
+  const [rows, setRows] = useState<Draft[]>(() => {
+    if (saved) return saved.rows;
+    const data = { ...blank };
+    if (resume) {
+      for (const field of keys(resume.data)) {
+        if (
+          JSON.stringify(resume.data[field]) !==
+          JSON.stringify(resume.before?.[field])
+        )
+          Object.assign(data, { [field]: resume.data[field] });
+      }
+    }
+    return [createDraft(data, resume?.summary)];
+  });
+  const [current, focus] = useState(0);
+  const [names, setNames] = useState("");
+  const [dirty, mark] = useState(!!saved);
+  const [saveError, warn] = useState("");
+  const [receipt, setReceipt] = useState("");
+  const row = rows[current];
+  const { data, summary, measures } = row;
+  const batch = rows.length > 1;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [sent, setSent] = useState(false);
@@ -344,28 +375,143 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
     () => options(c, source.choices, target),
     [c, source.choices, target],
   );
+  useEffect(() => {
+    if (!dirty || sent) return;
+    try {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({ rows, base, target, search, updated: Date.now() }),
+      );
+      warn("");
+    } catch {
+      warn("本地草稿保存失败，请检查存储空间");
+    }
+  }, [rows, dirty, storageKey, base, target, search, sent]);
+  function patchRow(patch: Partial<Draft>) {
+    mark(true);
+    setRows((prev) =>
+      prev.map((r, i) =>
+        i === current
+          ? { ...r, ...patch, client_id: uuid(), error: undefined }
+          : r,
+      ),
+    );
+  }
+  const setMeasures = (measures: Draft["measures"]) => patchRow({ measures });
+  const setSummary = (summary: string) => patchRow({ summary });
   const update = (patch: Partial<Fields>) =>
-    setData((current) => ({ ...current, ...patch }));
-
-  async function submit() {
+    patchRow({ data: { ...data, ...patch } });
+  function clone(name: string, image: number | null = null): Draft {
+    return {
+      ...createDraft(
+        {
+          ...data,
+          name,
+          image,
+          ...(kind === "doll" ? { detail_images: [] } : {}),
+        },
+        summary,
+      ),
+      measures,
+    };
+  }
+  function add(items: Draft[]) {
+    if (!items.length) return;
+    mark(true);
+    const keep =
+      rows.length === 1 && !data.name && !data.image && items[0].data.name
+        ? []
+        : rows;
+    setRows([...keep, ...items]);
+    focus(keep.length);
+  }
+  async function upload(files: File[]) {
+    setError("");
+    const errors: string[] = [];
+    const items: Draft[] = [];
+    for (const file of files) {
+      setBusy("上传中…");
+      try {
+        if (file.size > 10 * 1024 * 1024) throw Error("超过 10 MB");
+        const { id } = await request("edits/images/", {
+          content: await readImage(file),
+        });
+        items.push(clone(file.name.replace(/\.[^.]+$/, ""), id));
+      } catch (e) {
+        errors.push(file.name + "：" + (e as Error).message);
+      }
+    }
+    add(items);
+    setBusy("");
+    setError(errors.join("；"));
+  }
+  function payload(r: Draft) {
+    const data = { ...r.data };
+    if (kind !== "brand")
+      data.measurements = r.measures.map(({ metric_code, mm, note }) => ({
+        metric_code,
+        value_tenth_mm: Math.round(Number(mm) * 10),
+        note,
+      }));
+    return {
+      kind,
+      target_id: Number(id),
+      base,
+      data,
+      summary: r.summary.trim(),
+      client_id: r.client_id,
+    };
+  }
+  async function submit(approve = false) {
+    if (busy) return;
     setBusy("提交中…");
     setError("");
+    const failed: Draft[] = [];
     try {
-      const payload = { ...data };
-      if (kind !== "brand")
-        payload.measurements = measures.map(({ metric_code, mm, note }) => ({
-          metric_code,
-          value_tenth_mm: Math.round(Number(mm) * 10),
-          note,
-        }));
-      await request("edits/", {
-        kind,
-        target_id: Number(id),
-        base,
-        data: payload,
-        summary: summary.trim(),
-      });
+      if (!batch) await request("edits/", { ...payload(row), approve });
+      else
+        for (let i = 0; i < rows.length; i += 50) {
+          const group = rows.slice(i, i + 50);
+          try {
+            const { results } = await request("edits/submit-batch/", {
+              items: group.map(payload),
+              approve,
+            });
+            group.forEach((r, j) => {
+              if (!results[j]?.ok)
+                failed.push({ ...r, error: results[j]?.error || "未确认提交" });
+            });
+          } catch (e) {
+            failed.push(
+              ...rows
+                .slice(i)
+                .map((r) => ({ ...r, error: (e as Error).message })),
+            );
+            break;
+          }
+        }
+      const count = rows.length - failed.length;
+      if (approve && count) refreshed();
+      if (failed.length) {
+        focus(0);
+        setRows(failed);
+        mark(true);
+        setError(
+          "已提交 " + count + " 条，剩余 " + failed.length + " 条待处理",
+        );
+        return;
+      }
+      setReceipt(
+        (batch ? rows.length + " 条资料" : data.name) +
+          (approve ? " 已提交并通过。" : " 已提交，等待审核。"),
+      );
       setSent(true);
+      mark(false);
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {
+        warn("请手动清除本地草稿");
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -594,11 +740,24 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
         <span>
           <I name="clock-3" size={32} />
         </span>
-        {data.name} 已提交，等待审核。
+        {receipt}
+        {id === "0" && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              setRows([createDraft(blank)]);
+              focus(0);
+              setSent(false);
+            }}
+          >
+            继续新增
+          </Button>
+        )}
       </p>
     );
   return (
     <form
+      noValidate={batch}
       onSubmit={(e) => {
         e.preventDefault();
         if (!busy) void submit();
@@ -606,6 +765,124 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
     >
       <fieldset disabled={!!busy}>
         <section className="stack">
+          {saveError ? (
+            <p role="alert">{saveError}</p>
+          ) : (
+            dirty && <small>草稿已保存在本机</small>
+          )}
+          {base !== source.base && (
+            <p role="alert">词条已更新，请核对最新版后重新编辑。</p>
+          )}
+          {resume && (
+            <div className="edit-note">
+              已带入上次修改，请核对后再提交。
+              {resume.before?.name && (
+                <details open={resume.status === "conflict"}>
+                  <summary>与最新资料对比</summary>
+                  <Difference
+                    edit={{
+                      ...resume,
+                      before: source.data,
+                      data: payload(row).data,
+                    }}
+                    c={c}
+                    choices={source.choices}
+                    request={request}
+                  />
+                </details>
+              )}
+            </div>
+          )}
+          {id === "0" && (
+            <>
+              <div className="between">
+                <Sheet
+                  title="批量新增"
+                  trigger={
+                    <Button type="button" variant="outline">
+                      批量新增
+                    </Button>
+                  }
+                >
+                  {(close) => (
+                    <div className="stack maintenance">
+                      <p>沿用当前条目的资料，不复制名称和图片。</p>
+                      <label>
+                        每行一个名称
+                        <textarea
+                          rows={5}
+                          value={names}
+                          onChange={(e) => setNames(e.target.value)}
+                        />
+                      </label>
+                      <Button
+                        disabled={!names.trim()}
+                        onClick={() => {
+                          add(
+                            names
+                              .split(/\r?\n/)
+                              .map((v) => v.trim())
+                              .filter(Boolean)
+                              .map((name) => clone(name)),
+                          );
+                          setNames("");
+                          close();
+                        }}
+                      >
+                        按名称添加
+                      </Button>
+                      <label>
+                        每张主图新建一条
+                        <input
+                          multiple
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={(e) => {
+                            const files = Array.from(e.target.files ?? []);
+                            close();
+                            void upload(files);
+                          }}
+                        />
+                      </label>
+                    </div>
+                  )}
+                </Sheet>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => add([clone("")])}
+                >
+                  复制新增
+                </Button>
+              </div>
+              {batch && (
+                <div className="between">
+                  <ChoiceSheet
+                    label="批量条目"
+                    value={String(current)}
+                    onChange={(value) => focus(Number(value))}
+                    options={rows.map((r, i) => ({
+                      value: String(i),
+                      label: `${i + 1}/${rows.length} ${r.data.name || "未命名"}`,
+                      detail: r.error,
+                    }))}
+                  />
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => {
+                      mark(true);
+                      setRows(rows.filter((_, i) => i !== current));
+                      focus(Math.max(0, current - 1));
+                    }}
+                  >
+                    移除
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+          {row.error && <p role="alert">{row.error}</p>}
           {images("image")}
           <label>
             名称 *
@@ -806,13 +1083,25 @@ function Editor({ c, target, request, source }: Props & { source: Source }) {
           />
         </label>
         <SaveBar error={error}>
+          {staff && (
+            <Button
+              type="button"
+              onClick={(e) => {
+                if (batch || e.currentTarget.form?.reportValidity())
+                  void submit(true);
+              }}
+              variant="outline"
+            >
+              提交并通过
+            </Button>
+          )}
           <Button type="submit">
             {busy === "提交中…" ? (
               <Loading inline label="提交中" />
             ) : (
               <>
                 <I name="send" size={18} />
-                提交审核
+                提交审核{batch ? " (" + rows.length + ")" : ""}
               </>
             )}
           </Button>
@@ -826,7 +1115,7 @@ function formatDate(value: string) {
   return new Date(value).toLocaleString("zh-CN", { hour12: false });
 }
 
-function Difference({
+export function Difference({
   edit,
   choices,
   c,
@@ -917,234 +1206,37 @@ function Difference({
   );
 }
 
-function Review({
-  edit,
-  request,
-  done,
-  reload,
-}: {
-  edit: Edit | TagEdit;
-  request: Request;
-  done: (notice: string) => void;
-  reload: () => void;
-}) {
-  const [comment, setComment] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  async function decide(decision: "approve" | "reject") {
-    if (decision === "reject" && !comment.trim()) {
-      setError("请填写驳回原因");
-      return;
-    }
-    setBusy(true);
-    setError("");
-    try {
-      await request(`edits/${edit.id}/`, { decision, comment: comment.trim() });
-      done(decision === "approve" ? "已通过" : "已驳回");
-    } catch (e) {
-      setError((e as Error).message);
-      setBusy(false);
-    }
-  }
+function Resume(props: Props & { source: Source }) {
+  const id = new URLSearchParams(useLocation().search).get("resume");
+  if (!id || !/^\d+$/.test(id)) return <Editor {...props} />;
   return (
-    <div className="stack">
-      <label>
-        审核意见
-        <textarea
-          rows={2}
-          maxLength={500}
-          value={comment}
-          disabled={busy}
-          onChange={(e) => setComment(e.target.value)}
-        />
-      </label>
-      {error && (
-        <div role="alert">
-          {error}
-          <Button variant="ghost" onClick={() => reload()}>
-            刷新记录
-          </Button>
-        </div>
-      )}
-      <div className="edit-actions">
-        <Button
-          variant="outline"
-          disabled={busy}
-          onClick={() => decide("reject")}
-        >
-          驳回
-        </Button>
-        <Button disabled={busy} onClick={() => decide("approve")}>
-          通过
-        </Button>
-      </div>
-    </div>
+    <Load<Revision> path={"edits/" + id + "/"} request={props.request}>
+      {(r) =>
+        r.kind !== "tag" &&
+        r.mine &&
+        props.target === r.kind + "/" + r.target_id ? (
+          <Editor {...props} resume={r} />
+        ) : (
+          <p>无法恢复此提交</p>
+        )
+      }
+    </Load>
   );
 }
-
-const tabs = { "": "我的记录", "?queue=1": "待审核", "?all=1": "全部记录" };
-function Records({ c, request, staff, refreshed }: Props) {
-  const [tab, setTab] = useState<keyof typeof tabs>("");
-  const [expanded, expand] = useState<number>();
-  const [version, setVersion] = useState(0);
-  const [notice, setNotice] = useState("");
-  function reload(message = "") {
-    setNotice(message);
-    expand(undefined);
-    setVersion((n) => n + 1);
-  }
-  return (
-    <>
-      <div className="between">
-        <h2>{staff ? "编辑记录" : "我的记录"}</h2>
-        <Button variant="ghost" onClick={() => reload()}>
-          刷新记录
-        </Button>
-      </div>
-      {staff && (
-        <div className="tabs">
-          {keys(tabs).map((key) => (
-            <button
-              key={key}
-              aria-pressed={tab === key}
-              onClick={() => {
-                setTab(key);
-                reload();
-              }}
-            >
-              {tabs[key]}
-            </button>
-          ))}
-        </div>
-      )}
-      {notice && (
-        <p className="low" role="status">
-          {notice}
-        </p>
-      )}
-      <Load<(Edit | TagEdit)[]>
-        key={version}
-        path={`edits/${tab}`}
-        request={request}
-      >
-        {(rows) =>
-          !rows.length ? (
-            <p className="empty">
-              {tab === "?queue=1" ? "没有待审核的修改" : "暂无编辑记录"}
-            </p>
-          ) : (
-            rows.map((edit) => {
-              const open = expanded === edit.id;
-              const kind = edit.kind === "tag" ? edit.data.kind : edit.kind;
-              return (
-                <article className="edit-record" key={edit.id}>
-                  <button
-                    className="between"
-                    aria-expanded={open}
-                    onClick={() => expand(open ? undefined : edit.id)}
-                  >
-                    <span className="min-w-0">
-                      <small>
-                        {edit.before?.name ? "编辑" : "新增"}
-                        {edit.kind === "tag" ? "标签" : kinds[edit.kind]} ·{" "}
-                        {edit.author}
-                      </small>
-                      <strong>{edit.data.name}</strong>
-                      <small>{formatDate(edit.created_at)}</small>
-                    </span>
-                    <span
-                      className={`lineup shrink-0 ${edit.status === "approved" ? "low" : "high"}`}
-                    >
-                      {statuses[edit.status]}
-                      <I name="chevron-right" size={16} />
-                    </span>
-                  </button>
-                  {open && (
-                    <div className="stack pb-5">
-                      {edit.summary && (
-                        <div className="edit-note">
-                          <small>修改说明</small>
-                          {edit.summary}
-                        </div>
-                      )}
-                      {edit.kind === "tag" ? (
-                        <div className="edit-note">
-                          <small>
-                            {kinds[kind]} · {edit.data.target}
-                          </small>
-                          {edit.data.category} · #{edit.data.name}
-                        </div>
-                      ) : (
-                        <Load<Source>
-                          path={`edits/source/${edit.kind}/${edit.target_id}/`}
-                          request={request}
-                        >
-                          {({ choices }) => (
-                            <Difference
-                              edit={edit}
-                              c={c}
-                              choices={choices}
-                              request={request}
-                            />
-                          )}
-                        </Load>
-                      )}
-                      {staff && edit.status === "pending" && (
-                        <Review
-                          edit={edit}
-                          request={request}
-                          reload={reload}
-                          done={(message) => {
-                            reload(message);
-                            refreshed();
-                          }}
-                        />
-                      )}
-                      {edit.target_id > 0 && (
-                        <Button asChild variant="outline">
-                          <Link
-                            to={`/${edit.status === "approved" ? "entry" : "work"}/${kind}/${edit.target_id}`}
-                          >
-                            {edit.status === "approved"
-                              ? "查看词条"
-                              : "打开最新版本"}
-                          </Link>
-                        </Button>
-                      )}
-                      {edit.reviewer && (
-                        <div className="edit-note">
-                          <small>
-                            {edit.reviewer}
-                            {edit.reviewed_at &&
-                              ` · ${formatDate(edit.reviewed_at)}`}
-                          </small>
-                          {edit.comment}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </article>
-              );
-            })
-          )
-        }
-      </Load>
-    </>
-  );
-}
-
 export function Maintenance(props: Props) {
   return (
     <div className="maintenance">
-      {props.target ? (
+      {props.target.startsWith("review/") ? (
+        <ReviewPage {...props} />
+      ) : props.target ? (
         <Load<Source>
           path={`edits/source/${props.target}/`}
           request={props.request}
         >
-          {(source) => <Editor {...props} source={source} />}
+          {(source) => <Resume {...props} source={source} />}
         </Load>
       ) : (
-        <Records {...props} />
+        <Workbench {...props} />
       )}
     </div>
   );

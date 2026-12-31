@@ -398,6 +398,7 @@ class EditUpload(models.Model):
 
 
 class Revision(models.Model):
+    client_id = models.UUIDField(null=True, blank=True)
     kind = models.CharField(max_length=12)
     target_id = models.PositiveBigIntegerField(default=0)
     base = models.CharField(max_length=64)
@@ -413,6 +414,7 @@ class Revision(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=['kind', 'target_id', 'status'])]
+        constraints = [models.UniqueConstraint(fields=['author', 'client_id'], name='revision_author_client_unique')]
 
 
 class LegacyIdentifier(models.Model):

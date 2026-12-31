@@ -63,7 +63,7 @@ def account(request, action):
     LoginTicket.objects.filter(expires_at__lte=timezone.now()).delete()
     LoginTicket.objects.create(user=user, digest=digest(token), password_stamp=user.get_session_auth_hash(),
                                expires_at=timezone.now() + timedelta(days=7))
-    return Response({'token': token, 'name': user.email or user.username, 'staff': user.is_staff})
+    return Response({'token': token, 'name': user.email or user.username, 'staff': user.is_staff, 'user_id': user.pk})
 
 
 @api_view(['POST'])

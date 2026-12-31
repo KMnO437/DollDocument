@@ -86,6 +86,13 @@ def main():
     port = free_port('Django', 8000)
     api = f'http://{HOST}:{port}'
     env = dict(os.environ, WIKI_DEBUG='1', WIKI_STATE_DIR=str(args.data_dir), PYTHONUNBUFFERED='1')
+    check = subprocess.run([PYTHON, 'backend/manage.py', 'migrate', '--check', '--plan'], cwd=ROOT, env=env)
+    if check.returncode:
+        sys.exit(
+            f'开发数据库检查未通过：{(ROOT / db).resolve()}。\n'
+            '可能存在未执行的迁移或数据库配置错误，请检查上方日志。\n'
+            '如有待执行的迁移，请先备份，再对上述开发库执行迁移。启动脚本不会自动迁移。'
+        )
     processes = []
     try:
         processes.append(start([PYTHON, 'backend/manage.py', 'runserver', f'{HOST}:{port}'], ROOT, env))

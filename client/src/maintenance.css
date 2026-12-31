@@ -188,19 +188,78 @@
   line-height: 1.55;
   font-size: 15px;
 }
-.edit-record > button {
-  text-align: left;
-  padding: 16px 0;
-  width: 100%;
+.review-toolbar {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
 }
-.edit-record > button:hover strong {
+.review-heading {
+  display: flex;
+  align-items: center;
+}
+.maintenance .review-pick,
+.review-heading > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 16px 0;
+  cursor: pointer;
+}
+.review-heading {
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.review-heading .review-pick .between {
+  flex: 1;
+  min-width: 0;
+}
+.maintenance .review-pick input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  padding: 0;
+  flex: none;
+  accent-color: var(--rose);
+}
+.review-heading:hover strong,
+.work-tabs sup {
   color: var(--rose);
 }
-.edit-record > button svg {
-  transition: transform 0.2s;
+.work-tabs sup {
+  line-height: 0;
 }
-.edit-record > button[aria-expanded="true"] svg {
-  transform: rotate(90deg);
+.maintenance .work-tabs {
+  gap: 18px;
+  overflow-x: auto;
+  margin-block: 0 12px;
+}
+.work-tabs button {
+  white-space: nowrap;
+  flex: none;
+}
+.review-filters,
+.review-toolbar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.maintenance .review-filters .choice-trigger {
+  flex: 1 1 88px;
+  gap: 2px;
+  margin-top: 0;
+  padding-inline: 6px;
+  font-size: 14px;
+}
+.maintenance .save-bar button {
+  flex: 1;
+  padding-inline: 6px;
+}
+.maintenance .row small {
+  display: block;
+}
+.maintenance .row {
+  overflow-wrap: anywhere;
 }
 .edit-record strong {
   display: block;

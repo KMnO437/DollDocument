@@ -3,6 +3,7 @@ import tempfile
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
+from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -45,6 +46,8 @@ class MaintenanceTests(TestCase):
         for _ in range(2):
             self.assertEqual(self.client.post(path, body, format='json').status_code, 202)
         row = m.Revision.objects.get(kind='tag')
+        listing = self.admin.get(ROOT, {'scope': 'queue', 'kind': 'tag', 'action': 'create'})
+        self.assertEqual(listing.data['ids'], [row.pk])
         self.assertFalse(m.EntityTag.objects.exists())
         self.assertEqual(self.client.post(f'{ROOT}{row.pk}/', {'decision': 'approve'}).status_code, 403)
         self.approve({'id': row.pk})
@@ -78,7 +81,10 @@ class MaintenanceTests(TestCase):
         self.assertFalse(response.data['staff'])
         credentials['email'] = credentials['email'].lower()
         self.assertEqual(client.post(url + 'register/', credentials).status_code, 400)
-        token = client.post(url + 'login/', credentials).data['token']
+        account = client.post(url + 'login/', credentials).data
+        self.assertEqual(account['user_id'], response.data['user_id'])
+        self.assertIsInstance(account['user_id'], int)
+        token = account['token']
         client.credentials(HTTP_AUTHORIZATION='Bearer ' + token)
         self.assertEqual(client.get(ROOT).status_code, 200)
         self.assertEqual(client.post(url + 'logout/').status_code, 200)
@@ -223,3 +229,137 @@ class MaintenanceTests(TestCase):
             self.doll.refresh_from_db()
             self.assertTrue(self.doll.image.is_catalog)
             self.assertEqual(other.get(f'{ROOT}images/{self.doll.image_id}/').status_code, 200)
+            self.assertEqual(self.client.get(f'{ROOT}images/{pk}/').status_code, 200)
+            self.assertEqual(other.get(f'{ROOT}images/{pk}/').status_code, 404)
+            self.submit('brand', 0, dict(name='复用上传', image=pk))
+            self.submit('brand', 0, dict(name='别人的上传', image=pk), other, status=400)
+
+    def test_filtered_pages_include_all_matching_ids_and_independent_pending_count(self):
+        approved = self.approve(self.submit('brand', 0, {'name': '已上架'}))
+        edit = self.submit('doll', self.doll.pk, {'name': '更名'})
+        new = self.submit('brand', 0, {'name': '新品牌'})
+        own = self.submit('project', 0, {'name': '新企划'}, self.admin)
+        self.assertGreater(approved['target_id'], 0)
+        page = self.admin.get(ROOT, {'scope': 'queue', 'order': 'asc', 'page_size': 1, 'page': 2}).data
+        self.assertEqual(page['ids'], [edit['id'], new['id'], own['id']])
+        self.assertEqual((page['count'], page['pending_count']), (3, 3))
+        self.assertEqual(page['results'], [{**new, 'mine': False}])
+        mine = self.client.get(ROOT, {'status': 'approved', 'action': 'create'}).data
+        self.assertEqual(mine, dict(results=[{**approved, 'mine': True}], ids=[approved['id']], count=1, pending_count=2))
+        self.assertEqual(self.admin.get(ROOT, {'scope': 'mine'}).data['pending_count'], 3)
+        for search in ['writer', f'用户 #{self.author.pk}', '原名', '更名']:
+            filters = dict(scope='all', kind='doll', q=search, action='update')
+            self.assertEqual(self.admin.get(ROOT, filters).data['ids'], [edit['id']])
+        self.assertEqual(self.admin.get(ROOT, {'scope': 'all', 'q': '新'}).data['ids'], [own['id'], new['id']])
+        self.assertEqual(self.admin.get(ROOT, {'scope': 'queue', 'status': 'approved'}).data['count'], 0)
+        for scope in ['all', 'queue']:
+            self.assertEqual(self.client.get(ROOT, {'scope': scope}).status_code, 403)
+        for invalid in [dict(scope='own'), dict(page=0), dict(page_size='abc'), dict(order='reverse'),
+                        dict(action='edit'), dict(kind='unknown'), dict(status='invalid')]:
+            self.assertEqual(self.admin.get(ROOT, invalid).status_code, 400)
+
+    def test_detail_and_author_withdrawal(self):
+        row = self.submit('brand', 0, {'name': '撤回'})
+        path = f"{ROOT}{row['id']}/"
+        other = APIClient()
+        other.force_authenticate(get_user_model().objects.create_user('other'))
+        self.assertEqual(other.get(path).status_code, 403)
+        self.assertEqual(self.client.get(path).data, row)
+        self.assertEqual(self.admin.get(path).data, {**row, 'mine': False})
+        withdraw = {'decision': 'withdraw'}
+        for client in [other, self.admin]:
+            self.assertEqual(client.post(path, withdraw, format='json').status_code, 403)
+        result = self.client.post(path, withdraw, format='json')
+        self.assertEqual(result.data, {**row, 'status': 'withdrawn'})
+        self.assertEqual(self.client.get(ROOT, {'status': 'withdrawn'}).data['ids'], [row['id']])
+        self.assertEqual(self.admin.get(ROOT, {'scope': 'queue'}).data['pending_count'], 0)
+        self.assertEqual(self.client.post(path, withdraw, format='json').status_code, 409)
+        self.approve(row, 409)
+        self.assertFalse(m.Brand.objects.exists())
+
+    def test_approve_on_submit_and_per_user_retry_after_publication(self):
+        base, data = snapshot('doll', self.doll.pk)
+        body = dict(kind='doll', base=base, target_id=self.doll.pk, data={**data, 'name': '新名'},
+                    client_id=str(uuid4()), approve=True)
+        self.assertEqual(self.client.post(ROOT, body, format='json').status_code, 403)
+        for invalid in [dict(approve=1), dict(client_id='bad'), dict(client_id=True)]:
+            self.assertEqual(self.admin.post(ROOT, {**body, **invalid}, format='json').status_code, 400)
+        self.assertFalse(m.Revision.objects.exists())
+        pending = self.client.post(ROOT, {**body, 'approve': False}, format='json').data
+        row = self.admin.post(ROOT, body, format='json').data
+        self.assertNotEqual(row['id'], pending['id'])
+        self.assertEqual(row['status'], 'approved')
+        self.assertEqual(row['reviewer'], f'管理员 #{self.staff.pk}')
+        self.assertGreaterEqual(row['reviewed_at'], row['created_at'])
+        self.assertEqual(m.Doll.objects.get().name, '新名')
+        self.assertEqual(self.admin.post(ROOT, body, format='json').data, row)
+        self.assertEqual(m.Revision.objects.count(), 2)
+        self.approve(pending, 409)
+
+    def test_review_batch_conflicts_missing_and_processed_rows(self):
+        first = self.submit('doll', self.doll.pk, {'name': '甲'})
+        stale = self.submit('doll', self.doll.pk, {'name': '乙'})
+        last = self.submit('brand', 0, {'name': '丙'})
+        ids = [first['id'], stale['id'], 99999, first['id'], last['id']]
+        url = ROOT + 'batch/'
+        body = dict(ids=ids, decision='approve', comment='通过')
+        self.assertEqual(self.client.post(url, body, format='json').status_code, 403)
+        for invalid in [dict(ids=[]), dict(ids=[True]), dict(ids=[1] * 101), dict(decision='withdraw'),
+                        dict(decision='reject', comment=' ')]:
+            self.assertEqual(self.admin.post(url, {**body, **invalid}, format='json').status_code, 400)
+        results = self.admin.post(url, body, format='json').data['results']
+        self.assertEqual([r['id'] for r in results], ids)
+        self.assertEqual([r['ok'] for r in results], [True, False, False, False, True])
+        self.assertTrue(all(r['error'] for r in results if not r['ok']))
+        self.assertEqual(m.Doll.objects.get().name, '甲')
+        self.assertEqual(m.Brand.objects.get().name, '丙')
+        self.assertEqual(m.Revision.objects.get(pk=stale['id']).status, 'conflict')
+        new = self.submit('brand', 0, {'name': '丁'})
+        reject = dict(ids=[new['id']], decision='reject', comment=' 请补充 ')
+        self.assertEqual(self.admin.post(url, reject, format='json').data['results'], [dict(id=new['id'], ok=True)])
+        rejected = m.Revision.objects.get(pk=new['id'])
+        self.assertEqual((rejected.status, rejected.comment, rejected.reviewer), ('rejected', '请补充', self.staff))
+
+    def test_submit_batch_validation_partial_success_and_idempotency(self):
+        url = ROOT + 'submit-batch/'
+        base, data = snapshot('brand', 0)
+        items = [dict(kind='brand', target_id=0, base=base, data={**data, 'name': name}, client_id=str(uuid4()))
+                 for name in ['甲', ' ', '丙']]
+        body = dict(items=items, approve=True)
+        self.assertEqual(self.client.post(url, body, format='json').status_code, 403)
+        for invalid in [[], items * 17, [items[0], {**items[2], 'kind': 'doll'}], [{**items[0], 'target_id': 1}]]:
+            self.assertEqual(self.admin.post(url, dict(items=invalid), format='json').status_code, 400)
+        self.assertFalse(m.Revision.objects.exists())
+        results = self.admin.post(url, body, format='json').data['results']
+        self.assertEqual([r['ok'] for r in results], [True, False, True])
+        self.assertTrue(results[1]['error'])
+        for index in [0, 2]:
+            record = results[index]['record']
+            self.assertEqual(record['status'], 'approved')
+            self.assertEqual(record['data']['name'], items[index]['data']['name'])
+            self.assertEqual(self.admin.get(f"{ROOT}{record['id']}/").data, record)
+        self.assertEqual(self.admin.post(url, body, format='json').data['results'], results)
+        self.assertEqual(m.Brand.objects.count(), 2)
+        self.assertEqual(m.Revision.objects.count(), 2)
+        pending = self.client.post(url, dict(items=items[:1], approve=False), format='json').data['results']
+        self.assertEqual(pending[0]['record']['status'], 'pending')
+        self.assertEqual(self.client.post(ROOT, items[0], format='json').data, pending[0]['record'])
+
+    def test_submit_batch_accepts_combined_descriptions_over_single_edit_limit(self):
+        base, data = snapshot('brand', 0)
+        items = [dict(kind='brand', target_id=0, base=base, data={**data, 'name': str(i), 'description': '文' * 50000})
+                 for i in range(4)]
+        response = self.client.post(ROOT + 'submit-batch/', dict(items=items), format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(m.Revision.objects.filter(status='pending').count(), 4)
+
+    def test_submit_batch_rolls_back_only_the_failed_publication(self):
+        base, data = snapshot('doll', 0)
+        items = [dict(kind='doll', target_id=0, base=base, data={**data, 'name': name, 'open_eyes': state})
+                 for name, state in [('失败', 'yes'), ('成功', 'pending')]]
+        with patch.object(m.EntitySpec.objects, 'update_or_create', side_effect=RuntimeError('storage')):
+            with self.assertLogs('wiki.maintenance', level='ERROR'):
+                response = self.admin.post(ROOT + 'submit-batch/', dict(items=items, approve=True), format='json')
+        self.assertEqual([r['ok'] for r in response.data['results']], [False, True])
+        self.assertEqual(m.Revision.objects.get().data['name'], '成功')
+        self.assertEqual(m.Doll.objects.exclude(pk=self.doll.pk).get().name, '成功')

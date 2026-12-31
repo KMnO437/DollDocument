@@ -5,13 +5,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import { asset, kinds, type Catalog } from "./catalog";
 import { Button } from "./ui/button";
-import { I } from "./ui/elements";
+import { I, Sheet } from "./ui/elements";
 import "./work.css";
 
 const Maintenance = lazy(() =>
   import("./Maintenance").then((m) => ({ default: m.Maintenance })),
 );
-type Account = { name: string; token: string; staff: boolean };
+type Account = { user_id: number; name: string; token: string; staff: boolean };
 // Never put login tickets or review data in the offline catalog cache.
 let account: Account | null = null;
 const listeners = new Set<() => void>();
@@ -168,70 +168,56 @@ export function Work({ c, target = "" }: { c: Catalog; target?: string }) {
   const user = useAccount();
   const query = useQueryClient();
   const location = useLocation();
-  const [error, setError] = useState("");
   if (location.pathname !== (target ? "/work/" + target : "/work")) return null;
   if (!user) return <Login />;
   const [kind, id] = target.split("/");
+  const review = kind === "review";
   return (
     <div className="work-area">
       <div className="between work-identity">
-        {target ? (
-          <>
-            <h1>
-              {id === "0" ? "新增" : "编辑"}
-              {kinds[kind as keyof typeof kinds]}
-            </h1>
-            <Button asChild variant="ghost">
-              <Link to="/work">
-                <I name="history" />
-                提交记录
-              </Link>
-            </Button>
-          </>
-        ) : (
-          <>
-            <strong>{user.name}</strong>
-            <Button
-              variant="ghost"
-              onClick={async () => {
-                try {
-                  await logout();
-                  setError("");
-                } catch (err) {
-                  setError((err as Error).message);
-                }
-              }}
-            >
-              退出登录
-            </Button>
-          </>
-        )}
-      </div>
-      {error && <p role="alert">{error}</p>}
-      {!target && (
-        <>
-          <h1>资料维护</h1>
-          <div className="work-new">
-            {Object.entries(kinds).map(([kind, name]) => (
-              <Button key={kind} asChild variant="outline">
-                <Link to={"/work/" + kind + "/0"}>
-                  <I name="plus" size={16} />
-                  新增{name}
-                </Link>
+        <h1>
+          {!target
+            ? "资料维护"
+            : review
+              ? "提交详情"
+              : (id === "0" ? "新增" : "编辑") +
+                kinds[kind as keyof typeof kinds]}
+        </h1>
+        {!target ? (
+          <Sheet
+            title="新增词条"
+            trigger={
+              <Button>
+                <I name="plus" size={16} />
+                新增
               </Button>
-            ))}
-          </div>
-          <Button variant="ghost" asChild>
-            <Link to="/catalog">
-              选择已有词条
-              <I name="chevron-right" size={16} />
+            }
+          >
+            {(close) => (
+              <div className="work-new">
+                {Object.entries(kinds).map(([kind, name]) => (
+                  <Button key={kind} asChild variant="outline">
+                    <Link onClick={close} to={"/work/" + kind + "/0"}>
+                      新增{name}
+                    </Link>
+                  </Button>
+                ))}
+              </div>
+            )}
+          </Sheet>
+        ) : (
+          <Button asChild variant="ghost">
+            <Link to={review ? "/work" : "/work?mine=1"}>
+              <I name="history" />
+              {review ? "返回工作台" : "提交记录"}
             </Link>
           </Button>
-        </>
-      )}
+        )}
+      </div>
       <Suspense fallback={<Loading />}>
         <Maintenance
-          key={target + location.search}
+          key={user.user_id + target + location.search}
+          owner={asset("/api/v1/") + ":" + user.user_id}
           c={c}
           target={target}
           request={request}

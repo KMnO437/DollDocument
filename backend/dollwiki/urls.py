@@ -18,6 +18,8 @@ urlpatterns = [
     path('api/v1/edits/images/', maintenance.upload),
     path('api/v1/edits/images/<int:pk>/', maintenance.preview),
     path('api/v1/edits/', maintenance.edits),
+    path('api/v1/edits/batch/', maintenance.review_batch),
+    path('api/v1/edits/submit-batch/', maintenance.submit_batch),
     path('api/v1/edits/<int:pk>/', maintenance.review),
     path('admin/', admin.site.urls),
     path('auth/', include('rest_framework.urls')),
