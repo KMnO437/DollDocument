@@ -156,7 +156,13 @@ export function Home({ c }: { c: Catalog }) {
   return (
     <div className="home">
       <div className="intro">
-        <h1>图鉴</h1>
+        <h1>
+          <span className="greeting-face" aria-hidden="true">
+            (｡<span className="greeting-eye" />ᴗ<span className="greeting-eye" />｡)
+            <span className="greeting-hand">ﾉ</span>
+          </span>
+          今天想认识哪位小可爱？
+        </h1>
         <Search preview={preview} />
         <div className="categories">
           {Object.entries(kinds).map(([kind, label]) => (
@@ -194,29 +200,6 @@ export function Home({ c }: { c: Catalog }) {
               more="/recent"
             />
           )}
-          <section>
-            <div className="between">
-              <h2>按尺寸查找</h2>
-              <Link className="more" to="/catalog?filter=1">
-                更多尺寸 <I name="chevron-right" size={16} />
-              </Link>
-            </div>
-            <div className="quick">
-              {[
-                "height_without_head",
-                "shoulder_width",
-                "chest",
-                "waist",
-                "hip",
-                "foot_length",
-              ].map((k) => (
-                <Link key={k} to={"/catalog?filter=1&metric=" + k}>
-                  {c.metrics[k]}
-                </Link>
-              ))}
-            </div>
-          </section>
-
           {(["brand", "project"] as const).map((kind) => (
             <RelatedCarousel
               key={kind}

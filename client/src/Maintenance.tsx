@@ -12,8 +12,21 @@ import {
   useTemplates,
 } from "./ReuseTools";
 import { createPortal } from "react-dom";
+import { relationContext, relationKinds } from "./relations";
+import {
+  RelationList,
+  RelationPreview,
+  relationOption,
+} from "./RelationPreview";
+import { RelatedPreview, relatedSources } from "./RelatedReuse";
 import { BatchStrip } from "./BatchStrip";
-import { applyPatch, capture, groups, type Patch } from "./workReuse";
+import {
+  applyPatch,
+  capture,
+  groups,
+  type Patch,
+  type ReuseKind,
+} from "./workReuse";
 import { createDraft, uuid, drafts, prefix, type Draft } from "./workDraft";
 import { SaveBar } from "./ui/SaveBar";
 import { Loading } from "./ui/Loading";
@@ -333,6 +346,60 @@ function localTime(iso: string | null) {
     .slice(0, 19);
 }
 
+function RelatedPicker({
+  kind,
+  row,
+  c,
+  request,
+  target,
+  apply,
+  close,
+}: Pick<Props, "c" | "request" | "target"> & {
+  kind: ReuseKind;
+  row: Draft;
+  apply: (patch: Patch, name: string) => void;
+  close: () => void;
+}) {
+  const options = relatedSources(c, kind, target, row.data);
+  const [key, choose] = useState("");
+  const selected = options.find((o) => o.value === key);
+  if (!options.length)
+    return (
+      <p className="empty">
+        {kind === "part"
+          ? "请先关联人偶或企划"
+          : kind === "doll"
+            ? "请先关联企划或部件"
+            : "还没有关联的人偶或部件"}
+      </p>
+    );
+  return (
+    <div className="maintenance stack related-picker">
+      <ChoiceSheet
+        label="资料来源"
+        placeholder="选择关联词条"
+        value={key}
+        options={options}
+        onChange={choose}
+      />
+      {selected && (
+        <Load<Source> key={key} path={`edits/source/${key}/`} request={request}>
+          {(source) => (
+            <RelatedPreview
+              {...{ source, kind, c, row, labels }}
+              status={specStatus}
+              apply={(patch) => {
+                apply(patch, selected.label);
+                close();
+              }}
+            />
+          )}
+        </Load>
+      )}
+    </div>
+  );
+}
+
 function Editor({
   draftSlot,
   c,
@@ -436,7 +503,7 @@ function Editor({
     return () => window.clearTimeout(timer);
   }, [rows, dirty, storageKey, base, target, search, sent]);
   const store = useTemplates(owner, kind);
-  const reusable = kind === "part" || kind === "doll";
+  const reusable = kind === "part" || kind === "doll" || kind === "project";
   const [notice, notify] = useState<{
     label: string;
     before?: Draft[];
@@ -731,17 +798,13 @@ function Editor({
     const rows: Choice[] = list.map(({ id, name }) => {
       const item = entity && c.map.get(entity + "/" + id);
       if (!item) return { value: String(id), label: name };
-      const parents = c.ancestors(item);
       return {
         value: String(id),
         label: item.name,
-        detail: [item.type, ...parents.map((p) => p.name)]
-          .filter(Boolean)
-          .join(" · "),
+        ...relationContext(c, item),
         image: <Thumb item={item} />,
         search: c.search.get(item),
         type: item.type,
-        brands: parents.filter((p) => p.kind === "brand").map((p) => p.key),
       };
     });
     if (multi)
@@ -764,54 +827,94 @@ function Editor({
               }))
           : undefined,
     } as const;
-    if (multi && !rows.length) return null;
+    if (multi) {
+      if (!rows.length) return null;
+      const multiProps = {
+        ...common,
+        multiple: true as const,
+        value: selected.map(String),
+        onChange: (ids: string[]) => update({ [field]: ids.map(Number) }),
+      };
+      const map = new Map(rows.map((o) => [o.value, o]));
+      const items = selected.map((id) => map.get(String(id))!);
+      const label = labels[field];
+      if (field in terms)
+        return (
+          <div className="edit-choice" key={field}>
+            <label>
+              {label}
+              <ChoiceSheet
+                {...multiProps}
+                placeholder="待补充"
+                triggerText={
+                  items.length
+                    ? items[0].label +
+                      (items.length > 1 ? " +" + (items.length - 1) : "")
+                    : undefined
+                }
+              />
+            </label>
+          </div>
+        );
+      if (!items.length)
+        return (
+          <div className="edit-choice" key={field}>
+            <label>
+              {label}
+              <ChoiceSheet
+                {...multiProps}
+                placeholder={field === "tags" ? "选择固定标签" : "添加" + label}
+              />
+            </label>
+          </div>
+        );
+      return (
+        <div
+          className="edit-choice compact"
+          key={field}
+          role="group"
+          aria-label={label + "已选"}
+        >
+          <div className="choice-title">
+            <span>{label}</span>
+            <ChoiceSheet {...multiProps} />
+            {items.length > (entity ? 2 : 3) && (
+              <ChoiceSheet
+                {...multiProps}
+                selectedOnly
+                triggerClass="relation-all"
+                triggerLabel={"全部" + label}
+                triggerText="全部"
+              />
+            )}
+          </div>
+          <RelationPreview
+            items={items}
+            remove={(id) =>
+              update({ [field]: selected.filter((n) => String(n) !== id) })
+            }
+          />
+        </div>
+      );
+    }
     return (
       <div className="edit-choice" key={field}>
         <label>
           {labels[field]}
           {field === "part_type" && " *"}
-          {multi ? (
-            <ChoiceSheet
-              multiple
-              {...common}
-              value={selected.map(String)}
-              placeholder={
-                field === "tags" ? "选择固定标签" : "添加" + labels[field]
-              }
-              onChange={(ids: string[]) => update({ [field]: ids.map(Number) })}
-            />
-          ) : (
-            <ChoiceSheet
-              {...common}
-              required={field === "part_type"}
-              clearable={field !== "part_type"}
-              value={String(selected ?? "")}
-              onChange={(v: string) => update({ [field]: Number(v) || null })}
-            />
-          )}
+          <ChoiceSheet
+            {...common}
+            required={field === "part_type"}
+            clearable={field !== "part_type"}
+            value={String(selected ?? "")}
+            onChange={(v) => update({ [field]: Number(v) || null })}
+          />
         </label>
-        {multi &&
-          selected.map((id) => {
-            const name = list.find((item) => item.id === id)?.name ?? `#${id}`;
-            return (
-              <button
-                type="button"
-                className="chip lineup"
-                key={id}
-                aria-label={`移除${name}`}
-                onClick={() =>
-                  update({ [field]: selected.filter((n) => n !== id) })
-                }
-              >
-                {name}
-                <I name="x" size={16} />
-              </button>
-            );
-          })}
       </div>
     );
   }
   const coverInput = useRef<HTMLInputElement>(null);
+  const specs = useRef<HTMLHeadingElement>(null);
   function images(field: "image" | "detail_images") {
     const main = field === "image";
     const ids = main ? (data.image ? [data.image] : []) : data.detail_images;
@@ -1153,9 +1256,43 @@ function Editor({
               row={row}
               store={store}
               apply={(t) => apply(t, "已应用" + t.name)}
-            />
+            >
+              <Sheet
+                title="套用关联资料"
+                trigger={
+                  <button type="button" className="related-apply">
+                    <I name="layers" size={15} />
+                    套用关联资料
+                  </button>
+                }
+              >
+                {(close) => (
+                  <RelatedPicker
+                    {...{ kind, row, c, request, target, close }}
+                    apply={(patch, name) =>
+                      apply(patch, "已套用「" + name + "」的资料")
+                    }
+                  />
+                )}
+              </Sheet>
+            </QuickTools>
           )}
-          <h2>基础资料</h2>
+          <div className="between">
+            <h2>基础资料</h2>
+            {reusable && (
+              <button
+                className="more spec-jump"
+                type="button"
+                onClick={() => {
+                  specs.current?.focus({ preventScroll: true });
+                  specs.current?.scrollIntoView({ block: "start" });
+                }}
+              >
+                编辑规格
+                <I name="chevron-right" size={15} />
+              </button>
+            )}
+          </div>
           <div className="entry-identity">
             {images("image")}
             <label>
@@ -1182,14 +1319,7 @@ function Editor({
             </>
           )}
           {(kind === "doll" || kind === "part") && pick("brand")}
-          {kind === "part" && (
-            <>
-              {pick("part_type")}
-              {pick("projects")}
-              {pick("dolls")}
-            </>
-          )}
-          {kind === "doll" && pick("project")}
+          {kind === "part" && pick("part_type")}
           {(kind === "brand" || kind === "doll") && (
             <label>
               {kind === "brand" ? "品牌简介" : "简介"}
@@ -1237,9 +1367,20 @@ function Editor({
           )}
           {kind === "doll" && images("detail_images")}
           {pick("tags")}
-          {kind !== "brand" &&
-            pick(kind === "part" ? "related_part_ids" : "parts")}
         </section>
+        {reusable && (
+          <section className="stack edit-relations">
+            <h2>关联资料</h2>
+            {kind === "doll" && pick("project")}
+            {kind === "part" && (
+              <>
+                {pick("projects")}
+                {pick("dolls")}
+              </>
+            )}
+            {pick(kind === "part" ? "related_part_ids" : "parts")}
+          </section>
+        )}
         {kind === "brand" ? (
           <Rows
             title="官方账号"
@@ -1320,8 +1461,10 @@ function Editor({
                 </>
               )}
             </Rows>
-            <section>
-              <h2>规格</h2>
+            <section className="stack edit-specs">
+              <h2 ref={specs} tabIndex={-1}>
+                规格
+              </h2>
               <div className="edit-grid">
                 {keys(states).map((key) => (
                   <label key={key}>
@@ -1467,6 +1610,23 @@ export function Difference({
     if (typeof value === "boolean") return value ? "是" : "否";
     if (typeof value === "string") return value;
     const ids = Array.isArray(value) ? value : [value];
+    if (field in relationKinds && Array.isArray(value)) {
+      const kind = relationKinds[field as keyof typeof relationKinds];
+      const items = (value as number[]).map((id) => {
+        const item = c.map.get(kind + "/" + id);
+        return item
+          ? relationOption(c, item)
+          : { value: String(id), label: "#" + id };
+      });
+      return (
+        <>
+          <RelationPreview items={items} />
+          {items.length > 2 && (
+            <RelationList title={labels[field]} items={items} />
+          )}
+        </>
+      );
+    }
     return ids
       .map(
         (id) =>

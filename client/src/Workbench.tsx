@@ -1,3 +1,4 @@
+import { relationContext } from "./relations";
 import { useState, useEffect, useMemo } from "react";
 import { Link, useLocation, useHistory } from "react-router-dom";
 import { drafts } from "./workDraft";
@@ -281,23 +282,25 @@ export function Workbench(props: Props) {
       )}
       {editing ? (
         <>
-          {entries.slice((page - 1) * 20, page * 20).map((item) => (
-            <div key={item.key} className="row">
-              <Link to={"/work/" + item.key}>
-                <Thumb item={item} />
-                <span className="min-w-0">
-                  <strong>{item.name}</strong>
-                  <small>
-                    {[
-                      kinds[item.kind],
-                      ...c.resolve(item.parents).map((p) => p.name),
-                    ].join(" · ")}
-                  </small>
-                </span>
-                <I name="chevron-right" />
-              </Link>
-            </div>
-          ))}
+          {entries.slice((page - 1) * 20, page * 20).map((item) => {
+            const { group, detail } = relationContext(c, item);
+            return (
+              <div key={item.key} className="row">
+                <Link to={"/work/" + item.key}>
+                  <Thumb item={item} />
+                  <span className="min-w-0">
+                    <strong>{item.name}</strong>
+                    <small>
+                      {[kinds[item.kind], group, detail]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
+                  </span>
+                  <I name="chevron-right" />
+                </Link>
+              </div>
+            );
+          })}
           {!entries.length && <p className="empty">没有找到词条</p>}
           <Pager
             count={entries.length}

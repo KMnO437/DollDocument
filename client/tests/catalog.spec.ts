@@ -62,10 +62,13 @@ test("真实搜索、同名区分、关系跳转和返回", async ({ page: p }) 
 });
 test("筛选、对比、清除和最近浏览", async ({ page: p }) => {
   await p.goto("/");
-  await p.getByRole("link", { name: "肩宽" }).click();
-  await current(p).getByLabel("最小值").fill("16");
-  await current(p).getByLabel("最大值").fill("20");
-  await current(p).getByText("查看结果").click();
+  await current(p).getByRole("link", { name: "部件", exact: true }).click();
+  await current(p).getByRole("button", { name: "筛选" }).click();
+  await p.getByRole("dialog").getByRole("button", { name: "测量项目" }).click();
+  await p.locator(".choice-row").getByText("肩宽", { exact: true }).click();
+  await p.getByLabel("最小值").fill("16");
+  await p.getByLabel("最大值").fill("20");
+  await p.getByRole("button", { name: "查看结果" }).click();
   await expect(current(p).locator(".metric").first()).toContainText("肩宽");
   for (const n of [0, 1]) {
     await current(p).locator(".row a").nth(n).click();

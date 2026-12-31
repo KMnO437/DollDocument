@@ -43,6 +43,11 @@ export function useTemplates(owner: string, kind: string) {
   return { ...library, save, error, all: [...library.custom, ...defaults] };
 }
 type Store = ReturnType<typeof useTemplates>;
+function defaultFields(kind: ReuseKind) {
+  if (kind === "doll") return ["款式信息", "盲盒概率"];
+  if (kind === "project") return ["所属品牌", "规格属性", "尺寸数据"];
+  return ["部件类型", "规格属性", "尺寸数据"];
+}
 type Context = { kind: ReuseKind; row: Draft; store: Store };
 export function FieldsPicker({
   kind,
@@ -78,11 +83,7 @@ function Manage({ kind, row, store, close }: Context & { close: () => void }) {
   const { all, custom, pins, save, error } = store;
   const [name, rename] = useState("");
   const [editing, edit] = useState("");
-  const [fields, select] = useState(
-    kind === "doll"
-      ? ["款式信息", "盲盒概率"]
-      : ["部件类型", "规格属性", "尺寸数据"],
-  );
+  const [fields, select] = useState(() => defaultFields(kind));
   const patch = capture(kind, row, fields);
   const summary = describe(patch, kind);
   const taken = all.some((t) => t.name === name.trim() && t.id !== editing);
@@ -249,7 +250,8 @@ export function QuickTools({
   kind,
   row,
   apply,
-}: Context & { apply: (patch: Template) => void }) {
+  children,
+}: Context & { apply: (patch: Template) => void; children: React.ReactNode }) {
   return (
     <div className="reuse-tools">
       <div className="between">
@@ -291,6 +293,7 @@ export function QuickTools({
             )
           );
         })}
+        {children}
       </div>
     </div>
   );
@@ -318,11 +321,7 @@ export function BatchTools({
   const [mode, setMode] = useState(store.all.length ? "template" : "copy");
   const copy = mode === "copy";
   const [template, choose] = useState("");
-  const [fields, select] = useState(
-    kind === "doll"
-      ? ["款式信息", "盲盒概率"]
-      : ["部件类型", "规格属性", "尺寸数据"],
-  );
+  const [fields, select] = useState(() => defaultFields(kind));
   const [onlyEmpty, protect] = useState(false);
   const [selected, setSelected] = useState(rows.map((_, i) => String(i)));
   const options = rows

@@ -1,0 +1,134 @@
+.relation-preview {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+.relation-cluster {
+  min-width: 0;
+}
+.relation-caption,
+.relation-more {
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.relation-caption {
+  display: flex;
+  margin-bottom: 5px;
+  gap: 4px;
+  align-items: baseline;
+}
+.relation-caption span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.relation-caption span + span {
+  flex: none;
+}
+.relation-names {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.relation-names .chip {
+  min-height: 32px;
+  gap: 5px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.relation-names .chip span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.relation-names svg {
+  flex: none;
+}
+.relation-all,
+.maintenance .edit-choice .choice-trigger.relation-all {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  min-height: 32px;
+  gap: 2px;
+  padding: 0 2px;
+  background: transparent;
+  border: 0;
+  color: var(--rose);
+  font-size: 13px;
+  margin: 0;
+  white-space: nowrap;
+}
+.relation-all svg {
+  color: inherit;
+}
+.relation-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.relation-list > div > :not(.relation-caption) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.relation-list a {
+  color: var(--rose);
+}
+.edit-choice .choice-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  color: var(--sub);
+  font-size: 14px;
+  gap: 6px;
+}
+.maintenance .edit-choice .choice-title .choice-trigger:not(.relation-all) {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.maintenance .edit-choice.compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+}
+.maintenance
+  .edit-choice.compact
+  .choice-title
+  .choice-trigger:not(.relation-all) {
+  font-size: 14px;
+  min-height: 34px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.maintenance
+  .edit-choice.compact
+  .choice-title
+  .choice-trigger:not(.relation-all)
+  > span {
+  flex: initial;
+}
+.maintenance
+  .edit-choice.compact
+  .choice-title
+  .choice-trigger:not(.relation-all)
+  svg {
+  color: var(--rose);
+}

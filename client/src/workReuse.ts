@@ -4,10 +4,10 @@ import type { Source } from "./Maintenance";
 import { variantLabel } from "./dollVariants";
 
 type Fields = Draft["data"];
-export type ReuseKind = "doll" | "part";
+export type ReuseKind = "project" | "doll" | "part";
 export type Patch = { data: Partial<Fields>; measures?: Draft["measures"] };
 export type Template = Patch & { id: string; name: string };
-const shared = {
+export const shared = {
   规格属性: [
     "open_eyes",
     "rooted_hair",
@@ -31,6 +31,13 @@ export const groups: Record<
   ReuseKind,
   Record<string, readonly (keyof Fields)[]>
 > = {
+  project: {
+    所属品牌: ["brand"],
+    披露时间: ["disclosed_at"],
+    开售时间: ["sale_at"],
+    ...shared,
+    关联部件: ["parts"],
+  },
   doll: {
     款式信息: [
       "is_secret",

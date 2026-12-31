@@ -99,6 +99,44 @@ input.choice-validation {
   min-height: 0;
   scrollbar-width: thin;
 }
+.choice-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  padding: 4px 10px;
+  min-height: 40px;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 600;
+}
+.choice-row + .choice-group {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.choice-row + .choice-row {
+  margin-top: 6px;
+}
+.choice-group strong {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.choice-group button {
+  flex: none;
+  min-height: 40px;
+  padding-inline: 6px;
+  margin-right: -6px;
+  color: var(--rose);
+  font-size: 14px;
+}
+.choice-group span {
+  flex: none;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
 .choice-row {
   width: 100%;
   min-height: 48px;

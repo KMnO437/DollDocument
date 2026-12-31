@@ -2,6 +2,14 @@
   display: none;
 }
 .draft-slot:not(:empty) {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  right: max(16px, calc(50% - 516px));
+  z-index: 3;
+  height: 36px;
+  border-radius: 50%;
+  background: white;
+  pointer-events: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -82,6 +82,41 @@
   font-size: 14px;
   font-weight: 500;
 }
+.reuse-pins:has(.related-apply) button {
+  padding-inline: 10px;
+}
+.reuse-pins .related-apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  border-color: var(--line);
+  background: white;
+}
+.related-preview {
+  margin: 0;
+  max-height: 34dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.related-preview div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.related-preview dt {
+  color: var(--sub);
+}
+.related-preview dd {
+  margin: 0;
+  text-align: right;
+}
+.related-preview small {
+  color: var(--rose);
+}
 .reuse-pins button:active {
   background: var(--blush);
   transform: scale(0.97);

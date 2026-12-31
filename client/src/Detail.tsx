@@ -2,6 +2,7 @@ import { variantLabel, type Variant } from "./dollVariants";
 import { Tags } from "./Tags";
 import { Loading } from "./ui/Loading";
 import { Actions } from "./Actions";
+import { RelationList, relationOption } from "./RelationPreview";
 import { RelatedCarousel } from "./RelatedCarousel";
 import { BrandAvatar, Introduction, BrandDetail } from "./BrandDetail";
 import { FloatingEditButton } from "./ui/FloatingEditButton";
@@ -301,15 +302,27 @@ function CatalogDetail(props: ProfileProps) {
     children = c.descendants(item);
   const from = (kind: string) =>
     parents.filter((p) => p.kind === kind && p.name !== "标签未定义");
-  const links = (kind: string) =>
-    from(kind).length
-      ? from(kind).map((p) => (
+  const links = (kind: Entry["kind"]) => {
+    const entries = from(kind);
+    if (!entries.length) return missing;
+    return (
+      <>
+        {entries.slice(0, 2).map((p) => (
           <Link key={p.key} to={href(p)}>
             {p.name}
             <I name="chevron-right" size={13} />
           </Link>
-        ))
-      : missing;
+        ))}
+        {entries.length > 2 && (
+          <RelationList
+            title={"来源" + kinds[kind]}
+            items={entries.map((p) => relationOption(c, p))}
+            links
+          />
+        )}
+      </>
+    );
+  };
   const flag = (field: Variant) => (data ? variantLabel(data, field) : missing);
   const dolls = children.filter((x) => x.kind === "doll"),
     parts = children.filter((x) => x.kind === "part");

@@ -101,35 +101,27 @@ svg {
 .ion-page {
   background: white;
   color: var(--ink);
-}
-header {
   padding-top: env(safe-area-inset-top);
-  border-bottom: 1px solid var(--line);
-  background: white;
 }
-.bar,
 .page {
   max-width: 1120px;
   margin: auto;
   padding-inline: 44px;
 }
-.bar {
-  height: 74px;
+.page:has(> .page-back) {
+  padding-top: 6px;
 }
-.logo {
-  font-size: 21px;
-  letter-spacing: -0.9px;
-  font-weight: 720;
-}
-.logo svg {
-  color: var(--rose);
+.page > .page-back {
+  margin: 0 0 8px -10px;
 }
 nav {
   display: flex;
-  gap: 30px;
+  justify-content: center;
+  gap: 48px;
+  padding: 7px 0 calc(7px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
 }
 nav a,
-.mobile,
 .more {
   display: flex;
   align-items: center;
@@ -144,17 +136,6 @@ nav a[aria-current],
 nav a:hover {
   color: var(--rose);
   font-weight: 600;
-}
-nav b {
-  font-size: 11px;
-  background: var(--rose);
-  color: white;
-  border-radius: 20px;
-  min-width: 17px;
-  text-align: center;
-}
-.mobile {
-  display: none;
 }
 main {
   min-height: 0;
@@ -214,7 +195,63 @@ small {
 }
 .intro h1 {
   grid-column: 1/-1;
-  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: #695b62;
+  font-size: clamp(14px, 3.8vw, 16px);
+  font-weight: 400;
+  letter-spacing: 0.035em;
+  line-height: 1.6;
+}
+.greeting-face {
+  flex: none;
+  color: var(--rose);
+  font-size: 1.12em;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+  transform-origin: 50% 85%;
+}
+.greeting-eye,
+.greeting-hand {
+  display: inline-block;
+}
+.greeting-eye {
+  width: 0.65em;
+  font-family: monospace;
+}
+.greeting-eye::before {
+  content: "o";
+}
+.greeting-hand {
+  transform-origin: left bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .greeting-face {
+    animation: greeting-nod 7s ease-in-out infinite;
+  }
+  .greeting-eye::before {
+    animation: greeting-blink 7s step-end infinite;
+  }
+  .greeting-hand {
+    animation: greeting-wave 7s ease-in-out infinite;
+  }
+}
+@keyframes greeting-blink {
+  0%, 57%, 100% { content: "o"; }
+  54% { content: "-"; }
+}
+@keyframes greeting-wave {
+  0%, 8%, 16%, 100% { transform: none; }
+  4%, 12% { transform: rotate(-18deg); }
+}
+@keyframes greeting-nod {
+  0%, 16%, 54%, 59%, 100% { transform: none; }
+  5% { transform: translateY(-2px) rotate(-5deg); }
+  10% { transform: rotate(3deg); }
+  56% { transform: translateY(1px); }
 }
 .search {
   flex: 1;
@@ -264,8 +301,7 @@ small {
   color: var(--rose);
   border-radius: 16px;
 }
-.categories a:hover span,
-.quick a:hover {
+.categories a:hover span {
   background: #fbe4ea;
 }
 .spread {
@@ -305,13 +341,11 @@ small {
 .portraits small {
   margin-top: 2px;
 }
-.quick,
 .tags {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
-.quick a,
 .chip,
 .tags span {
   display: flex;
@@ -627,7 +661,6 @@ th a {
   color: #b53f62;
 }
 @media (max-width: 920px) {
-  .bar,
   .page {
     padding-inline: 26px;
   }
@@ -650,60 +683,23 @@ th a {
   }
 }
 @media (max-width: 740px) {
-  .bar,
   .page {
     padding-inline: 20px;
-  }
-  .bar {
-    height: 58px;
-  }
-  .logo {
-    font-size: 19px;
-  }
-  .mobile {
-    display: flex;
-    width: 44px;
-    margin-right: -10px;
-  }
-  .page {
     padding-block: 18px calc(96px + env(safe-area-inset-bottom));
   }
   main {
     scrollbar-gutter: auto;
   }
   nav {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 2;
-    background: white;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 0;
-    padding: 7px 0 calc(7px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
-  }
-  nav.secondary-nav {
-    display: none;
   }
   nav a {
     flex-direction: column;
     font-size: 12px;
     gap: 3px;
     height: 48px;
-  }
-  nav b {
-    position: absolute;
-    top: 0;
-    left: 56%;
-  }
-  .home h1 {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
   }
   .intro,
   .spread {
@@ -747,14 +743,6 @@ th a {
   .portraits strong {
     font-size: 15px;
   }
-  .quick {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr 1fr;
-    gap: 8px;
-  }
-  .quick a {
-    padding: 0 3px;
-  }
   .tabs {
     justify-content: space-between;
     gap: 4px;
@@ -796,7 +784,6 @@ th a {
   }
 }
 @media (max-width: 360px) {
-  .bar,
   .page {
     padding-inline: 14px;
   }

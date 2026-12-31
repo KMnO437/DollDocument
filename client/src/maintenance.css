@@ -120,6 +120,20 @@
   background: var(--blush);
   border-color: var(--rose);
 }
+.entry-editor .spec-jump {
+  color: var(--rose);
+  min-height: 36px;
+}
+.edit-specs h2 {
+  scroll-margin-top: 16px;
+}
+.edit-specs .edit-grid {
+  align-items: start;
+}
+.edit-relations .compact + .compact {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
 .entry-editor section.stack {
   gap: 16px;
   margin-bottom: 28px;
