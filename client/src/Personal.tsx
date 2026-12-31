@@ -1,3 +1,4 @@
+import { ImagePreview, WikiImage } from "./WikiImage";
 import { SaveBar } from "./ui/SaveBar";
 import { Loading } from "./ui/Loading";
 import { ChoiceSheet, choices } from "./ui/ChoiceSheet";
@@ -355,7 +356,7 @@ function Warehouse({ c, target }: { c: Catalog; target: string }) {
             </p>
           )}
           <div className={grid ? "stock-grid" : "stock-list"}>
-            {visible.map((r) => {
+            {visible.map((r, index) => {
               const { name, item, context } = stockInfo(c, r);
               return (
                 <Sheet
@@ -366,6 +367,7 @@ function Warehouse({ c, target }: { c: Catalog; target: string }) {
                       <StockContent
                         {...{ r, item, name, context, grid }}
                         showPublic={shelf.visible}
+                        priority={index === 0}
                       />
                     </button>
                   }
@@ -426,25 +428,36 @@ function StockContent({
   name,
   context,
   grid,
+  priority,
   showPublic = false,
   visitor = false,
 }: ReturnType<typeof stockInfo> & {
   r: Stock;
   grid: boolean;
+  priority?: boolean;
   showPublic?: boolean;
   visitor?: boolean;
 }) {
+  const size = grid ? 384 : 128;
   return (
     <>
       <div className="stock-thumb">
         {item?.image ? (
-          <img src={asset(item.image)} alt="" />
+          <WikiImage
+            src={asset(item.image)}
+            alt=""
+            size={size}
+            priority={priority}
+          />
         ) : r.image_url ? (
-          visitor ? (
-            <img src={asset(r.image_url)} alt="" loading="lazy" />
-          ) : (
-            <PrivatePhoto row={r} />
-          )
+          <WikiImage
+            src={visitor ? asset(r.image_url) : `warehouse/${r.id}/preview/`}
+            request={visitor ? undefined : request}
+            size={size}
+            priority={priority}
+            previewRevision={r}
+            alt={visitor ? "" : "自定义图片"}
+          />
         ) : (
           <I name={item ? symbols[item.kind] : "box"} size={23} />
         )}
@@ -503,9 +516,22 @@ function RecordView({
   return (
     <div className="record-detail">
       {row.image_url ? (
-        <PrivatePhoto row={row} />
+        <ImagePreview
+          className="record-photo"
+          src={`warehouse/${row.id}/preview/`}
+          request={request}
+          alt={name}
+          size={960}
+          priority
+        />
       ) : entry?.image ? (
-        <img src={asset(entry.image)} alt={name} />
+        <ImagePreview
+          className="record-photo"
+          src={asset(entry.image)}
+          alt={name}
+          size={960}
+          priority
+        />
       ) : null}
       <p>
         {statuses[row.status]} · {row.quantity} 件
@@ -607,7 +633,7 @@ function PartsView({ c, rows }: { c: Catalog; rows: Stock[] }) {
         <div className="stock-row" key={part.key}>
           <div className="stock-thumb">
             {part.image ? (
-              <img src={asset(part.image)} alt="" />
+              <WikiImage src={asset(part.image)} alt="" size={128} />
             ) : (
               <I name="box" />
             )}
@@ -652,24 +678,6 @@ function PartsView({ c, rows }: { c: Catalog; rows: Stock[] }) {
       )}
     </section>
   );
-}
-
-function PrivatePhoto({ row }: { row: Stock }) {
-  const [src, setSrc] = useState("");
-  useEffect(() => {
-    let active = true;
-    setSrc("");
-    request(`warehouse/${row.id}/preview/`).then(
-      (data) => {
-        if (active) setSrc(data.src);
-      },
-      () => {},
-    );
-    return () => {
-      active = false;
-    };
-  }, [row]);
-  return src ? <img src={src} alt="自定义图片" /> : <I name="image-off" />;
 }
 
 function Editor({

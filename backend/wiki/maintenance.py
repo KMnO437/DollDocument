@@ -3,7 +3,6 @@ import binascii
 import logging
 import re
 
-from django.conf import settings
 from django.core.exceptions import ValidationError as InvalidImage
 from django.db import transaction
 from django.db.models import Q
@@ -18,6 +17,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 
 from . import tags
+from .images import image_preview
 from .models import EditUpload, Revision
 from .revisions import MODELS, available_image, choices, publish, require, snapshot, string, valid_id, validate
 from .storage import MAX_BYTES, save_image
@@ -80,17 +80,7 @@ def upload(request):
 @api_view(['GET'])
 def preview(request, pk):
     image = valid_id(pk) and available_image(request.user, pk)
-    return image_preview(image)
-
-
-def image_preview(image):
-    if not image:
-        raise Http404
-    try:
-        data = (settings.STATE_DIR / 'objects' / image.key).read_bytes()
-    except FileNotFoundError:
-        raise Http404
-    return Response({'src': f'data:{image.content_type};base64,' + base64.b64encode(data).decode()})
+    return image_preview(request, image)
 
 
 @api_view(['GET'])

@@ -149,7 +149,7 @@ for (const width of [320, 390, 768, 820, 1280])
       p.locator(".card-brand .thumb :is(img,svg)").first(),
     ).toBeVisible();
     await p
-      .locator(".card-brand img")
+      .locator(".card-brand img[src]")
       .evaluateAll((els) =>
         Promise.all(els.map((e) => (e as HTMLImageElement).decode())),
       );

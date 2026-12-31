@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Thumb } from "./Browse";
 import { asset, type Catalog, type Detail, type Entry } from "./catalog";
-import { I, Sheet } from "./ui/elements";
+import { ImagePreview } from "./WikiImage";
+import { I } from "./ui/elements";
 import { RelatedCarousel } from "./RelatedCarousel";
 import "./brand.css";
 
 export function BrandAvatar({ item }: { item: Entry }) {
-  const [failed, setFailed] = useState(false);
   const url = item.image && asset(item.image);
-  if (!url || failed)
+  if (!url)
     return (
       <span
         aria-label={item.kind === "brand" ? "暂无品牌头像" : "暂无图片"}
@@ -18,16 +18,13 @@ export function BrandAvatar({ item }: { item: Entry }) {
       </span>
     );
   return (
-    <Sheet
-      title={item.name}
-      trigger={
-        <button className="thumb" aria-label={"查看原图 " + item.name}>
-          <img src={url} alt={item.name} onError={() => setFailed(true)} />
-        </button>
-      }
-    >
-      {() => <img className="full" src={url} alt={item.name} />}
-    </Sheet>
+    <ImagePreview
+      className="thumb"
+      src={url}
+      alt={item.name}
+      size={384}
+      priority
+    />
   );
 }
 

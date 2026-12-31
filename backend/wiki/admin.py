@@ -3,7 +3,7 @@ from django.urls import path, reverse
 from django.utils.html import format_html
 from django.http import Http404
 from django.shortcuts import get_object_or_404
-from .api import serve_image
+from .images import serve_image
 
 from . import models as m
 
@@ -101,7 +101,7 @@ class ImageAdmin(admin.ModelAdmin):
     @admin.display(description='预览')
     def preview(self, image):
         return format_html('<img src="{}" width="320" alt="">',
-                           reverse('admin:wiki_image_preview', args=[image.pk]))
+                           reverse('admin:wiki_image_preview', args=[image.pk], query={'size': 384}))
 
     @admin.display(description='目录引用')
     def references(self, image):

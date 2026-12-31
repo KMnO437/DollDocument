@@ -1,3 +1,4 @@
+import { WikiImage } from "./WikiImage";
 import { useEffect, useRef, useState } from "react";
 import type { Draft } from "./workDraft";
 import type { Props } from "./Maintenance";
@@ -16,39 +17,26 @@ function Portrait({
   request: Props["request"];
   index: number;
 }) {
-  const ref = useRef<HTMLSpanElement>(null);
   const [url, setUrl] = useState("");
   useEffect(() => {
-    if (!id) return;
-    if (file) {
-      const src = URL.createObjectURL(file);
-      setUrl(src);
-      return () => URL.revokeObjectURL(src);
-    }
-    // Restored drafts only load private images when their tiles come into view.
-    let active = true;
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      request(`edits/images/${id}/`).then(
-        ({ src }) => {
-          if (active) setUrl(src);
-        },
-        () => {},
-      );
-    });
-    observer.observe(ref.current!);
-    return () => {
-      active = false;
-      observer.disconnect();
-    };
-  }, [id, file, request]);
+    if (!file) return;
+    const src = URL.createObjectURL(file);
+    setUrl(src);
+    return () => URL.revokeObjectURL(src);
+  }, [file]);
+  const fallback = String(index + 1).padStart(2, "0");
   return (
-    <span ref={ref} className="batch-portrait">
-      {url ? (
-        <img src={url} alt="" decoding="async" />
+    <span className="batch-portrait">
+      {id && (!file || url) ? (
+        <WikiImage
+          src={file ? url : `edits/images/${id}/`}
+          request={file ? undefined : request}
+          size={128}
+          alt=""
+          fallback={fallback}
+        />
       ) : (
-        String(index + 1).padStart(2, "0")
+        fallback
       )}
     </span>
   );

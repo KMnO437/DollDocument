@@ -22,7 +22,8 @@ import {
   type Detail,
 } from "./catalog";
 import { Button } from "./ui/button";
-import { I, Sheet } from "./ui/elements";
+import { ImagePreview } from "./WikiImage";
+import { I } from "./ui/elements";
 
 const labels: Record<string, string> = {
   body_type: "体型",
@@ -186,20 +187,6 @@ function Specs({
         </section>
       )}
     </>
-  );
-}
-function Photo({ url, name }: { url: string; name: string }) {
-  return (
-    <Sheet
-      title={name}
-      trigger={
-        <button className="photo" aria-label={"查看原图 " + name}>
-          <img src={asset(url)} alt={name} />
-        </button>
-      }
-    >
-      {() => <img className="full" src={asset(url)} alt={name} />}
-    </Sheet>
   );
 }
 export function EntryPage({ c, id }: { c: Catalog; id: string }) {
@@ -508,7 +495,13 @@ function DollRelations({
         {data?.detail_images?.length ? (
           <div className="lineup">
             {data.detail_images.map((x) => (
-              <Photo key={x.image_url} url={x.image_url} name={item.name} />
+              <ImagePreview
+                key={x.image_url}
+                className="photo"
+                src={asset(x.image_url)}
+                alt={item.name}
+                size={384}
+              />
             ))}
           </div>
         ) : (

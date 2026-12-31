@@ -1,3 +1,4 @@
+import { ImagePreview, WikiImage } from "./WikiImage";
 import { SaveBar } from "./ui/SaveBar";
 import { Loading } from "./ui/Loading";
 import { ChoiceSheet, visibility } from "./ui/ChoiceSheet";
@@ -75,49 +76,53 @@ export default function Looks({ c, path }: { c: Catalog; path: string }) {
   );
 }
 
-function Picture({ plan, line }: { plan: Draft; line?: Line }) {
+function Picture({
+  plan,
+  line,
+  cover,
+  priority,
+}: {
+  plan: Draft;
+  line?: Line;
+  cover?: boolean;
+  priority?: boolean;
+}) {
   const photo = line || plan;
-  const [src, setSrc] = useState("");
+  const local = photo.image_content;
   const privatePath =
-    plan.id && (!plan.is_public || plan.mine) && photo.image_url
+    !local && plan.id && (!plan.is_public || plan.mine) && photo.image_url
       ? `outfits/${plan.id}/photo/${line ? "?item=" + line.id : ""}`
       : "";
-  useEffect(() => {
-    if (!privatePath) return;
-    let live = true;
-    request(privatePath).then(
-      (data) => {
-        if (live) setSrc(data.src);
-      },
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-  }, [privatePath]);
-  const url = photo.image_content
-    ? "data:image/*;base64," + photo.image_content
-    : photo.remove_image
+  const src = local
+    ? "data:image/*;base64," + local
+    : photo.remove_image || !photo.image_url
       ? ""
-      : privatePath
-        ? src
-        : photo.image_url
-          ? asset(photo.image_url) +
-            "?v=" +
-            encodeURIComponent(plan.updated_at || "")
-          : "";
-  return url ? (
-    <img src={url} alt={line?.custom_name || plan.name} loading="lazy" />
+      : privatePath || asset(photo.image_url);
+  if (!src) return <I name="shirt" size={30} />;
+  const image = {
+    src,
+    alt: line?.custom_name || plan.name,
+    version: plan.updated_at,
+    request: privatePath ? request : undefined,
+  };
+  return cover ? (
+    <ImagePreview {...image} className="look-cover" size={960} priority />
   ) : (
-    <I name="shirt" size={30} />
+    <WikiImage {...image} size={line ? 128 : 384} priority={priority} />
   );
 }
 
-export function LookCard({ plan }: { plan: Look }) {
+export function LookCard({
+  plan,
+  priority,
+}: {
+  plan: Look;
+  priority?: boolean;
+}) {
   return (
     <Link to={"/looks/" + plan.id} className="look-card">
       <div className="look-art">
-        <Picture plan={plan} />
+        <Picture plan={plan} priority={priority} />
       </div>
       <strong>{plan.name}</strong>
       <small>{!plan.is_public ? "仅自己可见" : plan.author}</small>
@@ -253,8 +258,8 @@ function Feed({ c, part }: { c: Catalog; part: string | null }) {
         </Button>
       </form>
       <div className="look-grid">
-        {data?.results.map((plan) => (
-          <LookCard key={plan.id} plan={plan} />
+        {data?.results.map((plan, index) => (
+          <LookCard key={plan.id} plan={plan} priority={index === 0} />
         ))}
       </div>
       {loading ? (
@@ -350,11 +355,7 @@ function Detail({ c, id }: { c: Catalog; id: string }) {
   }
   return (
     <article className="look-detail">
-      {plan.image_url && (
-        <div className="look-cover">
-          <Picture plan={plan} />
-        </div>
-      )}
+      {plan.image_url && <Picture plan={plan} cover />}
       <h1>{plan.name}</h1>
       <small>
         <Link className="more" to={"/users/" + plan.owner_id}>
@@ -447,7 +448,7 @@ function Detail({ c, id }: { c: Catalog; id: string }) {
           <div key={line.id} className="look-line">
             <div className="look-art">
               {part?.image ? (
-                <img src={asset(part.image)} alt="" />
+                <WikiImage src={asset(part.image)} alt="" size={128} />
               ) : (
                 <Picture plan={plan} line={line} />
               )}

@@ -1,12 +1,25 @@
-# Include inside the HTTPS server block for the configured WIKI_ALLOWED_HOSTS.
+# First include nginx-image-cache.conf once in http {}.
+# Include this file inside the HTTPS server block for WIKI_ALLOWED_HOSTS.
 client_max_body_size 14m;
 location ^~ /static/ {
     alias /var/lib/dolldocument/static/;
 }
+# X-Accel preserves Django's Content-Type (including extensionless originals).
+# The two paths share bytes, never permissions. Only Django selects the path.
 location ^~ /_objects/ {
     internal;
     alias /var/lib/dolldocument/objects/;
+    types { image/webp webp; }
+    expires off;
     add_header Cache-Control "private, no-store" always;
+    add_header X-Content-Type-Options nosniff always;
+}
+location ^~ /_public_variants/ {
+    internal;
+    alias /var/lib/dolldocument/objects/variants/;
+    types { image/webp webp; }
+    expires off;
+    add_header Cache-Control $wiki_variant_cache always;
     add_header X-Content-Type-Options nosniff always;
 }
 # Copy client/dist/ to /var/www/dolldocument/ after npm run build.
@@ -15,6 +28,7 @@ location / {
     try_files $uri $uri/ /index.html;
 }
 location ~ ^/(api|admin|auth)(/|$) {
+    add_header Cache-Control $wiki_cache_fallback always;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto $scheme;

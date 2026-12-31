@@ -1,3 +1,4 @@
+import { WikiImage } from "./WikiImage";
 import { ChoiceSheet, choices } from "./ui/ChoiceSheet";
 import { EntityCard, RelatedCarousel } from "./RelatedCarousel";
 import { useState } from "react";
@@ -17,14 +18,28 @@ import { Button } from "./ui/button";
 import { I, Sheet } from "./ui/elements";
 
 export const href = (item: Entry) => "/entry/" + item.key;
-export function Thumb({ item }: { item: Entry }) {
-  const [error, set] = useState(false);
+export function Thumb({
+  item,
+  size = 128,
+  priority,
+}: {
+  item: Entry;
+  size?: 128 | 384;
+  priority?: boolean;
+}) {
+  const fallback = <I name={symbols[item.kind]} />;
   return (
     <span className="thumb">
-      {item.image && !error ? (
-        <img src={asset(item.image)} alt="" onError={() => set(true)} />
+      {item.image ? (
+        <WikiImage
+          src={asset(item.image)}
+          alt=""
+          size={size}
+          priority={priority}
+          fallback={fallback}
+        />
       ) : (
-        <I name={symbols[item.kind]} />
+        fallback
       )}
     </span>
   );
@@ -196,6 +211,7 @@ export function Home({ c }: { c: Catalog }) {
               c={c}
               rows={recent}
               kind="doll"
+              priority
               heading="最近浏览"
               more="/recent"
             />
@@ -204,6 +220,7 @@ export function Home({ c }: { c: Catalog }) {
             <RelatedCarousel
               key={kind}
               kind={kind}
+              priority={!recent.length && kind === "brand"}
               heading={kinds[kind]}
               more={"/catalog/" + kind}
               c={c}
@@ -403,8 +420,13 @@ export function Library({ c, category }: { c: Catalog; category?: string }) {
       <div className="results">
         {grid ? (
           <div className={"entity-grid grid-" + kind}>
-            {results.slice(0, limit).map((item) => (
-              <EntityCard key={item.key} c={c} item={item} />
+            {results.slice(0, limit).map((item, index) => (
+              <EntityCard
+                key={item.key}
+                c={c}
+                item={item}
+                priority={index === 0}
+              />
             ))}
           </div>
         ) : !kind && q && !range.metric ? (

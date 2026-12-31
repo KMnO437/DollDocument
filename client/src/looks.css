@@ -112,12 +112,20 @@
 .look-detail > .look-tools {
   margin: 18px 0 32px;
 }
+.look-cover {
+  display: block;
+  width: 100%;
+  margin-bottom: 24px;
+}
+.look-cover :is(.wiki-image-pending, .wiki-image-error) {
+  aspect-ratio: 5/4;
+  max-height: 54dvh;
+}
 .look-cover img {
   display: block;
   width: 100%;
   max-height: 54dvh;
   object-fit: contain;
-  margin-bottom: 24px;
   border-radius: 16px;
 }
 .look-line {

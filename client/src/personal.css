@@ -314,7 +314,13 @@
 .record-detail > * {
   min-width: 0;
 }
-.record-detail > img {
+.record-photo :is(.wiki-image-pending, .wiki-image-error) {
+  height: 30dvh;
+  width: 100%;
+}
+.record-photo img {
+  max-width: 100%;
+  display: block;
   max-height: 30dvh;
   margin: auto;
   object-fit: contain;

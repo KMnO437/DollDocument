@@ -29,10 +29,12 @@ export function EntityCard({
   c,
   item,
   close,
+  priority,
 }: {
   c: Catalog;
   item: Entry;
   close?: () => void;
+  priority?: boolean;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   return (
@@ -48,7 +50,7 @@ export function EntityCard({
             ?.click();
         }}
       >
-        <Thumb item={item} />
+        <Thumb item={item} size={384} priority={priority} />
         <strong>{item.name}</strong>
         <small>{subtitle(c, item)}</small>
       </Link>
@@ -63,6 +65,7 @@ export function RelatedCarousel({
   c,
   kind,
   rows,
+  priority,
 }: {
   c: Catalog;
   kind: Kind;
@@ -70,6 +73,7 @@ export function RelatedCarousel({
   heading?: string;
   more?: string;
   rows: Entry[];
+  priority?: boolean;
 }) {
   const title = heading || "关联" + kinds[kind];
   const track = useRef<HTMLDivElement>(null);
@@ -97,8 +101,14 @@ export function RelatedCarousel({
     if (el) el.scrollBy({ left: direction * el.clientWidth * 0.85 });
   }
   function cards(close?: () => void) {
-    return rows.map((item) => (
-      <EntityCard key={item.key} item={item} c={c} close={close} />
+    return rows.map((item, index) => (
+      <EntityCard
+        key={item.key}
+        item={item}
+        c={c}
+        close={close}
+        priority={priority && index === 0}
+      />
     ));
   }
   return (

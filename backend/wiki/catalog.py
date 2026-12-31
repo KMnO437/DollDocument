@@ -1,11 +1,11 @@
 """Public read model for local search. Never include account-specific fields here."""
 from collections import defaultdict
-from django.urls import reverse
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from . import models as m, queries as q
+from .images import image_url
 
 FLAGS = ('open_eyes', 'rooted_hair', 'special_body', 'makeup', 'complex_eye_color', 'complex_hair_color')
 STATES = {'yes': '是', 'no': '否', 'na': '不可用', 'other': '其他'}
@@ -53,14 +53,14 @@ def catalog(request):
     rows = {}
     for model in (m.Brand, m.Project, m.Doll, m.Part):
         kind = model._meta.model_name
-        qs = q.visible(model).order_by('id')
+        qs = q.visible(model).select_related('image').order_by('id')
         if model == m.Part:
             qs = qs.select_related('part_type')
         for obj in qs:
             key = f'{kind}/{obj.pk}'
             row = rows[key] = dict(key=key, kind=kind, name=obj.name, parents=[], fields=fields[key], sources={})
             if obj.image_id:
-                row['image'] = reverse('reference-image', args=[kind, obj.pk])
+                row['image'] = image_url(kind, obj)
             if model in (m.Project, m.Doll, m.Part) and obj.brand_id:
                 row['parents'].append(f'brand/{obj.brand_id}')
             if model == m.Doll:

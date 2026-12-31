@@ -8,12 +8,13 @@ from django.shortcuts import get_object_or_404
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, ValidationError
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
 from . import models as m, queries as q
 from .api import PlanPartSerializer, PlanSerializer
-from .maintenance import ImageJSON, image_preview
+from .images import image_preview
+from .maintenance import ImageJSON
 from .revisions import require, valid_id
 
 
@@ -68,7 +69,7 @@ class OutfitView(viewsets.GenericViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        plans = q.visible(m.Plan, user).select_related('owner__wiki_profile')
+        plans = q.visible(m.Plan, user).select_related('owner__wiki_profile', 'image')
         favorites = m.Favorite.objects.filter(user_id=user.pk, target_type='plan', target_id=OuterRef('pk'))
         plans = q.with_favorite_count(plans).annotate(saved=Exists(favorites))
         if likes_ready():
@@ -137,7 +138,7 @@ class OutfitView(viewsets.GenericViewSet):
 
     def retrieve(self, request, pk=None):
         plan = self.get_object()
-        items = plan.items.all()
+        items = plan.items.select_related('custom_image')
         if plan.owner_id != request.user.pk:
             items = items.filter(Q(part=None) | Q(part_id__in=q.visible(m.Part)))
         return Response({**self.summary(plan), 'items': PlanPartSerializer(items, many=True).data})
@@ -153,14 +154,14 @@ class OutfitView(viewsets.GenericViewSet):
         save_bundle(request.user, request.data, plan)
         return Response({'id': plan.pk})
 
-    @action(detail=True)
+    @action(detail=True, permission_classes=[IsAuthenticated])
     def photo(self, request, pk=None):
         plan = get_object_or_404(q.visible(m.Plan, request.user), owner=request.user, pk=pk)
         if item := request.query_params.get('item'):
             if not item.isascii() or not item.isdigit() or len(item) > 19 or not valid_id(int(item)):
                 raise NotFound()
-            return image_preview(get_object_or_404(plan.items, pk=item).custom_image)
-        return image_preview(plan.image)
+            return image_preview(request, get_object_or_404(plan.items, pk=item).custom_image)
+        return image_preview(request, plan.image)
 
     @action(detail=True, methods=['post'])
     @transaction.atomic

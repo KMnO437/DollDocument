@@ -1,3 +1,4 @@
+import { ImagePreview } from "./WikiImage";
 import {
   variants,
   variantValue,
@@ -261,33 +262,16 @@ function Preview({
     setUrl(src);
     return () => URL.revokeObjectURL(src);
   }, [file]);
-  function show({ src }: { src: string }) {
-    return (
-      <Sheet
-        title={title}
-        trigger={
-          <button
-            className="edit-thumb"
-            type="button"
-            aria-label={`预览${title}`}
-          >
-            <img src={src} alt={title} />
-          </button>
-        }
-      >
-        {() => <img className="full" src={src} alt={title} />}
-      </Sheet>
-    );
-  }
-  if (file) return url ? show({ src: url }) : <Loading inline />;
+  if (file && !url) return <Loading inline />;
   return (
-    <Load<{ src: string }>
-      key={id}
-      path={`edits/images/${id}/`}
-      request={request}
-    >
-      {show}
-    </Load>
+    <ImagePreview
+      className="edit-thumb"
+      label={`预览${title}`}
+      src={file ? url : `edits/images/${id}/`}
+      request={file ? undefined : request}
+      alt={title}
+      size={384}
+    />
   );
 }
 

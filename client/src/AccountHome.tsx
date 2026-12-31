@@ -1,3 +1,4 @@
+import { WikiImage } from "./WikiImage";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { asset } from "./catalog";
@@ -13,10 +14,20 @@ export type Profile = {
   image_url: string | null;
 };
 
-export function Avatar({ src }: { src?: string | null }) {
+export function Avatar({
+  src,
+  version,
+}: {
+  src?: string | null;
+  version?: number;
+}) {
   return (
     <span className="profile-avatar">
-      {src ? <img src={src} alt="头像" /> : <I name="user-round" size={32} />}
+      {src ? (
+        <WikiImage src={src} alt="头像" size={128} version={version} priority />
+      ) : (
+        <I name="user-round" size={32} />
+      )}
     </span>
   );
 }
@@ -218,9 +229,8 @@ function Member({ id }: { id: number }) {
           aria-label="查看公开资料"
         >
           <Avatar
-            src={
-              profile.image_url && asset(profile.image_url) + "?v=" + version
-            }
+            src={profile.image_url && asset(profile.image_url)}
+            version={version}
           />
           <div>
             <h1>{profile.nickname || `玩家 ${id}`}</h1>

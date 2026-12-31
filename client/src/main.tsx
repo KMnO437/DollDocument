@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { Loading } from "./ui/Loading";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -28,6 +29,18 @@ import { I } from "./ui/elements";
 import "@ionic/react/css/core.css";
 import "virtual:uno.css";
 import "./styles.css";
+
+if (
+  import.meta.env.PROD &&
+  !Capacitor.isNativePlatform() &&
+  "serviceWorker" in navigator
+) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/offline.js").catch(() => {
+      // The online app remains usable when offline storage is disabled.
+    });
+  });
+}
 
 setupIonicReact({
   animated: !matchMedia("(prefers-reduced-motion: reduce)").matches,

@@ -5,14 +5,12 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import FormParser, MultiPartParser
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as ModelError
 from django.db import transaction
 from django.db.models import F, Q
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.shortcuts import get_object_or_404
-from django.urls import reverse
 from django.utils import timezone
 from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action, api_view, parser_classes, permission_classes
@@ -21,13 +19,10 @@ from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticate
 from rest_framework.response import Response
 
 from . import models as m, queries as q
+from .images import image_preview, image_url, serve_image
+from .maintenance import ImageJSON
 from .revisions import valid_id
 from .storage import MAX_BYTES, save_image
-from .maintenance import ImageJSON, image_preview
-
-
-def image_url(kind, obj, field='image_id'):
-    return reverse('reference-image', args=[kind, obj.pk]) if getattr(obj, field) else None
 
 
 @contextmanager
@@ -77,7 +72,7 @@ class CatalogView(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-        qs = q.with_favorite_count(q.visible(self.model)).order_by('id')
+        qs = q.with_favorite_count(q.visible(self.model)).select_related('image').order_by('id')
         if self.action == 'list':
             if name := self.request.query_params.get('q'):
                 qs = qs.filter(name__icontains=name)
@@ -127,7 +122,7 @@ class CatalogSerializer(serializers.BaseSerializer):
                 data.update(description=obj.description,
                             part_ids=list(q.parts_of(kind, obj.pk).order_by('id').values_list('id', flat=True)),
                             detail_images=[{'id': x.pk, 'image_url': image_url('doll-detail', x), 'sort_order': x.sort_order}
-                                           for x in obj.detail_images.order_by('sort_order', 'id')])
+                                           for x in obj.detail_images.select_related('image').order_by('sort_order', 'id')])
         elif kind == 'part':
             data['brand_id'] = obj.brand_id
             data['part_type'] = q.term_data(obj.part_type)
@@ -163,7 +158,8 @@ class PartView(CatalogView):
     @action(detail=True)
     def plans(self, request, pk=None):
         part = self.get_object()
-        plans = q.with_favorite_count(q.visible(m.Plan, request.user).filter(items__part=part)).distinct().order_by('id')
+        plans = q.visible(m.Plan, request.user).select_related('image').filter(items__part=part)
+        plans = q.with_favorite_count(plans).distinct().order_by('id')
         return self.get_paginated_response(PlanSerializer(self.paginate_queryset(plans), many=True).data)
 
 
@@ -192,7 +188,7 @@ class PlanView(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        qs = q.with_favorite_count(q.visible(m.Plan, user)).order_by('-updated_at', 'id')
+        qs = q.with_favorite_count(q.visible(m.Plan, user)).select_related('image').order_by('-updated_at', 'id')
         if self.request.method not in ('GET', 'HEAD', 'OPTIONS'):
             qs = qs.filter(owner=user)
         if self.action == 'list' and self.request.query_params.get('mine') == '1':
@@ -223,7 +219,7 @@ class PlanPartSerializer(ImageWriteSerializer):
         extra_kwargs = {'quantity': {'min_value': 1}}
 
     def get_image_url(self, obj):
-        return image_url('plan-item', obj, 'custom_image_id')
+        return image_url('plan-item', obj, 'custom_image')
 
 
 class PlanPartView(viewsets.ModelViewSet):
@@ -240,7 +236,7 @@ class PlanPartView(viewsets.ModelViewSet):
 
     def get_queryset(self):
         plan = self.plan()
-        qs = plan.items.all()
+        qs = plan.items.select_related('custom_image')
         if self.request.user.pk != plan.owner_id:
             from django.db.models import Q
             qs = qs.filter(Q(part__isnull=True) | Q(part_id__in=q.visible(m.Part)))
@@ -275,7 +271,7 @@ class WarehouseSerializer(ImageWriteSerializer):
         extra_kwargs = {'quantity': {'min_value': 0}}
 
     def get_image_url(self, obj):
-        return image_url('warehouse-item', obj, 'custom_image_id')
+        return image_url('warehouse-item', obj, 'custom_image')
 
     def get_target_available(self, obj):
         return obj.target_type == 'custom' or q.visible(m.CATALOG[obj.target_type]).filter(pk=obj.target_id).exists()
@@ -338,12 +334,12 @@ class WarehouseView(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['get'])
     def preview(self, request, pk=None):
-        return image_preview(self.get_object().custom_image)
+        return image_preview(request, self.get_object().custom_image)
 
     serializer_class = WarehouseSerializer
 
     def get_queryset(self):
-        return self.request.user.warehouse_items.order_by('id')
+        return self.request.user.warehouse_items.select_related('custom_image').order_by('id')
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
@@ -397,7 +393,7 @@ class PublicWarehouseView(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         if not valid_id(self.kwargs['user_id']):
             raise NotFound()
-        return q.visible_warehouse().filter(user_id=self.kwargs['user_id']).order_by('id')
+        return q.visible_warehouse().select_related('custom_image').filter(user_id=self.kwargs['user_id']).order_by('id')
 
 
 class ProfileSerializer(ImageWriteSerializer):
@@ -413,7 +409,7 @@ class ProfileSerializer(ImageWriteSerializer):
                   'image_url', 'upload', 'remove_image']
 
     def get_image_url(self, obj):
-        return image_url('avatar', obj, 'avatar_id')
+        return image_url('avatar', obj, 'avatar')
 
 
 @api_view(['GET', 'PATCH'])
@@ -438,7 +434,7 @@ def public_profile(request, user_id):
     return Response({'user_id': user.pk, 'nickname': profile.nickname if profile else '',
                      'signature': profile.signature if profile else '',
                      'is_warehouse_public': bool(profile and profile.is_warehouse_public),
-                     'image_url': image_url('avatar', profile, 'avatar_id') if profile else None})
+                     'image_url': image_url('avatar', profile, 'avatar') if profile else None})
 
 
 @api_view(['GET'])
@@ -540,6 +536,8 @@ def catalog_image_upload(request):
 @api_view(['GET', 'HEAD'])
 @permission_classes([AllowAny])
 def reference_image(request, kind, pk):
+    if not valid_id(pk):
+        raise Http404
     field = 'image'
     user = request.user
     if kind in m.CATALOG or kind == 'brand':
@@ -563,16 +561,4 @@ def reference_image(request, kind, pk):
     else:
         raise Http404
     obj = get_object_or_404(qs.select_related(field), pk=pk, **{field + '__isnull': False})
-    return serve_image(request, getattr(obj, field))
-
-
-def serve_image(request, image):
-    response = HttpResponse(content_type=image.content_type)
-    if settings.USE_X_ACCEL:
-        response['X-Accel-Redirect'] = '/_objects/' + image.key
-    elif request.method != 'HEAD':
-        response.content = (settings.STATE_DIR / 'objects' / image.key).read_bytes()
-    response['Content-Length'] = str(image.size)
-    response['Cache-Control'] = 'private, no-store'
-    response['X-Content-Type-Options'] = 'nosniff'
-    return response
+    return serve_image(request, getattr(obj, field), published=kind in (*m.CATALOG, 'brand', 'doll-detail'))

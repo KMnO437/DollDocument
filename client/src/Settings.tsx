@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { useIonRouter } from "@ionic/react";
+import { useIonRouter, useIonViewWillEnter } from "@ionic/react";
 import { changePassword, logout, request, useAccount } from "./Work";
 import { clearCatalogCache } from "./catalog";
+import { clearImageCache, imageCacheSize } from "./imageCache";
 import { Button } from "./ui/button";
 import { I, Sheet } from "./ui/elements";
 
@@ -128,6 +129,22 @@ export function Settings() {
   const [retry, again] = useState(0);
   const [error, fail] = useState("");
   const [notice, setNotice] = useState("");
+  const [usage, setUsage] = useState("");
+  const [clearing, setClearing] = useState(false);
+  function refreshUsage() {
+    imageCacheSize().then(
+      (bytes) => {
+        setUsage(
+          bytes < 1024 ** 2
+            ? `${Math.ceil(bytes / 1024)} KB`
+            : `${(bytes / 1024 ** 2).toFixed(1)} MB`,
+        );
+      },
+      () => setUsage("不可用"),
+    );
+  }
+  useEffect(refreshUsage, []);
+  useIonViewWillEnter(refreshUsage);
   const home = () =>
     router.canGoBack() ? router.goBack() : router.push("/me", "root");
   useEffect(() => {
@@ -226,6 +243,41 @@ export function Settings() {
                     setNotice("暂时无法清除缓存");
                   }
                   close();
+                }}
+              >
+                确认清除
+              </Button>
+            </>
+          )}
+        </Sheet>
+        <Sheet
+          title="清除图片缓存"
+          trigger={
+            <button onClick={refreshUsage}>
+              <Row label="清除图片缓存" value={usage} />
+            </button>
+          }
+        >
+          {(close) => (
+            <>
+              <p>
+                本机已保存 {usage || "…"} 图鉴图片，最多保留 300
+                MB。清除后需要联网重新查看，不影响原图和草稿。
+              </p>
+              <Button
+                disabled={clearing}
+                onClick={async () => {
+                  setClearing(true);
+                  try {
+                    await clearImageCache();
+                    refreshUsage();
+                    setNotice("已清除图片缓存");
+                  } catch {
+                    setNotice("暂时无法清除图片缓存");
+                  } finally {
+                    setClearing(false);
+                    close();
+                  }
                 }}
               >
                 确认清除
