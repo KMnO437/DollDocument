@@ -120,11 +120,37 @@
   background: var(--blush);
   border-color: var(--rose);
 }
-.edit-cover .lineup {
+.entry-editor section.stack {
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.entry-editor section > :is(.between, h2) {
+  margin: 0;
+  min-height: 0;
+}
+.entry-editor h2 {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+.entry-editor section > .entry-subgroup {
+  margin-top: 12px;
+}
+.entry-identity {
+  display: grid;
+  grid-template-columns: clamp(88px, 24vw, 110px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.edit-cover .lineup,
+.edit-cover .cover-picker {
+  width: 100%;
+  aspect-ratio: 1;
   position: relative;
-  width: 132px;
-  max-width: 45%;
   justify-content: center;
+  min-height: 0;
+  padding: 0;
+  font-size: 14px;
 }
 .edit-cover .edit-thumb {
   width: 100%;
@@ -132,13 +158,17 @@
 }
 .edit-cover .lineup > [data-slot="button"] {
   position: absolute;
-  top: 0;
-  right: 0;
-  background: #ffffffed;
+  bottom: -3px;
+  right: -3px;
+  width: 36px;
+  height: 36px;
+  background: #fffffff5;
   border-radius: 50%;
+  box-shadow: 0 2px 8px #39233020;
+  border: 1px solid var(--line);
 }
-.edit-cover [role="alert"] {
-  flex-basis: 100%;
+.edit-cover input[hidden] {
+  display: none;
 }
 .edit-upload:focus-within {
   outline: 2px solid var(--rose);

@@ -199,6 +199,41 @@ class MaintenanceTests(TestCase):
         self.approve(row, 409)
         self.assertIsNone(m.Doll.objects.get().project_id)
 
+    def test_doll_variants_and_probability(self):
+        for tier in ('big', 'small', ''):
+            changes = dict(is_secret=True, secret_tier=tier, is_carded=False,
+                           is_blind_box=True, probability='1/6')
+            self.approve(self.submit('doll', self.doll.pk, changes))
+            self.doll.refresh_from_db()
+            for field, expected in changes.items():
+                self.assertEqual(getattr(self.doll, field), expected)
+        for changes in (dict(is_secret=False, secret_tier='big'), dict(secret_tier='other'),
+                        dict(is_blind_box=False), dict(is_blind_box=None)):
+            self.submit('doll', self.doll.pk, changes, status=400)
+        self.approve(self.submit('doll', self.doll.pk, dict(is_blind_box=False, probability='')))
+        self.doll.refresh_from_db()
+        self.assertEqual(self.doll.probability, '')
+
+    def test_extra_tristate(self):
+        self.assertIsNone(snapshot('doll', 0)[1]['is_extra'])
+        for value in (False, True, None):
+            self.approve(self.submit('doll', self.doll.pk, {'is_extra': value}))
+            self.doll.refresh_from_db()
+            self.assertIs(self.doll.is_extra, value)
+        self.submit('doll', self.doll.pk, {'is_extra': 0}, status=400)
+
+    def test_pending_doll_before_variants(self):
+        base, before = snapshot('doll', self.doll.pk)
+        for key in ('secret_tier', 'is_blind_box', 'probability'):
+            del before[key]
+        row = m.Revision.objects.create(author=self.author, kind='doll', target_id=self.doll.pk,
+                                        before=before, base=base, data={**before, 'is_secret': True})
+        self.approve({'id': row.pk})
+        self.doll.refresh_from_db()
+        self.assertTrue(self.doll.is_secret)
+        self.assertEqual(self.doll.secret_tier, '')
+        self.assertIsNone(self.doll.is_blind_box)
+
     def test_large_image_uses_its_own_limit(self):
         image = BytesIO()
         Image.new('RGB', (512, 512)).save(image, 'PNG', compress_level=0)
@@ -209,6 +244,10 @@ class MaintenanceTests(TestCase):
             self.assertEqual(result.status_code, 201)
             preview = self.client.get(f"{ROOT}images/{result.data['id']}/")
             self.assertEqual(preview.data['src'], 'data:image/png;base64,' + payload['content'])
+            image.seek(0)
+            direct = self.client.post(ROOT + 'images/', {'image': image}, format='multipart')
+            self.assertEqual(direct.status_code, 201)
+            self.assertEqual(direct.data, result.data)
             oversized = {'content': 'A' * (14 * 1024 * 1024)}
             result = self.client.post(ROOT + 'images/', oversized, format='json')
             self.assertEqual(result.status_code, 400)

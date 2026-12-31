@@ -11,7 +11,8 @@ from .queries import visible
 
 MODELS = {'brand': m.Brand, **m.CATALOG}
 SCALARS = {'brand': ['established_at', 'description'], 'project': ['brand_id', 'disclosed_at', 'sale_at'],
-           'doll': ['brand_id', 'project_id', 'description', 'is_extra', 'extra_type', 'is_secret', 'is_carded'],
+           'doll': ['brand_id', 'project_id', 'description', 'is_extra', 'extra_type', 'is_secret', 'secret_tier',
+                    'is_carded', 'is_blind_box', 'probability'],
            'part': ['brand_id', 'part_type_id', 'related_part_ids']}
 STATES = 'open_eyes rooted_hair special_body makeup complex_eye_color complex_hair_color'.split()
 DATES = ('established_at', 'disclosed_at', 'sale_at')
@@ -70,6 +71,11 @@ def snapshot(kind, pk, *, legacy_owners=False):
     # Old revisions did not edit these relationships. Preserve their base digest.
     if kind in ('doll', 'part') and version['brand'] is None:
         del version['brand']
+    # New-doll drafts made before the tri-state field used False as the blank default.
+    if kind == 'doll' and not pk and version['is_extra'] is None:
+        version['is_extra'] = False
+    if kind == 'doll' and not version['secret_tier'] and version['is_blind_box'] is None and not version['probability']:
+        del version['secret_tier'], version['is_blind_box'], version['probability']
     if kind == 'part' and (legacy_owners or not pk):
         del version['projects'], version['dolls']
     raw = json.dumps([kind, pk, last, version], sort_keys=True, ensure_ascii=False)
@@ -160,8 +166,12 @@ def validate(kind, pk, data, before, user):
         string(data['description'], 50000, True)
     if kind == 'doll':
         string(data['extra_type'], 100, True)
-        require(type(data['is_extra']) is bool and all(data[k] is None or type(data[k]) is bool
-                for k in ('is_secret', 'is_carded')))
+        require(all(data[k] is None or type(data[k]) is bool
+                    for k in ('is_extra', 'is_secret', 'is_carded', 'is_blind_box')))
+        require(data['secret_tier'] == '' or (data['is_secret'] and data['secret_tier'] in ('big', 'small')),
+                '请检查隐藏款类型')
+        string(data['probability'], 100, True)
+        require(data['is_blind_box'] or not data['probability'], '只有盲盒款可以填写概率')
         ids(data['detail_images'])
     images = data.get('detail_images', []) + ([] if data['image'] is None else [data['image']])
     for image_id in images:

@@ -10,7 +10,7 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
 from .models import LoginTicket
 from .tickets import TicketAuthentication, digest
@@ -18,8 +18,47 @@ from .tickets import TicketAuthentication, digest
 User = get_user_model()
 
 
+class PasswordRate(UserRateThrottle):
+    scope = 'password'
+    rate = '10/min'
+
+
 class LoginRate(AnonRateThrottle):
     rate = '20/min'
+
+
+def validate_password(password, user):
+    passwords.validate_password(password, user, [passwords.MinimumLengthValidator(),
+        passwords.CommonPasswordValidator(), passwords.NumericPasswordValidator(),
+        passwords.UserAttributeSimilarityValidator()])
+
+
+class PasswordChange(serializers.Serializer):
+    current_password = serializers.CharField(max_length=256, trim_whitespace=False)
+    new_password = serializers.CharField(max_length=256, trim_whitespace=False)
+
+
+@api_view(['POST'])
+@authentication_classes([TicketAuthentication])
+@throttle_classes([PasswordRate])
+def change_password(request):
+    form = PasswordChange(data=request.data)
+    form.is_valid(raise_exception=True)
+    data = form.validated_data
+    with transaction.atomic():
+        user = User.objects.select_for_update().get(pk=request.user.pk)
+        if not user.check_password(data['current_password']):
+            raise ValidationError('当前密码不正确')
+        if data['current_password'] == data['new_password']:
+            raise ValidationError('新密码不能与当前密码相同')
+        try:
+            validate_password(data['new_password'], user)
+        except Invalid as exc:
+            raise ValidationError(exc.messages)
+        user.set_password(data['new_password'])
+        user.save(update_fields=['password'])
+        LoginTicket.objects.filter(user=user).delete()
+    return Response({'ok': True})
 
 
 class Credentials(serializers.Serializer):
@@ -40,9 +79,7 @@ def account(request, action):
         user = User(username=email, email=email)
         try:
             user.full_clean(exclude=['password'], validate_unique=False)
-            passwords.validate_password(password, user, [passwords.MinimumLengthValidator(),
-                passwords.CommonPasswordValidator(), passwords.NumericPasswordValidator(),
-                passwords.UserAttributeSimilarityValidator()])
+            validate_password(password, user)
         except Invalid as exc:
             raise ValidationError({'detail': '；'.join(exc.messages)})
         user.set_password(password)

@@ -50,7 +50,7 @@ def catalog():
 def manifest(folder, kind, payload, counts):
     info = {'format': kind, 'created': now().isoformat(), 'sha256': checksum(payload), 'counts': counts}
     if kind == VERSION:
-        info['schema'] = '0007_direct_brand'
+        info['schema'] = '0010_doll_extra_tristate'
     (folder / 'manifest.json').write_text(json.dumps(info, indent=2), encoding='utf8')
 
 
@@ -80,13 +80,22 @@ def import_catalog(folder):
     from django.contrib.auth import get_user_model
     initial = import_module('wiki.migrations.0002_dictionary').ENTRIES
     presets = import_module('wiki.migrations.0003_hairstyle_presets')
-    if 'schema' in info and info['schema'] not in ('0003_hairstyle_presets', '0005_brand_description', '0007_direct_brand'):
+    schema = info.get('schema')
+    if schema == '0010_doll_extra_tristate':
+        # Same columns as 0009, with nullable is_extra.
+        schema = '0009_doll_variants'
+    if 'schema' in info and schema not in ('0003_hairstyle_presets', '0005_brand_description', '0007_direct_brand', '0009_doll_variants'):
         raise CommandError('Unsupported catalog schema')
-    if info.get('schema') != '0007_direct_brand':
+    if schema != '0009_doll_variants':
+        for doll in rows['doll']:
+            doll.setdefault('secret_tier', '')
+            doll.setdefault('is_blind_box', None)
+            doll.setdefault('probability', '')
+    if schema not in ('0007_direct_brand', '0009_doll_variants'):
         for kind in ('doll', 'part'):
             for row in rows[kind]:
                 row.setdefault('brand_id', None)
-    if info.get('schema') not in ('0005_brand_description', '0007_direct_brand'):
+    if schema in (None, '0003_hairstyle_presets'):
         for brand in rows['brand']:
             brand.setdefault('description', '')
     hair_id = next(pk for pk, kind, code, *_ in initial if (kind, code) == ('tag_category', 'hair'))

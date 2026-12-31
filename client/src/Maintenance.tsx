@@ -1,3 +1,19 @@
+import {
+  variants,
+  variantValue,
+  variantLabel,
+  type Variant,
+} from "./dollVariants";
+import {
+  BatchTools,
+  Prefill,
+  QuickTools,
+  UndoNotice,
+  useTemplates,
+} from "./ReuseTools";
+import { createPortal } from "react-dom";
+import { BatchStrip } from "./BatchStrip";
+import { applyPatch, capture, groups, type Patch } from "./workReuse";
 import { createDraft, uuid, drafts, prefix, type Draft } from "./workDraft";
 import { SaveBar } from "./ui/SaveBar";
 import { Loading } from "./ui/Loading";
@@ -7,6 +23,7 @@ import {
   type Choice,
 } from "./ui/ChoiceSheet";
 import { Thumb } from "./Browse";
+import { Capacitor } from "@capacitor/core";
 import { readImage } from "./readImage";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Workbench, ReviewPage } from "./Workbench";
@@ -18,6 +35,7 @@ import "./maintenance.css";
 
 type Request = (path: string, body?: unknown) => Promise<any>;
 export interface Props {
+  draftSlot?: HTMLSpanElement | null;
   owner: string;
   c: Catalog;
   target: string;
@@ -67,7 +85,10 @@ const labels = {
   is_extra: "额外款",
   extra_type: "额外款类型",
   is_secret: "隐藏款",
+  secret_tier: "隐藏款类型",
   is_carded: "吊卡",
+  is_blind_box: "盲盒款",
+  probability: "概率",
   detail_images: "详情图",
   projects: "所属企划",
   dolls: "所属人偶",
@@ -102,10 +123,13 @@ type Fields = Record<keyof typeof states, keyof typeof specStatus> &
     sale_at: string | null;
     project: number | null;
     description: string;
-    is_extra: boolean;
+    is_extra: boolean | null;
     extra_type: string;
     is_secret: boolean | null;
+    secret_tier: "big" | "small" | "";
     is_carded: boolean | null;
+    is_blind_box: boolean | null;
+    probability: string;
     detail_images: number[];
     projects: number[];
     dolls: number[];
@@ -210,33 +234,46 @@ function Preview({
   id,
   title,
   request,
+  file,
 }: {
   id: number;
   title: string;
   request: Request;
+  file?: File;
 }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!file) return;
+    const src = URL.createObjectURL(file);
+    setUrl(src);
+    return () => URL.revokeObjectURL(src);
+  }, [file]);
+  function show({ src }: { src: string }) {
+    return (
+      <Sheet
+        title={title}
+        trigger={
+          <button
+            className="edit-thumb"
+            type="button"
+            aria-label={`预览${title}`}
+          >
+            <img src={src} alt={title} />
+          </button>
+        }
+      >
+        {() => <img className="full" src={src} alt={title} />}
+      </Sheet>
+    );
+  }
+  if (file) return url ? show({ src: url }) : <Loading inline />;
   return (
     <Load<{ src: string }>
       key={id}
       path={`edits/images/${id}/`}
       request={request}
     >
-      {({ src }) => (
-        <Sheet
-          title={title}
-          trigger={
-            <button
-              className="edit-thumb"
-              type="button"
-              aria-label={`预览${title}`}
-            >
-              <img src={src} alt={title} />
-            </button>
-          }
-        >
-          {() => <img className="full" src={src} alt={title} />}
-        </Sheet>
-      )}
+      {show}
     </Load>
   );
 }
@@ -297,6 +334,7 @@ function localTime(iso: string | null) {
 }
 
 function Editor({
+  draftSlot,
   c,
   target,
   request,
@@ -343,13 +381,17 @@ function Editor({
   });
   // Never restore untouched fields over changes published by another editor.
   const [rows, setRows] = useState<Draft[]>(() => {
-    if (saved) return saved.rows;
+    if (saved)
+      return saved.rows.map((r) => ({ ...r, data: { ...blank, ...r.data } }));
     const data = { ...blank };
     if (resume) {
       for (const field of keys(resume.data)) {
         if (
-          JSON.stringify(resume.data[field]) !==
-          JSON.stringify(resume.before?.[field])
+          field === "secret_tier" || field === "is_secret"
+            ? variantValue(resume.data, "is_secret") !==
+              variantValue(resume.before ?? {}, "is_secret")
+            : JSON.stringify(resume.data[field]) !==
+              JSON.stringify(resume.before?.[field])
         )
           Object.assign(data, { [field]: resume.data[field] });
       }
@@ -364,6 +406,7 @@ function Editor({
   const row = rows[current];
   const { data, summary, measures } = row;
   const batch = rows.length > 1;
+  const countLabel = batch ? ` (${rows.length})` : "";
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [sent, setSent] = useState(false);
@@ -375,8 +418,12 @@ function Editor({
     () => options(c, source.choices, target),
     [c, source.choices, target],
   );
+  const [saving, setSaving] = useState(false);
   useEffect(() => {
     if (!dirty || sent) return;
+    // Persist immediately; only the indicator has a short minimum display time.
+    setSaving(true);
+    const timer = window.setTimeout(() => setSaving(false), 450);
     try {
       localStorage.setItem(
         storageKey,
@@ -386,7 +433,51 @@ function Editor({
     } catch {
       warn("本地草稿保存失败，请检查存储空间");
     }
+    return () => window.clearTimeout(timer);
   }, [rows, dirty, storageKey, base, target, search, sent]);
+  const store = useTemplates(owner, kind);
+  const reusable = kind === "part" || kind === "doll";
+  const [notice, notify] = useState<{
+    label: string;
+    before?: Draft[];
+    after: Draft[];
+  }>();
+  function apply(
+    patch: Patch,
+    label: string,
+    targets = [current],
+    onlyEmpty = false,
+  ) {
+    if (!reusable) return;
+    try {
+      const ids = new Set(targets);
+      const after = rows.map((r, i) =>
+        ids.has(i) ? applyPatch(kind, r, patch, onlyEmpty, choices) : r,
+      );
+      const count = after.filter((r, i) => r !== rows[i]).length;
+      if (!count) {
+        notify({ label: "没有需要修改的资料", after: rows });
+        return;
+      }
+      mark(true);
+      setRows(after);
+      notify({
+        label: label + (batch ? " · " + count + " 条" : ""),
+        before: rows,
+        after,
+      });
+    } catch (e) {
+      notify({ label: (e as Error).message, after: rows });
+    }
+  }
+  function changed(key: keyof Fields) {
+    const before = notice?.before?.[current];
+    return before &&
+      notice?.after === rows &&
+      JSON.stringify(before.data[key]) !== JSON.stringify(data[key])
+      ? "reuse-changed"
+      : "";
+  }
   function patchRow(patch: Partial<Draft>) {
     mark(true);
     setRows((prev) =>
@@ -401,7 +492,24 @@ function Editor({
   const setSummary = (summary: string) => patchRow({ summary });
   const update = (patch: Partial<Fields>) =>
     patchRow({ data: { ...data, ...patch } });
-  function clone(name: string, image: number | null = null): Draft {
+  const [prefill, selectPrefill] = useState<string[]>(() =>
+    reusable ? Object.keys(groups[kind]) : [],
+  );
+  function clone(
+    name: string,
+    image: number | null = null,
+    duplicate = false,
+  ): Draft {
+    if (reusable && !duplicate) {
+      const fresh = createDraft({ ...source.data, name, image }, summary);
+      return applyPatch(
+        kind,
+        fresh,
+        capture(kind, row, prefill),
+        false,
+        choices,
+      );
+    }
     return {
       ...createDraft(
         {
@@ -419,31 +527,55 @@ function Editor({
     if (!items.length) return;
     mark(true);
     const keep =
-      rows.length === 1 && !data.name && !data.image && items[0].data.name
+      rows.length === 1 &&
+      !data.name &&
+      !data.image &&
+      !data.detail_images?.length &&
+      items[0].data.name
         ? []
         : rows;
     setRows([...keep, ...items]);
     focus(keep.length);
   }
+  const localFiles = useRef(new Map<number, File>());
+  async function uploadImage(file: File): Promise<number> {
+    if (file.size > 10 * 1024 * 1024) throw Error("请选择 10 MB 以内的图片");
+    const form = new FormData();
+    form.append("image", file);
+    const { id } = await request(
+      "edits/images/",
+      Capacitor.isNativePlatform() ? { content: await readImage(file) } : form,
+    );
+    localFiles.current.set(id, file);
+    return id;
+  }
   async function upload(files: File[]) {
+    if (!files.length) return;
     setError("");
     const errors: string[] = [];
     const items: Draft[] = [];
-    for (const file of files) {
-      setBusy("上传中…");
-      try {
-        if (file.size > 10 * 1024 * 1024) throw Error("超过 10 MB");
-        const { id } = await request("edits/images/", {
-          content: await readImage(file),
-        });
-        items.push(clone(file.name.replace(/\.[^.]+$/, ""), id));
-      } catch (e) {
-        errors.push(file.name + "：" + (e as Error).message);
+    let next = 0,
+      done = 0;
+    setBusy(`上传中 0/${files.length}`);
+    async function worker() {
+      while (next < files.length) {
+        const index = next++;
+        const file = files[index];
+        try {
+          const id = await uploadImage(file);
+          items[index] = clone(file.name.replace(/\.[^.]+$/, ""), id);
+        } catch (e) {
+          errors[index] = file.name + "：" + (e as Error).message;
+        }
+        setBusy(`上传中 ${++done}/${files.length}`);
       }
     }
-    add(items);
+    await Promise.all(
+      Array.from({ length: Math.min(3, files.length) }, worker),
+    );
+    add(items.filter(Boolean));
     setBusy("");
-    setError(errors.join("；"));
+    setError(errors.filter(Boolean).join("；"));
   }
   function payload(r: Draft) {
     const data = { ...r.data };
@@ -464,7 +596,8 @@ function Editor({
   }
   async function submit(approve = false) {
     if (busy) return;
-    setBusy("提交中…");
+    notify(undefined);
+    setBusy(approve ? "提交并通过" : "提交审核");
     setError("");
     const failed: Draft[] = [];
     try {
@@ -537,19 +670,35 @@ function Editor({
       </label>
     );
   }
-  function flag(field: "is_secret" | "is_carded" | "is_extra") {
+  function flag(field: Variant) {
     return (
       <label>
         {labels[field]}
         <ChoiceSheet
+          triggerClass={
+            changed(field) ||
+            (field === "is_secret" ? changed("secret_tier") : "")
+          }
           label={labels[field]}
-          value={String(data[field] ?? "")}
-          options={makeChoices({
-            ...(field === "is_extra" ? {} : { "": "待补充" }),
-            true: "是",
-            false: "否",
-          })}
-          onChange={(v) => update({ [field]: v ? v === "true" : null })}
+          value={variantValue(data, field)}
+          options={makeChoices(variants[field])}
+          onChange={(v) => {
+            const tier = v === "big" || v === "small" ? v : "";
+            const value = v ? v !== "false" : null;
+            if (field === "is_secret")
+              update({ is_secret: value, secret_tier: tier });
+            else if (field === "is_blind_box")
+              update({
+                is_blind_box: value,
+                probability: value ? data.probability : "",
+              });
+            else if (field === "is_extra")
+              update({
+                is_extra: value,
+                extra_type: value ? data.extra_type : "",
+              });
+            else update({ [field]: value });
+          }}
         />
       </label>
     );
@@ -600,6 +749,7 @@ function Editor({
         if (!list.some((item) => item.id === id))
           rows.push({ value: String(id), label: "#" + id });
     const common = {
+      triggerClass: changed(field),
       label: labels[field],
       options: rows,
       entity,
@@ -661,74 +811,128 @@ function Editor({
       </div>
     );
   }
+  const coverInput = useRef<HTMLInputElement>(null);
   function images(field: "image" | "detail_images") {
-    const ids =
-      field === "image" ? (data.image ? [data.image] : []) : data.detail_images;
-    const label = labels[field];
     const main = field === "image";
+    const ids = main ? (data.image ? [data.image] : []) : data.detail_images;
+    const label = labels[field];
     const action = (main && ids.length ? "更换" : "上传") + label;
+    const input = (
+      <input
+        ref={main ? coverInput : undefined}
+        hidden={!!(main && ids.length)}
+        aria-label={action}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          e.target.value = "";
+          setBusy(label);
+          setUploadError(undefined);
+          try {
+            const id = await uploadImage(file);
+            if (field === "image") update({ image: id });
+            else if (!ids.includes(id)) update({ detail_images: [...ids, id] });
+          } catch (e) {
+            setUploadError({ field, message: (e as Error).message });
+          } finally {
+            setBusy("");
+          }
+        }}
+      />
+    );
     return (
       <div className={main ? "edit-images edit-cover" : "edit-images"}>
         {ids.map((id, i) => (
           <div className="lineup" key={id}>
-            <Preview id={id} title={label} request={request} />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`移除${label} ${i + 1}`}
-              onClick={() =>
-                update(
-                  field === "image"
-                    ? { image: null }
-                    : { detail_images: ids.filter((_, j) => i !== j) },
-                )
-              }
-            >
-              <I name="x" size={17} />
-            </Button>
+            <Preview
+              id={id}
+              title={label}
+              request={request}
+              file={localFiles.current.get(id)}
+            />
+            {main ? (
+              <Sheet
+                title="编辑主图"
+                trigger={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="编辑主图"
+                  >
+                    {busy === label ? (
+                      <Loading inline label="上传中" />
+                    ) : (
+                      <I name="pencil" size={16} />
+                    )}
+                  </Button>
+                }
+              >
+                {(close) => (
+                  <div className="stack">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        coverInput.current?.click();
+                        close();
+                      }}
+                    >
+                      <I name="image-plus" />
+                      更换主图
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => {
+                        update({ image: null });
+                        setUploadError(undefined);
+                        close();
+                      }}
+                    >
+                      <I name="trash-2" />
+                      移除主图
+                    </Button>
+                  </div>
+                )}
+              </Sheet>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={`移除${label} ${i + 1}`}
+                onClick={() =>
+                  update({ detail_images: ids.filter((_, j) => i !== j) })
+                }
+              >
+                <I name="x" size={17} />
+              </Button>
+            )}
           </div>
         ))}
-        <label
-          className={main ? "edit-upload cover-picker" : "edit-upload outlined"}
-        >
-          {main &&
-            (busy === label ? (
-              <Loading inline label="上传中" />
-            ) : (
-              <I name="image-plus" size={ids.length ? 22 : 32} />
-            ))}
-          <span>{action}</span>
-          {main && !ids.length && <small>JPG、PNG、WebP · 10 MB 以内</small>}
-          <input
-            aria-label={action}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              e.target.value = "";
-              setBusy(label);
-              setUploadError(undefined);
-              try {
-                if (file.size > 10 * 1024 * 1024)
-                  throw Error("请选择 10 MB 以内的图片");
-                const { id } = await request("edits/images/", {
-                  content: await readImage(file),
-                });
-                if (field === "image") update({ image: id });
-                else if (!ids.includes(id))
-                  update({ detail_images: [...ids, id] });
-              } catch (e) {
-                setUploadError({ field, message: (e as Error).message });
-              } finally {
-                setBusy("");
-              }
-            }}
-          />
-        </label>
+        {main && ids.length ? (
+          input
+        ) : (
+          <label
+            className={
+              main ? "edit-upload cover-picker" : "edit-upload outlined"
+            }
+          >
+            {main &&
+              (busy === label ? (
+                <Loading inline label="上传中" />
+              ) : (
+                <I name="image-plus" size={24} />
+              ))}
+            <span>{action}</span>
+            {input}
+          </label>
+        )}
         {!main && busy === label && <Loading inline label="上传中" />}
-        {uploadError?.field === field && (
+        {!main && uploadError?.field === field && (
           <small role="alert">{uploadError.message}</small>
         )}
       </div>
@@ -757,6 +961,7 @@ function Editor({
     );
   return (
     <form
+      className="entry-editor"
       noValidate={batch}
       onSubmit={(e) => {
         e.preventDefault();
@@ -765,11 +970,20 @@ function Editor({
     >
       <fieldset disabled={!!busy}>
         <section className="stack">
-          {saveError ? (
-            <p role="alert">{saveError}</p>
-          ) : (
-            dirty && <small>草稿已保存在本机</small>
-          )}
+          {busy.startsWith("上传中") && <Loading inline label={busy} />}
+          {draftSlot &&
+            dirty &&
+            !saveError &&
+            createPortal(
+              saving ? (
+                <Loading inline label="正在保存草稿" />
+              ) : (
+                <span role="img" aria-label="草稿已保存">
+                  <I name="check" size={19} />
+                </span>
+              ),
+              draftSlot,
+            )}
           {base !== source.base && (
             <p role="alert">词条已更新，请核对最新版后重新编辑。</p>
           )}
@@ -794,19 +1008,67 @@ function Editor({
             </div>
           )}
           {id === "0" && (
-            <>
-              <div className="between">
+            <div className={batch ? "batch-panel" : "single-add"}>
+              {batch && (
+                <BatchStrip
+                  rows={rows}
+                  current={current}
+                  files={localFiles.current}
+                  request={request}
+                  select={(i) => {
+                    focus(i);
+                    setUploadError(undefined);
+                  }}
+                  actions={
+                    reusable && (
+                      <Sheet
+                        title="批量操作"
+                        trigger={
+                          <Button type="button" variant="ghost">
+                            批量操作
+                            <I name="chevron-right" size={15} />
+                          </Button>
+                        }
+                      >
+                        {(close) => (
+                          <BatchTools
+                            {...{
+                              kind,
+                              store,
+                              row,
+                              rows,
+                              current,
+                              apply,
+                              close,
+                            }}
+                          />
+                        )}
+                      </Sheet>
+                    )
+                  }
+                />
+              )}
+              <div className="batch-actions">
                 <Sheet
                   title="批量新增"
                   trigger={
-                    <Button type="button" variant="outline">
-                      批量新增
+                    <Button type="button" variant="ghost" aria-label="批量新增">
+                      <I name="plus" size={16} /> {batch ? "新增" : "批量新增"}
                     </Button>
                   }
                 >
                   {(close) => (
                     <div className="stack maintenance">
-                      <p>沿用当前条目的资料，不复制名称和图片。</p>
+                      {reusable ? (
+                        <Prefill
+                          kind={kind}
+                          row={row}
+                          value={prefill}
+                          change={selectPrefill}
+                        />
+                      ) : (
+                        <p>沿用当前条目的资料，不复制名称和图片。</p>
+                      )}
                       <label>
                         每行一个名称
                         <textarea
@@ -816,24 +1078,33 @@ function Editor({
                         />
                       </label>
                       <Button
+                        type="button"
                         disabled={!names.trim()}
                         onClick={() => {
-                          add(
-                            names
-                              .split(/\r?\n/)
-                              .map((v) => v.trim())
-                              .filter(Boolean)
-                              .map((name) => clone(name)),
-                          );
-                          setNames("");
+                          try {
+                            add(
+                              names
+                                .split(/\r?\n/)
+                                .map((v) => v.trim())
+                                .filter(Boolean)
+                                .map((name) => clone(name)),
+                            );
+                            setNames("");
+                          } catch (e) {
+                            setError((e as Error).message);
+                          }
                           close();
                         }}
                       >
                         按名称添加
                       </Button>
-                      <label>
-                        每张主图新建一条
+                      <label className="edit-upload cover-picker">
+                        <I name="image-plus" size={32} />
+                        <span>批量上传主图</span>
+                        <small>每张主图新建一条，以文件名命名</small>
+                        <small>JPG、PNG、WebP · 每张 10 MB 以内</small>
                         <input
+                          aria-label="批量上传主图"
                           multiple
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
@@ -847,52 +1118,59 @@ function Editor({
                     </div>
                   )}
                 </Sheet>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => add([clone("")])}
-                >
-                  复制新增
-                </Button>
+                {batch && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => add([clone("", null, true)])}
+                    >
+                      <I name="copy" size={16} />
+                      复制
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => {
+                        mark(true);
+                        setRows(rows.filter((_, i) => i !== current));
+                        focus(Math.max(0, current - 1));
+                        setUploadError(undefined);
+                      }}
+                    >
+                      <I name="trash-2" size={16} />
+                      移除
+                    </Button>
+                  </>
+                )}
               </div>
-              {batch && (
-                <div className="between">
-                  <ChoiceSheet
-                    label="批量条目"
-                    value={String(current)}
-                    onChange={(value) => focus(Number(value))}
-                    options={rows.map((r, i) => ({
-                      value: String(i),
-                      label: `${i + 1}/${rows.length} ${r.data.name || "未命名"}`,
-                      detail: r.error,
-                    }))}
-                  />
-                  <Button
-                    variant="ghost"
-                    type="button"
-                    onClick={() => {
-                      mark(true);
-                      setRows(rows.filter((_, i) => i !== current));
-                      focus(Math.max(0, current - 1));
-                    }}
-                  >
-                    移除
-                  </Button>
-                </div>
-              )}
-            </>
+            </div>
           )}
           {row.error && <p role="alert">{row.error}</p>}
-          {images("image")}
-          <label>
-            名称 *
-            <input
-              required
-              maxLength={200}
-              value={data.name}
-              onChange={(e) => update({ name: e.target.value })}
+          {reusable && (
+            <QuickTools
+              kind={kind}
+              row={row}
+              store={store}
+              apply={(t) => apply(t, "已应用" + t.name)}
             />
-          </label>
+          )}
+          <h2>基础资料</h2>
+          <div className="entry-identity">
+            {images("image")}
+            <label>
+              名称 *
+              <input
+                required
+                maxLength={200}
+                value={data.name}
+                onChange={(e) => update({ name: e.target.value })}
+              />
+            </label>
+          </div>
+          {uploadError?.field === "image" && (
+            <small role="alert">{uploadError.message}</small>
+          )}
           {kind === "brand" && date("established_at")}
           {kind === "project" && (
             <>
@@ -925,18 +1203,35 @@ function Editor({
           )}
           {kind === "doll" && (
             <>
+              <h2 className="entry-subgroup">款式信息</h2>
               <div className="edit-grid">
                 {flag("is_secret")}
                 {flag("is_carded")}
+                {flag("is_blind_box")}
+                {data.is_blind_box && (
+                  <label>
+                    概率
+                    <input
+                      type="text"
+                      maxLength={100}
+                      className={changed("probability")}
+                      placeholder="例如 1/6"
+                      value={data.probability}
+                      onChange={(e) => update({ probability: e.target.value })}
+                    />
+                  </label>
+                )}
                 {flag("is_extra")}
-                <label>
-                  额外款类型
-                  <input
-                    maxLength={100}
-                    value={data.extra_type}
-                    onChange={(e) => update({ extra_type: e.target.value })}
-                  />
-                </label>
+                {(data.is_extra || data.extra_type) && (
+                  <label>
+                    额外款类型
+                    <input
+                      maxLength={100}
+                      value={data.extra_type}
+                      onChange={(e) => update({ extra_type: e.target.value })}
+                    />
+                  </label>
+                )}
               </div>
             </>
           )}
@@ -1032,6 +1327,7 @@ function Editor({
                   <label key={key}>
                     {states[key]}
                     <ChoiceSheet
+                      triggerClass={changed(key)}
                       label={states[key]}
                       value={data[key]}
                       options={makeChoices(specStatus)}
@@ -1082,7 +1378,21 @@ function Editor({
             onChange={(e) => setSummary(e.target.value)}
           />
         </label>
-        <SaveBar error={error}>
+        {notice?.after === rows && (
+          <UndoNotice
+            label={notice.label}
+            clear={() => notify(undefined)}
+            undo={
+              notice.before
+                ? () => {
+                    setRows(notice.before!);
+                    notify(undefined);
+                  }
+                : undefined
+            }
+          />
+        )}
+        <SaveBar error={[saveError, error].filter(Boolean).join("；")}>
           {staff && (
             <Button
               type="button"
@@ -1092,16 +1402,20 @@ function Editor({
               }}
               variant="outline"
             >
-              提交并通过
+              {busy === "提交并通过" ? (
+                <Loading inline label="提交并通过中" />
+              ) : (
+                "提交并通过" + countLabel
+              )}
             </Button>
           )}
           <Button type="submit">
-            {busy === "提交中…" ? (
+            {busy === "提交审核" ? (
               <Loading inline label="提交中" />
             ) : (
               <>
                 <I name="send" size={18} />
-                提交审核{batch ? " (" + rows.length + ")" : ""}
+                提交审核{countLabel}
               </>
             )}
           </Button>
@@ -1124,6 +1438,7 @@ export function Difference({
   const { data, before } = edit;
   const lists = options(c, choices, `${edit.kind}/${edit.target_id}`);
   function render(field: keyof Fields, values: Partial<Fields>) {
+    if (field in variants) return variantLabel(values, field as Variant);
     const value = values[field];
     if (
       value == null ||
@@ -1182,7 +1497,12 @@ export function Difference({
   return (
     <dl>
       {keys(data).map((field) => {
-        if (JSON.stringify(before?.[field]) === JSON.stringify(data[field]))
+        if (field === "secret_tier") return null;
+        if (
+          field === "is_secret"
+            ? variantValue(before ?? {}, field) === variantValue(data, field)
+            : JSON.stringify(before?.[field]) === JSON.stringify(data[field])
+        )
           return null;
         if (field === "measurements")
           return Object.entries(c.metrics).map(([code, name]) => {

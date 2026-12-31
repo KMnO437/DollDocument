@@ -22,7 +22,7 @@ export interface Entry {
   type?: string;
   image?: string;
   parents: string[];
-  extra?: boolean;
+  extra?: boolean | null;
   fields: Record<string, string | string[] | number>;
   sources: Record<string, string>;
   variants?: string[];
@@ -44,8 +44,12 @@ export interface Detail {
   favorite_count?: number;
   disclosed_at?: string;
   sale_at?: string;
-  is_secret?: boolean;
-  is_carded?: boolean;
+  is_extra?: boolean | null;
+  is_secret?: boolean | null;
+  secret_tier?: "big" | "small" | "";
+  is_carded?: boolean | null;
+  is_blind_box?: boolean | null;
+  probability?: string;
   extra_type?: string;
   measurements?: Measurement[];
   spec?: { measurements?: Measurement[] };
@@ -79,6 +83,14 @@ function save(key: string, data: unknown) {
     localStorage.setItem(prefix + key, JSON.stringify(data));
   } catch {
     /* Browsing still works when storage is full or unavailable. */
+  }
+}
+export function clearCatalogCache() {
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(prefix)) continue;
+    const suffix = key.slice(prefix.length);
+    if (suffix === "index" || /^(brand|project|doll|part)\/\d+$/.test(suffix))
+      localStorage.removeItem(key);
   }
 }
 class Missing extends Error {}

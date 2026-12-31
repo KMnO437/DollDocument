@@ -74,8 +74,12 @@ test("四类词条主图在首项，支持上传、预览、更换和移除", as
     await cover.getByLabel("预览主图").click();
     await expect(page.getByRole("dialog").locator("img")).toBeVisible();
     await page.getByRole("dialog").getByLabel("关闭").click();
-    await cover.getByLabel("更换主图").setInputFiles(image);
-    await cover.getByLabel("移除主图 1").click();
+    await cover.getByLabel("编辑主图").click();
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "更换主图" }).click();
+    await (await chooser).setFiles(image);
+    await cover.getByLabel("编辑主图").click();
+    await page.getByRole("button", { name: "移除主图" }).click();
     await expect(cover.getByLabel("上传主图")).toBeAttached();
     await page.goBack();
   }
@@ -91,6 +95,29 @@ test("词条搜索、嵌套返回和部件多选保留编辑内容", async ({ pa
   await view.getByRole("button", { name: "新增", exact: true }).click();
   await page.getByRole("dialog").getByText("新增人偶", { exact: true }).click();
   await view.getByLabel("名称 *").fill("保留输入");
+  const dialog = page.getByRole("dialog");
+  await view.getByRole("button", { name: "批量新增" }).click();
+  await expect(dialog.getByLabel("批量上传主图")).toHaveCSS("opacity", "0");
+  await expect(dialog.locator(".cover-picker")).toBeVisible();
+  await dialog.getByLabel("关闭").click();
+  async function pick(label: string, option: string) {
+    const trigger = view.getByRole("button", { name: label, exact: true });
+    await trigger.click();
+    await dialog
+      .locator(".choice-row")
+      .filter({ hasText: new RegExp(`^${option}$`) })
+      .click();
+    await expect(trigger).toHaveText(option);
+  }
+  await pick("隐藏款", "大隐藏");
+  await pick("隐藏款", "小隐藏");
+  await pick("吊卡", "非吊卡款");
+  await pick("盲盒款", "盲盒款");
+  await view.getByLabel("概率").fill("1/6");
+  await pick("盲盒款", "非盲盒款");
+  await expect(view.getByLabel("概率")).toHaveCount(0);
+  await pick("盲盒款", "盲盒款");
+  await expect(view.getByLabel("概率")).toHaveValue("");
   await view.getByRole("button", { name: "所属企划" }).click();
   await page.getByRole("button", { name: "品牌筛选" }).click();
   await expect(

@@ -20,7 +20,7 @@ from rest_framework.throttling import UserRateThrottle
 from . import tags
 from .models import EditUpload, Revision
 from .revisions import MODELS, available_image, choices, publish, require, snapshot, string, valid_id, validate
-from .storage import save_image
+from .storage import MAX_BYTES, save_image
 
 
 class LimitedJSON(JSONParser):
@@ -57,13 +57,18 @@ class UploadRate(UserRateThrottle):
 
 
 @api_view(['POST'])
-@parser_classes([ImageJSON])
+@parser_classes([ImageJSON, MultiPartParser])
 @throttle_classes([UploadRate])
 def upload(request):
-    content = request.data.get('content')
-    require(isinstance(content, str))
     try:
-        raw = base64.b64decode(content, validate=True)
+        if request.content_type.startswith('multipart/'):
+            file = request.FILES.get('image')
+            require(file and file.size <= MAX_BYTES, '请选择 10 MB 以内的图片')
+            raw = file.read()
+        else:
+            content = request.data.get('content')
+            require(isinstance(content, str))
+            raw = base64.b64decode(content, validate=True)
         with transaction.atomic():
             image = save_image(raw)
             EditUpload.objects.get_or_create(owner=request.user, image=image)
@@ -221,6 +226,8 @@ def approve_revision(row):
     if row.kind == 'brand' and 'description' not in row.before:
         data = {'description': '', **data}
     if row.kind in ('doll', 'part') and 'brand' not in row.before:
+        data = {**before, **data}
+    if row.kind == 'doll' and 'secret_tier' not in row.before:
         data = {**before, **data}
     validate(row.kind, row.target_id, data, before, row.author)
     row.target_id = publish(row.kind, row.target_id, data, before)

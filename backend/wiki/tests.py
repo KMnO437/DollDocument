@@ -160,6 +160,59 @@ class WikiTests(TestCase):
             res = self.mine.post(root + str(plan['id']) + '/react/', {'kind': 'like', 'active': True}, format='json')
             self.assertEqual(res.status_code, 400)
 
+    def test_public_author_history_and_plans(self):
+        root = f'/api/v1/users/{self.owner.pk}/'
+        for status in ('approved', 'pending', 'withdrawn', 'rejected', 'conflict'):
+            m.Revision.objects.create(author=self.owner, status=status, kind='part', target_id=self.part.pk,
+                                      before={'name': 'old'}, data={'name': 'hidden'}, comment='private')
+        m.Revision.objects.create(author=self.other, status='approved', kind='part', target_id=self.part.pk,
+                                  before={}, data={})
+        for client in (self.guest, self.mine):
+            rows = client.get(root + 'edits/').data['results']
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(set(rows[0]), {'id', 'action', 'kind', 'target_id', 'reviewed_at'})
+            self.assertEqual(rows[0]['target_id'], self.part.pk)
+            self.assertEqual(rows[0]['action'], 'edit')
+        for owner, public in ((self.owner, True), (self.owner, False), (self.other, True)):
+            m.Plan.objects.create(owner=owner, name='Test', is_public=public)
+        url = f'/api/v1/outfits/?author={self.owner.pk}'
+        for client in (self.guest, self.mine):
+            self.assertEqual(client.get(url).data['count'], 1)
+        self.assertEqual(self.mine.get(url + '&scope=mine').status_code, 400)
+
+    def test_password_change_revokes_tickets(self):
+        client = APIClient()
+        root = '/api/v1/account/'
+        credentials = {'email': 'profile@example.org', 'password': 'Winter-975-Flower!'}
+        token = client.post(root + 'register/', credentials).data['token']
+        client.credentials(HTTP_AUTHORIZATION='Bearer ' + token)
+        data = {'current_password': 'wrong', 'new_password': 'Summer-938-Tree!'}
+        self.assertEqual(client.post(root + 'password/', data).status_code, 400)
+        data['current_password'] = credentials['password']
+        self.assertEqual(client.post(root + 'password/', data).status_code, 200)
+        self.assertEqual(client.get('/api/v1/me/').status_code, 401)
+        credentials['password'] = data['new_password']
+        self.assertEqual(client.post(root + 'login/', credentials).status_code, 200)
+
+    def test_edit_public_profile_with_json_avatar(self):
+        import base64
+        url = '/api/v1/me/'
+        public = f'/api/v1/users/{self.owner.pk}/'
+        data = {'nickname': '星星', 'signature': '收藏小人偶', 'image_content': base64.b64encode(png()).decode()}
+        self.assertIn(self.guest.patch(url, data, format='json').status_code, (401, 403))
+        result = self.mine.patch(url, data, format='json')
+        self.assertEqual(result.status_code, 200)
+        avatar = result.data['image_url']
+        self.assertEqual(self.guest.get(avatar).status_code, 200)
+        self.assertEqual(self.guest.get(public).data, {'nickname': '星星', 'signature': '收藏小人偶',
+                                                     'is_warehouse_public': False, 'user_id': self.owner.pk, 'image_url': avatar})
+        for invalid in ({'image_content': '!'}, {'signature': 'a' * 301}, {'nickname': 'a' * 101}):
+            self.assertEqual(self.mine.patch(url, invalid, format='json').status_code, 400)
+        self.assertEqual(self.mine.get(url).data['image_url'], avatar)
+        self.assertEqual(self.mine.patch(url, {'remove_image': True}, format='json').status_code, 200)
+        self.assertIsNone(self.guest.get(public).data['image_url'])
+        self.assertEqual(self.mine.get(url).data['nickname'], '星星')
+
     def test_warehouse_json_photo_is_owner_only(self):
         import base64
         root = '/api/v1/warehouse/'

@@ -22,6 +22,9 @@ type Props = {
   label: string;
   options: Choice[];
   placeholder?: string;
+  triggerClass?: string;
+  triggerText?: string;
+  bulkActions?: boolean;
   required?: boolean;
   clearable?: boolean;
   entity?: "brand" | "project" | "doll" | "part";
@@ -83,16 +86,20 @@ export function ChoiceSheet(props: Props) {
         <button
           ref={trigger}
           type="button"
-          className="choice-trigger"
+          className={
+            "choice-trigger" +
+            (props.triggerClass ? " " + props.triggerClass : "")
+          }
           aria-label={label}
         >
           {current?.image}
           <span>
-            {multi
-              ? value.length
-                ? `已选 ${value.length} 项`
-                : placeholder
-              : current?.label || (value ? `#${value}` : placeholder)}
+            {props.triggerText ??
+              (multi
+                ? value.length
+                  ? `已选 ${value.length} 项`
+                  : placeholder
+                : current?.label || (value ? `#${value}` : placeholder))}
           </span>
           <I name="chevron-right" size={16} />
         </button>
@@ -196,6 +203,30 @@ function Panel(props: Props & { close: (apply?: () => void) => void }) {
           </D.Close>
         )}
       </div>
+      {props.multiple && props.bulkActions && (
+        <div className="choice-bulk">
+          <button
+            type="button"
+            onClick={() =>
+              setPicked(options.filter((o) => !o.disabled).map((o) => o.value))
+            }
+          >
+            全选
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setPicked(
+                options
+                  .filter((o) => !o.disabled && !picked.includes(o.value))
+                  .map((o) => o.value),
+              )
+            }
+          >
+            反选
+          </button>
+        </div>
+      )}
       {!only && (entity || options.length > 20) && (
         <div className="choice-search">
           <I name="search" size={18} />

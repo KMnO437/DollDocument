@@ -33,7 +33,8 @@ type Draft = Photo & {
   is_public: boolean;
   items: Line[];
 };
-type Look = Draft & {
+export type Look = Draft & {
+  owner_id: number;
   id: number;
   author: string;
   mine: boolean;
@@ -109,6 +110,30 @@ function Picture({ plan, line }: { plan: Draft; line?: Line }) {
     <img src={url} alt={line?.custom_name || plan.name} loading="lazy" />
   ) : (
     <I name="shirt" size={30} />
+  );
+}
+
+export function LookCard({ plan }: { plan: Look }) {
+  return (
+    <Link to={"/looks/" + plan.id} className="look-card">
+      <div className="look-art">
+        <Picture plan={plan} />
+      </div>
+      <strong>{plan.name}</strong>
+      <small>{!plan.is_public ? "仅自己可见" : plan.author}</small>
+      <div className="look-social">
+        {plan.like_count !== null && (
+          <span>
+            <I name="heart" size={15} />
+            {plan.like_count}
+          </span>
+        )}
+        <span>
+          <I name="bookmark" size={15} />
+          {plan.favorite_count}
+        </span>
+      </div>
+    </Link>
   );
 }
 
@@ -229,25 +254,7 @@ function Feed({ c, part }: { c: Catalog; part: string | null }) {
       </form>
       <div className="look-grid">
         {data?.results.map((plan) => (
-          <Link key={plan.id} to={"/looks/" + plan.id} className="look-card">
-            <div className="look-art">
-              <Picture plan={plan} />
-            </div>
-            <strong>{plan.name}</strong>
-            <small>{!plan.is_public ? "仅自己可见" : plan.author}</small>
-            <div className="look-social">
-              {plan.like_count !== null && (
-                <span>
-                  <I name="heart" size={15} />
-                  {plan.like_count}
-                </span>
-              )}
-              <span>
-                <I name="bookmark" size={15} />
-                {plan.favorite_count}
-              </span>
-            </div>
-          </Link>
+          <LookCard key={plan.id} plan={plan} />
         ))}
       </div>
       {loading ? (
@@ -350,7 +357,10 @@ function Detail({ c, id }: { c: Catalog; id: string }) {
       )}
       <h1>{plan.name}</h1>
       <small>
-        {plan.author} · {plan.is_public ? "公开" : "仅自己可见"}
+        <Link className="more" to={"/users/" + plan.owner_id}>
+          {plan.author}
+        </Link>{" "}
+        · {plan.is_public ? "公开" : "仅自己可见"}
       </small>
       {plan.description && <p>{plan.description}</p>}
       <div className="look-tools">

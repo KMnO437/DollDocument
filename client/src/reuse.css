@@ -1,0 +1,144 @@
+.choice-bulk,
+.reuse-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.choice-bulk {
+  padding-inline: 16px;
+  justify-content: flex-end;
+}
+.choice-bulk button {
+  color: var(--rose);
+  padding: 8px;
+}
+.reuse-toggle {
+  font-size: 15px;
+  min-height: 40px;
+  text-align: left;
+}
+.reuse-toggle span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.reuse-toggle[aria-checked="true"] span {
+  background: var(--rose);
+  color: white;
+  border-color: var(--rose);
+}
+.reuse-prefill small,
+.reuse-batch small {
+  display: block;
+  line-height: 1.6;
+  color: var(--sub);
+  margin-top: 6px;
+}
+.reuse-tools {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+  margin-bottom: 4px;
+}
+.reuse-actions,
+.reuse-pins,
+.reuse-item,
+.reuse-notice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.maintenance .reuse-actions .choice-trigger {
+  margin: 0;
+  padding: 0 4px;
+  border: none;
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--rose);
+  width: auto;
+}
+.reuse-actions > button[data-slot] {
+  color: var(--sub);
+  padding-inline: 8px;
+}
+.reuse-pins {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.reuse-pins:not(:empty) {
+  margin-top: 6px;
+}
+.reuse-pins button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 24px;
+  color: var(--rose);
+  background: #fff9fa;
+  border: 1px solid #eed7dd;
+  font-size: 14px;
+  font-weight: 500;
+}
+.reuse-pins button:active {
+  background: var(--blush);
+  transform: scale(0.97);
+}
+.reuse-item {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  gap: 2px;
+}
+.reuse-item > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.reuse-item small,
+.reuse-manage small {
+  display: block;
+  color: var(--sub);
+  line-height: 1.55;
+}
+.reuse-item button[aria-pressed="true"] {
+  color: var(--rose);
+  background: var(--blush);
+}
+.reuse-notice {
+  position: fixed;
+  z-index: 6;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  border-radius: 14px;
+  padding: 6px 16px;
+  background: var(--ink);
+  color: white;
+  font-size: 14px;
+  min-height: 44px;
+  box-shadow: 0 5px 16px #251b221a;
+}
+.reuse-notice button {
+  color: #ffd5e1;
+  font-weight: 600;
+  padding: 8px;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .maintenance .reuse-changed {
+    animation: reuse-flash 1.35s ease-out;
+  }
+}
+@keyframes reuse-flash {
+  from {
+    background-color: var(--blush);
+    box-shadow: 0 0 0 3px #f3c9d4;
+  }
+  to {
+    background-color: white;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}

@@ -88,7 +88,11 @@ class OutfitView(viewsets.GenericViewSet):
         params = request.query_params
         plans = self.get_queryset()
         scope = params.get('scope')
-        if scope == 'mine':
+        if 'author' in params:
+            author = params['author']
+            require(not scope and author.isascii() and author.isdigit() and len(author) <= 19 and valid_id(int(author)))
+            plans = plans.filter(owner_id=author, is_public=True, is_enabled=True, owner__is_active=True)
+        elif scope == 'mine':
             plans = plans.filter(owner_id=request.user.pk)
         elif scope == 'saved':
             plans = plans.filter(saved=True)

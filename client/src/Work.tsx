@@ -40,7 +40,8 @@ export async function request(
   const url = asset("/api/v1/" + path);
   const headers: Record<string, string> = { Accept: "application/json" };
   if (active) headers.Authorization = "Bearer " + active.token;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (body !== undefined && !(body instanceof FormData))
+    headers["Content-Type"] = "application/json";
   let status, data;
   try {
     if (Capacitor.isNativePlatform()) {
@@ -59,7 +60,7 @@ export async function request(
       const result = await fetch(url, {
         method,
         headers,
-        body: JSON.stringify(body),
+        body: body instanceof FormData ? body : JSON.stringify(body),
         credentials: "omit",
         redirect: "error",
         signal: AbortSignal.timeout(30000),
@@ -83,6 +84,10 @@ export async function request(
 
 export function useAccount() {
   return useSyncExternalStore(subscribe, () => account);
+}
+export async function changePassword(data: Record<string, FormDataEntryValue>) {
+  await request("account/password/", data);
+  change(null);
 }
 export async function logout() {
   await request("account/logout/", {});
@@ -164,7 +169,15 @@ export function Login({ onSuccess }: { onSuccess?: () => void } = {}) {
   );
 }
 
-export function Work({ c, target = "" }: { c: Catalog; target?: string }) {
+export function Work({
+  c,
+  target = "",
+  draftSlot,
+}: {
+  c: Catalog;
+  target?: string;
+  draftSlot?: HTMLSpanElement | null;
+}) {
   const user = useAccount();
   const query = useQueryClient();
   const location = useLocation();
@@ -217,6 +230,7 @@ export function Work({ c, target = "" }: { c: Catalog; target?: string }) {
       <Suspense fallback={<Loading />}>
         <Maintenance
           key={user.user_id + target + location.search}
+          draftSlot={draftSlot}
           owner={asset("/api/v1/") + ":" + user.user_id}
           c={c}
           target={target}

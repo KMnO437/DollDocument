@@ -2,6 +2,7 @@ import base64
 from contextlib import contextmanager
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import FormParser, MultiPartParser
 
 from django.conf import settings
@@ -14,12 +15,13 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import mixins, serializers, viewsets
-from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.decorators import action, api_view, parser_classes, permission_classes
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
 from . import models as m, queries as q
+from .revisions import valid_id
 from .storage import MAX_BYTES, save_image
 from .maintenance import ImageJSON, image_preview
 
@@ -111,14 +113,16 @@ class CatalogSerializer(serializers.BaseSerializer):
             dolls = q.visible(m.Doll).filter(project_id=obj.pk)
             parts = q.parts_of(kind, obj.pk)
             data.update(brand_id=obj.brand_id, disclosed_at=obj.disclosed_at, sale_at=obj.sale_at,
-                        doll_count=dolls.filter(is_extra=False).count(), extra_doll_count=dolls.filter(is_extra=True).count(),
+                        doll_count=dolls.exclude(is_extra=True).count(), extra_doll_count=dolls.filter(is_extra=True).count(),
                         part_count=parts.count())
             if self.detail:
                 data.update(doll_ids=list(dolls.order_by('id').values_list('id', flat=True)),
                             part_ids=list(parts.order_by('id').values_list('id', flat=True)))
         elif kind == 'doll':
             data.update(project_id=obj.project_id, brand_id=obj.brand_id or (obj.project.brand_id if obj.project_id else None),
-                        is_extra=obj.is_extra, extra_type=obj.extra_type, is_secret=obj.is_secret, is_carded=obj.is_carded)
+                        is_extra=obj.is_extra, extra_type=obj.extra_type, is_secret=obj.is_secret,
+                        secret_tier=obj.secret_tier, is_carded=obj.is_carded,
+                        is_blind_box=obj.is_blind_box, probability=obj.probability)
             if self.detail:
                 data.update(description=obj.description,
                             part_ids=list(q.parts_of(kind, obj.pk).order_by('id').values_list('id', flat=True)),
@@ -317,7 +321,7 @@ class ExpandSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(min_value=1, max_value=2147483647, default=1)
 
 
-class WarehouseJSON(ImageJSON):
+class PhotoJSON(ImageJSON):
     def parse(self, stream, media_type=None, parser_context=None):
         data = super().parse(stream, media_type, parser_context)
         if 'image_content' in data:
@@ -330,7 +334,7 @@ class WarehouseJSON(ImageJSON):
 
 
 class WarehouseView(viewsets.ModelViewSet):
-    parser_classes = [WarehouseJSON, MultiPartParser, FormParser]
+    parser_classes = [PhotoJSON, MultiPartParser, FormParser]
 
     @action(detail=True, methods=['get'])
     def preview(self, request, pk=None):
@@ -391,10 +395,13 @@ class PublicWarehouseView(viewsets.ReadOnlyModelViewSet):
     serializer_class = WarehouseSerializer
 
     def get_queryset(self):
+        if not valid_id(self.kwargs['user_id']):
+            raise NotFound()
         return q.visible_warehouse().filter(user_id=self.kwargs['user_id']).order_by('id')
 
 
 class ProfileSerializer(ImageWriteSerializer):
+    signature = serializers.CharField(max_length=300, allow_blank=True, required=False)
     image_field = 'avatar'
     image_url = serializers.SerializerMethodField()
     email = serializers.EmailField(source='user.email', read_only=True)
@@ -411,6 +418,7 @@ class ProfileSerializer(ImageWriteSerializer):
 
 @api_view(['GET', 'PATCH'])
 @permission_classes([IsAuthenticated])
+@parser_classes([PhotoJSON, MultiPartParser, FormParser])
 def my_profile(request):
     profile, _ = m.Profile.objects.get_or_create(user=request.user)
     if request.method == 'PATCH':
@@ -423,11 +431,39 @@ def my_profile(request):
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def public_profile(request, user_id):
+    if not valid_id(user_id):
+        raise NotFound()
     user = get_object_or_404(get_user_model().objects.filter(is_active=True), pk=user_id)
     profile = getattr(user, 'wiki_profile', None)
     return Response({'user_id': user.pk, 'nickname': profile.nickname if profile else '',
                      'signature': profile.signature if profile else '',
+                     'is_warehouse_public': bool(profile and profile.is_warehouse_public),
                      'image_url': image_url('avatar', profile, 'avatar_id') if profile else None})
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def public_edits(request, user_id):
+    if not valid_id(user_id):
+        raise NotFound()
+    user = get_object_or_404(get_user_model(), pk=user_id, is_active=True)
+    rows = user.submissions.filter(status='approved').order_by('-reviewed_at', '-id').values(
+        'id', 'kind', 'target_id', 'reviewed_at', old_name=F('before__name'), tag_kind=F('data__kind'))
+    pager = PageNumberPagination()
+    page = pager.paginate_queryset(rows, request)
+    # Link only to currently published entries; never return revision snapshots or review text.
+    visible = {}
+    for kind, model in {'brand': m.Brand, **m.CATALOG}.items():
+        ids = [r['target_id'] for r in page if (r['tag_kind'] if r['kind'] == 'tag' else r['kind']) == kind]
+        visible[kind] = set(q.visible(model).filter(pk__in=ids).values_list('pk', flat=True))
+    results = []
+    for row in page:
+        tag = row['kind'] == 'tag'
+        kind = row['tag_kind'] if tag else row['kind']
+        results.append({'id': row['id'], 'kind': kind, 'reviewed_at': row['reviewed_at'],
+                        'action': 'tag' if tag else 'edit' if row['old_name'] else 'create',
+                        'target_id': row['target_id'] if row['target_id'] in visible.get(kind, ()) else None})
+    return pager.get_paginated_response(results)
 
 
 class FavoriteSerializer(serializers.ModelSerializer):

@@ -11,7 +11,7 @@ import {
 } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
 import { Link, Route } from "react-router-dom";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Work } from "./Work";
 import { Server } from "./Server";
 import {
@@ -49,9 +49,10 @@ function Frame({
   render,
 }: {
   path: string;
-  render: (c: Catalog) => React.ReactNode;
+  render: (c: Catalog, statusSlot: HTMLSpanElement | null) => React.ReactNode;
 }) {
   const index = useIndex();
+  const [statusSlot, setStatusSlot] = useState<HTMLSpanElement | null>(null);
   const router = useIonRouter();
   const detail = !nav.some(([url]) => url === path);
   useIonViewWillEnter(() => {
@@ -75,11 +76,13 @@ function Frame({
                 router.canGoBack()
                   ? router.goBack()
                   : router.push(
-                      path.startsWith("/looks/")
-                        ? "/looks"
-                        : path.startsWith("/stock/")
-                          ? "/warehouse"
-                          : "/",
+                      path === "/settings"
+                        ? "/me"
+                        : path.startsWith("/looks/")
+                          ? "/looks"
+                          : path.startsWith("/stock/")
+                            ? "/warehouse"
+                            : "/",
                       "root",
                       "replace",
                     )
@@ -103,6 +106,9 @@ function Frame({
               </svg>
               DollDocument
             </Link>
+          )}
+          {path.startsWith("/work/") && (
+            <span className="draft-slot" ref={setStatusSlot} />
           )}
           <nav className={detail ? "secondary-nav" : ""}>
             {nav.map(([to, title, icon]) => (
@@ -132,7 +138,7 @@ function Frame({
                   正在浏览缓存 · 重新连接
                 </button>
               )}
-              {render(index.data)}
+              {render(index.data, statusSlot)}
               {customServer && path === "/recent" && <ChangeServer />}
             </>
           ) : (
@@ -216,20 +222,25 @@ function App() {
                 />
               )}
             />
-            <Route
-              exact
-              path={["/me", "/warehouse", "/favorites"]}
-              render={({ match }) => (
-                <Frame
-                  path={match.url}
-                  render={(c) => (
-                    <Suspense fallback={<Loading />}>
-                      <Personal c={c} path={match.url} />
-                    </Suspense>
+            {["/me", "/warehouse", "/favorites", "/settings", "/users/:id"].map(
+              (route) => (
+                <Route
+                  exact
+                  key={route}
+                  path={route}
+                  render={({ match }) => (
+                    <Frame
+                      path={match.url}
+                      render={(c) => (
+                        <Suspense fallback={<Loading />}>
+                          <Personal c={c} path={match.url} />
+                        </Suspense>
+                      )}
+                    />
                   )}
                 />
-              )}
-            />
+              ),
+            )}
             <Route
               exact
               path="/stock/:kind/:id"
@@ -271,7 +282,13 @@ function App() {
               render={({ match }) => (
                 <Frame
                   path={match.url}
-                  render={(c) => <Work c={c} target={match.url.slice(6)} />}
+                  render={(c, draftSlot) => (
+                    <Work
+                      c={c}
+                      target={match.url.slice(6)}
+                      draftSlot={draftSlot}
+                    />
+                  )}
                 />
               )}
             />

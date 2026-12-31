@@ -12,7 +12,10 @@ import {
   type Catalog,
   type Entry,
 } from "./catalog";
-import { Login, logout, request, useAccount } from "./Work";
+import { Login, request, useAccount } from "./Work";
+import { Settings } from "./Settings";
+import { PublicProfile } from "./PublicProfile";
+import { AccountHome } from "./AccountHome";
 import { RelatedCarousel } from "./RelatedCarousel";
 import { Favorites, PlanPicker } from "./Actions";
 import { readImage } from "./readImage";
@@ -33,7 +36,7 @@ const categories = {
   project: "企划",
   custom: "自定义",
 };
-type Stock = {
+export type Stock = {
   id: number;
   target_type: keyof typeof categories;
   target_id: number | null;
@@ -73,6 +76,15 @@ export default function Personal({ c, path }: { c: Catalog; path: string }) {
     <div className="work-area personal">
       {path === "/me" ? (
         <AccountHome />
+      ) : path === "/settings" ? (
+        <Settings />
+      ) : path.startsWith("/users/") ? (
+        <PublicProfile
+          key={path}
+          id={path.slice(7)}
+          c={c}
+          renderStock={(r) => <PublicStock key={r.id} r={r} c={c} />}
+        />
       ) : !user ? (
         <Login />
       ) : path === "/favorites" ? (
@@ -87,46 +99,6 @@ export default function Personal({ c, path }: { c: Catalog; path: string }) {
     </div>
   );
 }
-function AccountHome() {
-  const user = useAccount();
-  const [error, fail] = useState("");
-  return (
-    <>
-      <div className="between identity">
-        <strong>{user?.name || "我的"}</strong>
-        {!user && (
-          <Sheet title="账号" trigger={<Button>登录 / 注册</Button>}>
-            {(close) => <Login onSuccess={close} />}
-          </Sheet>
-        )}
-      </div>
-      <div className="account-links">
-        {[
-          ["/favorites", "bookmark", "我的收藏"],
-          ["/looks?scope=mine", "shirt", "我的方案"],
-          ["/recent", "history", "最近浏览"],
-          ["/work", "pen-line", "资料维护"],
-        ].map(([path, icon, title]) => (
-          <Link key={path} to={path}>
-            <I name={icon} />
-            {title}
-            <I name="chevron-right" size={16} />
-          </Link>
-        ))}
-      </div>
-      {user && (
-        <Button
-          variant="ghost"
-          onClick={() => logout().catch((e) => fail(e.message))}
-        >
-          退出登录
-        </Button>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </>
-  );
-}
-
 export function QuickStock({
   c,
   item,
@@ -384,54 +356,17 @@ function Warehouse({ c, target }: { c: Catalog; target: string }) {
           )}
           <div className={grid ? "stock-grid" : "stock-list"}>
             {visible.map((r) => {
-              const item = r.target_available ? c.map.get(keyOf(r)) : undefined;
-              const name =
-                r.custom_name ||
-                item?.name ||
-                (r.target_available ? "目录待刷新" : "已下架");
-              const context = item
-                ? c
-                    .ancestors(item)
-                    .filter(
-                      (a) => a.name !== "标签未定义" && a.name !== item.name,
-                    )
-                    .map((a) => a.name)
-                    .join(" · ")
-                : r.custom_category;
+              const { name, item, context } = stockInfo(c, r);
               return (
                 <Sheet
                   key={r.id}
                   title={name}
                   trigger={
                     <button className="stock-row">
-                      <div className="stock-thumb">
-                        {item?.image ? (
-                          <img src={asset(item.image)} alt="" />
-                        ) : r.image_url ? (
-                          <PrivatePhoto row={r} />
-                        ) : (
-                          <I
-                            name={item ? symbols[item.kind] : "box"}
-                            size={23}
-                          />
-                        )}
-                      </div>
-                      <div>
-                        <small>
-                          {[categories[r.target_type], context]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </small>
-
-                        <strong>{name}</strong>
-                        <span>
-                          {statuses[r.status]} · {r.quantity} 件
-                          {r.is_public && shelf.visible && r.target_available
-                            ? " · 公开"
-                            : ""}
-                        </span>
-                        {!grid && r.note && <p>{r.note}</p>}
-                      </div>
+                      <StockContent
+                        {...{ r, item, name, context, grid }}
+                        showPublic={shelf.visible}
+                      />
                     </button>
                   }
                 >
@@ -470,6 +405,93 @@ function Warehouse({ c, target }: { c: Catalog; target: string }) {
 }
 
 // Only direct catalog links describe a doll's components. They carry no unit count.
+function stockInfo(c: Catalog, r: Stock) {
+  const item = r.target_available ? c.map.get(keyOf(r)) : undefined;
+  const name =
+    r.custom_name ||
+    item?.name ||
+    (r.target_available ? "目录待刷新" : "已下架");
+  const context = item
+    ? c
+        .ancestors(item)
+        .filter((a) => a.name !== "标签未定义" && a.name !== item.name)
+        .map((a) => a.name)
+        .join(" · ")
+    : r.custom_category;
+  return { item, name, context };
+}
+function StockContent({
+  r,
+  item,
+  name,
+  context,
+  grid,
+  showPublic = false,
+  visitor = false,
+}: ReturnType<typeof stockInfo> & {
+  r: Stock;
+  grid: boolean;
+  showPublic?: boolean;
+  visitor?: boolean;
+}) {
+  return (
+    <>
+      <div className="stock-thumb">
+        {item?.image ? (
+          <img src={asset(item.image)} alt="" />
+        ) : r.image_url ? (
+          visitor ? (
+            <img src={asset(r.image_url)} alt="" loading="lazy" />
+          ) : (
+            <PrivatePhoto row={r} />
+          )
+        ) : (
+          <I name={item ? symbols[item.kind] : "box"} size={23} />
+        )}
+      </div>
+      <div>
+        <small>
+          {[categories[r.target_type], context].filter(Boolean).join(" · ")}
+        </small>
+
+        <strong>{name}</strong>
+        <span>
+          {statuses[r.status]} · {r.quantity} 件
+          {r.is_public && showPublic && r.target_available ? " · 公开" : ""}
+        </span>
+        {!grid && r.note && <p>{r.note}</p>}
+      </div>
+    </>
+  );
+}
+function PublicStock({ c, r }: { c: Catalog; r: Stock }) {
+  const info = stockInfo(c, r);
+  return (
+    <Sheet
+      title={info.name}
+      trigger={
+        <button className="stock-row">
+          <StockContent {...info} r={r} grid visitor />
+        </button>
+      }
+    >
+      {() => (
+        <>
+          <div className="stock-list">
+            <div className="stock-row">
+              <StockContent {...info} r={r} grid={false} visitor />
+            </div>
+          </div>
+          {info.item && (
+            <Link className="more" to={"/entry/" + info.item.key}>
+              查看词条
+            </Link>
+          )}
+        </>
+      )}
+    </Sheet>
+  );
+}
 function RecordView({
   name,
   c,

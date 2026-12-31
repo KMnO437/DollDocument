@@ -77,6 +77,7 @@ test("详情入库、合并、筛选、公开与自定义移除", async ({ page 
   await dialog.getByText("确认移除").click();
   await expect(view.getByText("没有符合条件的记录")).toBeVisible();
   await view.getByRole("link", { name: "我的", exact: true }).click();
+  await click("设置");
   await click("退出登录");
   await expect(view.getByText("登录 / 注册")).toBeVisible();
 });

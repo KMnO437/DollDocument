@@ -1,3 +1,4 @@
+import { variantLabel, type Variant } from "./dollVariants";
 import { Tags } from "./Tags";
 import { Loading } from "./ui/Loading";
 import { Actions } from "./Actions";
@@ -309,8 +310,7 @@ function CatalogDetail(props: ProfileProps) {
           </Link>
         ))
       : missing;
-  const flag = (v?: boolean) =>
-    v == null ? (data ? "未知" : missing) : v ? "是" : "否";
+  const flag = (field: Variant) => (data ? variantLabel(data, field) : missing);
   const dolls = children.filter((x) => x.kind === "doll"),
     parts = children.filter((x) => x.kind === "part");
   const extra = dolls.filter((d) => d.extra).length;
@@ -378,12 +378,25 @@ function CatalogDetail(props: ProfileProps) {
                 <dd>{links("brand")}</dd>
                 <dt>所属企划</dt>
                 <dd>{links("project")}</dd>
-                <dt>款式</dt>
-                <dd>{item.extra ? data?.extra_type || "额外款" : "常规款"}</dd>
+                <dt>额外款</dt>
+                <dd>
+                  {variantLabel({ is_extra: item.extra }, "is_extra")}
+                  {item.extra && data?.extra_type
+                    ? " · " + data.extra_type
+                    : ""}
+                </dd>
                 <dt>隐藏款</dt>
-                <dd>{flag(data?.is_secret)}</dd>
+                <dd>{flag("is_secret")}</dd>
                 <dt>吊卡</dt>
-                <dd>{flag(data?.is_carded)}</dd>
+                <dd>{flag("is_carded")}</dd>
+                <dt>盲盒款</dt>
+                <dd>{flag("is_blind_box")}</dd>
+                {data?.is_blind_box && (
+                  <>
+                    <dt>概率</dt>
+                    <dd>{data.probability || "待补充"}</dd>
+                  </>
+                )}
               </>
             ) : (
               <>

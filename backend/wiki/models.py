@@ -79,10 +79,13 @@ class Doll(Published, Illustrated):
     brand = models.ForeignKey(Brand, null=True, blank=True, on_delete=models.PROTECT, related_name='dolls')
     project = models.ForeignKey(Project, null=True, blank=True, on_delete=models.PROTECT, related_name='dolls')
     description = models.TextField(blank=True)
-    is_extra = models.BooleanField(default=False)
+    is_extra = models.BooleanField(null=True, blank=True)
     extra_type = models.CharField(max_length=100, blank=True)
     is_secret = models.BooleanField(null=True, blank=True)
+    secret_tier = models.CharField(max_length=5, blank=True, choices=[('big', '大隐藏'), ('small', '小隐藏')])
     is_carded = models.BooleanField(null=True, blank=True)
+    is_blind_box = models.BooleanField(null=True, blank=True)
+    probability = models.CharField(max_length=100, blank=True)
 
 
 class DollImage(models.Model):
